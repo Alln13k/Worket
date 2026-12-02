@@ -1,0 +1,75 @@
+/* Glass materials. Layer order (back → front): horizon, thin, regular, thick. */
+
+.horizon {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-material="none"] .horizon {
+  background: linear-gradient(180deg, var(--canvas) 0%, var(--canvas-2) 100%);
+}
+.horizon::before,
+.horizon::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+}
+/* Warm sun low on the left, cool water high on the right */
+.horizon::before {
+  width: 62vmax;
+  height: 62vmax;
+  left: -12vmax;
+  bottom: -30vmax;
+  background: radial-gradient(circle, var(--horizon-glow) 0%, transparent 65%);
+}
+.horizon::after {
+  width: 55vmax;
+  height: 55vmax;
+  right: -18vmax;
+  top: -24vmax;
+  background: radial-gradient(circle, var(--horizon-cool) 0%, var(--horizon-sky) 45%, transparent 70%);
+}
+
+.glass {
+  position: relative;
+  background: var(--glass-regular);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge-low),
+    var(--shadow-2);
+}
+.glass--thin {
+  background: var(--glass-thin);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-1);
+}
+.glass--thick {
+  background: var(--glass-thick);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge-low),
+    var(--shadow-3);
+}
+
+/* Specular sheen along the top edge — the "liquid" highlight. */
+.glass--sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--glass-highlight) 0%,
+    transparent 22%
+  );
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+}

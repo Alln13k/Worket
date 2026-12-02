@@ -1,0 +1,183 @@
+/* WORKET design tokens — "Horizon".
+   Light and dark themes; glass materials layered over an ambient horizon. */
+
+:root {
+  color-scheme: light;
+
+  /* Base palette */
+  --canvas: #e6eaf0;
+  --canvas-2: #dfe4ec;
+  --ink: #161a22;
+  --ink-2: #4b5365;
+  --ink-3: #7a8294;
+  --line: rgba(22, 26, 34, 0.08);
+  --line-strong: rgba(22, 26, 34, 0.14);
+  --ember: #e2802a;
+  --ember-ink: #9a4b0c;
+  --ember-soft: rgba(226, 128, 42, 0.14);
+  --lagoon: #2b7786;
+  --lagoon-soft: rgba(43, 119, 134, 0.12);
+  --danger: #c2413a;
+  --danger-soft: rgba(194, 65, 58, 0.12);
+  --success: #3d8a5f;
+
+  /* Status */
+  --st-idea: #7a68d8;
+  --st-active: #2b7786;
+  --st-paused: #b0803a;
+  --st-done: #5d6b7e;
+
+  /* Glass materials (thin → thick = further forward) */
+  --glass-thin: rgba(255, 255, 255, 0.42);
+  --glass-regular: rgba(255, 255, 255, 0.62);
+  --glass-thick: rgba(255, 255, 255, 0.8);
+  --glass-solid: #f6f7fa;
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-edge-low: rgba(22, 26, 34, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-blur: 28px;
+  --glass-saturate: 170%;
+
+  --hover: rgba(22, 26, 34, 0.05);
+  --active: rgba(22, 26, 34, 0.08);
+  --selected: rgba(43, 119, 134, 0.12);
+
+  /* Shadows: a tight contact shadow + a soft ambient one */
+  --shadow-1: 0 1px 1px rgba(16, 20, 30, 0.04), 0 2px 6px -2px rgba(16, 20, 30, 0.08);
+  --shadow-2: 0 1px 2px rgba(16, 20, 30, 0.05), 0 12px 28px -14px rgba(16, 20, 30, 0.22);
+  --shadow-3: 0 2px 4px rgba(16, 20, 30, 0.06), 0 30px 60px -24px rgba(16, 20, 30, 0.35);
+
+  /* Ambient horizon */
+  --horizon-glow: rgba(242, 154, 59, 0.28);
+  --horizon-cool: rgba(43, 119, 134, 0.18);
+  --horizon-sky: rgba(122, 104, 216, 0.08);
+
+  /* Type */
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* Type scale (1.2 ratio from 14px body) */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 34px;
+  --fs-4xl: 46px;
+
+  /* Radii by hierarchy */
+  --r-window: 20px;
+  --r-panel: 16px;
+  --r-card: 12px;
+  --r-control: 9px;
+  --r-pill: 999px;
+
+  /* Spacing (4px grid) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 360ms;
+
+  --sidebar-w: 248px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #0c0f15;
+    --canvas-2: #10141c;
+    --ink: #edf0f5;
+    --ink-2: #a3abbb;
+    --ink-3: #6f788a;
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.13);
+    --ember: #f0a04f;
+    --ember-ink: #f6bb7c;
+    --ember-soft: rgba(240, 160, 79, 0.14);
+    --lagoon: #5fb3c2;
+    --lagoon-soft: rgba(95, 179, 194, 0.13);
+    --danger: #ef6b62;
+    --danger-soft: rgba(239, 107, 98, 0.14);
+    --success: #6cc191;
+    --st-idea: #a596f2;
+    --st-active: #5fb3c2;
+    --st-paused: #d8a65e;
+    --st-done: #8a96a8;
+    --glass-thin: rgba(30, 35, 46, 0.4);
+    --glass-regular: rgba(30, 35, 46, 0.58);
+    --glass-thick: rgba(34, 39, 51, 0.78);
+    --glass-solid: #1a1f29;
+    --glass-edge: rgba(255, 255, 255, 0.09);
+    --glass-edge-low: rgba(0, 0, 0, 0.3);
+    --glass-highlight: rgba(255, 255, 255, 0.1);
+    --hover: rgba(255, 255, 255, 0.05);
+    --active: rgba(255, 255, 255, 0.09);
+    --selected: rgba(95, 179, 194, 0.16);
+    --shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.6);
+    --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 32px 64px -24px rgba(0, 0, 0, 0.75);
+    --horizon-glow: rgba(240, 140, 50, 0.2);
+    --horizon-cool: rgba(70, 150, 170, 0.14);
+    --horizon-sky: rgba(120, 100, 220, 0.1);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c0f15;
+  --canvas-2: #10141c;
+  --ink: #edf0f5;
+  --ink-2: #a3abbb;
+  --ink-3: #6f788a;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.13);
+  --ember: #f0a04f;
+  --ember-ink: #f6bb7c;
+  --ember-soft: rgba(240, 160, 79, 0.14);
+  --lagoon: #5fb3c2;
+  --lagoon-soft: rgba(95, 179, 194, 0.13);
+  --danger: #ef6b62;
+  --danger-soft: rgba(239, 107, 98, 0.14);
+  --success: #6cc191;
+  --st-idea: #a596f2;
+  --st-active: #5fb3c2;
+  --st-paused: #d8a65e;
+  --st-done: #8a96a8;
+  --glass-thin: rgba(30, 35, 46, 0.4);
+  --glass-regular: rgba(30, 35, 46, 0.58);
+  --glass-thick: rgba(34, 39, 51, 0.78);
+  --glass-solid: #1a1f29;
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-edge-low: rgba(0, 0, 0, 0.3);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.05);
+  --active: rgba(255, 255, 255, 0.09);
+  --selected: rgba(95, 179, 194, 0.16);
+  --shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 32px 64px -24px rgba(0, 0, 0, 0.75);
+  --horizon-glow: rgba(240, 140, 50, 0.2);
+  --horizon-cool: rgba(70, 150, 170, 0.14);
+  --horizon-sky: rgba(120, 100, 220, 0.1);
+}
+
+/* Reduced transparency: glass becomes solid, no blur. */
+:root[data-transparency="reduced"] {
+  --glass-thin: var(--glass-solid);
+  --glass-regular: var(--glass-solid);
+  --glass-thick: var(--glass-solid);
+  --glass-blur: 0px;
+}

@@ -1,0 +1,231 @@
+// Mirrors the Rust DTOs (serde camelCase). Keep in sync with src-tauri/src/**.
+
+export type ProjectStatus = "idea" | "active" | "paused" | "done";
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  icon: string | null;
+  color: string | null;
+  coverPath: string | null;
+  category: string | null;
+  rootPath: string;
+  status: ProjectStatus;
+  pinned: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastOpenedAt: string | null;
+  tags: string[];
+  rootExists: boolean;
+  openObjectives: number;
+}
+
+export interface ProjectInput {
+  name: string;
+  description?: string | null;
+  icon?: string | null;
+  color?: string | null;
+  coverPath?: string | null;
+  category?: string | null;
+  rootPath: string;
+  status?: ProjectStatus | null;
+  tags: string[];
+}
+
+export interface ProjectFilter {
+  status?: ProjectStatus;
+  archived?: boolean;
+  pinned?: boolean;
+  query?: string;
+}
+
+export interface Objective {
+  id: string;
+  projectId: string;
+  title: string;
+  done: boolean;
+  position: number;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface FsEntry {
+  name: string;
+  relPath: string;
+  isDir: boolean;
+  size: number;
+  modified: string | null;
+  ext: string | null;
+}
+
+export type Preview =
+  | { type: "text"; content: string; language: string; truncated: boolean }
+  | { type: "image"; dataUrl: string }
+  | { type: "binary"; size: number };
+
+export interface SearchHit {
+  relPath: string;
+  name: string;
+  isDir: boolean;
+  line: number | null;
+  snippet: string | null;
+}
+
+export interface AppEntry {
+  id: string;
+  name: string;
+  kind: string;
+  exePath: string;
+  args: string[];
+  detected: boolean;
+  enabled: boolean;
+  position: number;
+  available: boolean;
+}
+
+export interface AppInput {
+  id?: string | null;
+  name: string;
+  exePath: string;
+  args?: string[] | null;
+}
+
+export interface Session {
+  id: string;
+  projectId: string;
+  startedAt: string;
+  endedAt: string | null;
+  lastActiveAt: string;
+  summary: string | null;
+  nextAction: string | null;
+  durationSecs: number;
+  filesCount: number;
+}
+
+export interface SessionFile {
+  path: string;
+  firstAt: string;
+  lastAt: string;
+  count: number;
+}
+
+export interface Checkpoint {
+  id: string;
+  projectId: string;
+  sessionId: string | null;
+  title: string;
+  body: string | null;
+  createdAt: string;
+}
+
+export interface RecentSession {
+  session: Session;
+  projectName: string;
+  projectIcon: string | null;
+  projectColor: string | null;
+}
+
+export interface ActivityEvent {
+  id: number;
+  projectId: string;
+  kind: string;
+  path: string | null;
+  detail: string | null;
+  createdAt: string;
+}
+
+export interface RecentFile {
+  projectId: string;
+  projectName: string;
+  path: string;
+  openedAt: string;
+}
+
+export interface Note {
+  id: string;
+  projectId: string | null;
+  sessionId: string | null;
+  title: string;
+  body: string;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoteInput {
+  projectId: string | null;
+  sessionId: string | null;
+  title: string;
+  body: string;
+}
+
+export interface Resource {
+  id: string;
+  projectId: string;
+  title: string;
+  url: string;
+  kind: "link" | "file" | "folder";
+  createdAt: string;
+}
+
+export interface DnaSection {
+  key: string;
+  title: string;
+  prompt: string;
+  body: string;
+  updatedAt: string | null;
+}
+
+export interface ResumeSummary {
+  project: Project;
+  activeSession: Session | null;
+  lastSession: Session | null;
+  lastSessionFiles: SessionFile[];
+  recentFiles: RecentFile[];
+  changes: ActivityEvent[];
+  openObjectives: Objective[];
+  lastNotes: Note[];
+  nextAction: string | null;
+  checkpoints: Checkpoint[];
+  totalSessions: number;
+}
+
+export interface GlobalHit {
+  kind: "project" | "note" | "dna" | "file";
+  refId: string;
+  projectId: string | null;
+  projectName: string | null;
+  title: string;
+  snippet: string | null;
+}
+
+export interface Settings {
+  theme: "system" | "light" | "dark";
+  ignore: string[];
+  backupKeep: number;
+  checkUpdates: boolean;
+  defaultAppId: string | null;
+  reduceTransparency: boolean;
+}
+
+export interface BackupInfo {
+  fileName: string;
+  path: string;
+  size: number;
+  createdAt: string | null;
+}
+
+export interface AppError {
+  kind:
+    | "db"
+    | "io"
+    | "notFound"
+    | "pathOutsideProject"
+    | "invalidInput"
+    | "appNotFound"
+    | "conflict"
+    | "internal";
+  message: string;
+}
