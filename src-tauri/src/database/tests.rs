@@ -41,8 +41,12 @@ fn backup_rotation_keeps_n() {
     let list = backup::list(&bdir).unwrap();
     assert_eq!(list.len(), 3);
     // newest kept
-    assert!(list.iter().any(|b| b.file_name == "worket-2026-01-05T000000.db"));
-    assert!(!list.iter().any(|b| b.file_name == "worket-2026-01-01T000000.db"));
+    assert!(list
+        .iter()
+        .any(|b| b.file_name == "worket-2026-01-05T000000.db"));
+    assert!(!list
+        .iter()
+        .any(|b| b.file_name == "worket-2026-01-01T000000.db"));
 }
 
 #[test]

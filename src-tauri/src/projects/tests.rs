@@ -91,7 +91,12 @@ fn archive_and_restore() {
         .unwrap();
     assert_eq!(archived.len(), 1);
     db.with(|c| restore(c, &p.id)).unwrap();
-    assert_eq!(db.with(|c| list(c, &ProjectFilter::default())).unwrap().len(), 1);
+    assert_eq!(
+        db.with(|c| list(c, &ProjectFilter::default()))
+            .unwrap()
+            .len(),
+        1
+    );
 }
 
 #[test]
@@ -140,7 +145,9 @@ fn pin_and_objectives() {
         })
         .unwrap();
     assert_eq!(pinned.len(), 1);
-    let o = db.with(|c| objectives::add(c, &p.id, "Write tests")).unwrap();
+    let o = db
+        .with(|c| objectives::add(c, &p.id, "Write tests"))
+        .unwrap();
     let o2 = db.with(|c| objectives::toggle(c, &o.id, true)).unwrap();
     assert!(o2.done);
     assert!(o2.completed_at.is_some());

@@ -19,9 +19,13 @@ fn from_row(r: &Row) -> rusqlite::Result<Objective> {
 const COLS: &str = "id, project_id, title, done, position, created_at, completed_at";
 
 pub fn get(c: &Connection, id: &str) -> AppResult<Objective> {
-    c.query_row(&format!("SELECT {COLS} FROM objectives WHERE id=?1"), [id], from_row)
-        .optional()?
-        .ok_or_else(|| AppError::NotFound("Objectif".into()))
+    c.query_row(
+        &format!("SELECT {COLS} FROM objectives WHERE id=?1"),
+        [id],
+        from_row,
+    )
+    .optional()?
+    .ok_or_else(|| AppError::NotFound("Objectif".into()))
 }
 
 pub fn list(c: &Connection, project_id: &str) -> AppResult<Vec<Objective>> {
@@ -72,7 +76,10 @@ pub fn rename(c: &Connection, id: &str, title: &str) -> AppResult<Objective> {
     if title.is_empty() {
         return Err(AppError::invalid("L'objectif ne peut pas être vide"));
     }
-    c.execute("UPDATE objectives SET title=?2 WHERE id=?1", params![id, title])?;
+    c.execute(
+        "UPDATE objectives SET title=?2 WHERE id=?1",
+        params![id, title],
+    )?;
     get(c, id)
 }
 

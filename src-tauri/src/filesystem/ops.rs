@@ -100,7 +100,10 @@ pub fn create_file(root: &Path, rel: &str) -> AppResult<FsEntry> {
     fs::create_dir_all(&dir)?;
     let target = dir.join(&name);
     ensure_free(&target)?;
-    fs::OpenOptions::new().write(true).create_new(true).open(&target)?;
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&target)?;
     entry_for(root, &target)
 }
 
@@ -123,10 +126,7 @@ pub fn rename(root: &Path, rel: &str, new_name: &str) -> AppResult<FsEntry> {
         .ok_or(AppError::PathOutsideProject)?
         .join(new_name);
     // Case-only rename on Windows: same file, allowed.
-    let same_file = target
-        .canonicalize()
-        .map(|t| t == src)
-        .unwrap_or(false);
+    let same_file = target.canonicalize().map(|t| t == src).unwrap_or(false);
     if !same_file {
         ensure_free(&target)?;
     }
@@ -136,7 +136,9 @@ pub fn rename(root: &Path, rel: &str, new_name: &str) -> AppResult<FsEntry> {
 
 fn existing(root: &Path, rel: &str) -> AppResult<PathBuf> {
     if rel.trim().trim_matches(['/', '\\']).is_empty() {
-        return Err(AppError::invalid("Cette action ne s'applique pas au dossier du projet"));
+        return Err(AppError::invalid(
+            "Cette action ne s'applique pas au dossier du projet",
+        ));
     }
     let p = resolve_in_root(root, rel)?;
     if !p.exists() {
@@ -152,7 +154,9 @@ pub fn move_entry(root: &Path, rel: &str, dest_dir_rel: &str) -> AppResult<FsEnt
         return Err(AppError::NotFound("Dossier de destination".into()));
     }
     if src.is_dir() && dest_dir.starts_with(&src) {
-        return Err(AppError::invalid("Impossible de déplacer un dossier dans lui-même"));
+        return Err(AppError::invalid(
+            "Impossible de déplacer un dossier dans lui-même",
+        ));
     }
     let target = dest_dir.join(src.file_name().ok_or(AppError::PathOutsideProject)?);
     if target == src {
@@ -174,7 +178,9 @@ pub fn copy_entry(root: &Path, rel: &str, dest_dir_rel: &str) -> AppResult<FsEnt
         return Err(AppError::NotFound("Dossier de destination".into()));
     }
     if src.is_dir() && dest_dir.starts_with(&src) {
-        return Err(AppError::invalid("Impossible de copier un dossier dans lui-même"));
+        return Err(AppError::invalid(
+            "Impossible de copier un dossier dans lui-même",
+        ));
     }
     let target = free_copy_name(&dest_dir, &src);
     copy_recursive(&src, &target)?;
@@ -183,7 +189,11 @@ pub fn copy_entry(root: &Path, rel: &str, dest_dir_rel: &str) -> AppResult<FsEnt
 
 /// `name`, then `name (copie)`, `name (copie 2)`… keeping the extension.
 fn free_copy_name(dir: &Path, src: &Path) -> PathBuf {
-    let file_name = src.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let file_name = src
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
     let candidate = dir.join(&file_name);
     if !candidate.exists() {
         return candidate;
@@ -198,7 +208,11 @@ fn free_copy_name(dir: &Path, src: &Path) -> PathBuf {
     };
     let mut n = 1;
     loop {
-        let suffix = if n == 1 { " (copie)".to_string() } else { format!(" (copie {n})") };
+        let suffix = if n == 1 {
+            " (copie)".to_string()
+        } else {
+            format!(" (copie {n})")
+        };
         let c = dir.join(format!("{stem}{suffix}{ext}"));
         if !c.exists() {
             return c;
@@ -239,7 +253,9 @@ pub fn write_text(root: &Path, rel: &str, content: &str) -> AppResult<FsEntry> {
     let p = resolve_in_root(root, rel)?;
     let tmp = p.with_extension(format!(
         "{}.worket-tmp",
-        p.extension().map(|e| e.to_string_lossy()).unwrap_or_default()
+        p.extension()
+            .map(|e| e.to_string_lossy())
+            .unwrap_or_default()
     ));
     fs::write(&tmp, content)?;
     fs::rename(&tmp, &p)?;

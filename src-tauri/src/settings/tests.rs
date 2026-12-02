@@ -16,11 +16,21 @@ fn settings_defaults() {
 fn set_persists_and_validates() {
     let db = Db::open_in_memory().unwrap();
     db.with(|c| set(c, "theme", "dark")).unwrap();
-    db.with(|c| set(c, "ignore", "node_modules, dist ,,build")).unwrap();
+    db.with(|c| set(c, "ignore", "node_modules, dist ,,build"))
+        .unwrap();
     let s = db.with(get_all).unwrap();
     assert_eq!(s.theme, "dark");
     assert_eq!(s.ignore, vec!["node_modules", "dist", "build"]);
-    assert_eq!(db.with(|c| set(c, "theme", "neon")).unwrap_err().kind(), "invalidInput");
-    assert_eq!(db.with(|c| set(c, "unknown", "x")).unwrap_err().kind(), "invalidInput");
-    assert_eq!(db.with(|c| set(c, "backupKeep", "0")).unwrap_err().kind(), "invalidInput");
+    assert_eq!(
+        db.with(|c| set(c, "theme", "neon")).unwrap_err().kind(),
+        "invalidInput"
+    );
+    assert_eq!(
+        db.with(|c| set(c, "unknown", "x")).unwrap_err().kind(),
+        "invalidInput"
+    );
+    assert_eq!(
+        db.with(|c| set(c, "backupKeep", "0")).unwrap_err().kind(),
+        "invalidInput"
+    );
 }

@@ -1,10 +1,191 @@
+//! WORKET — local-first project workspace.
+//!
+//! Each domain module owns its data access and exposes `#[tauri::command]`s in
+//! its `commands` submodule. All state lives in SQLite under the app data dir.
+
 pub mod activity;
+pub mod applications;
 pub mod database;
 pub mod error;
 pub mod filesystem;
+pub mod notes;
+pub mod project_dna;
 pub mod projects;
+pub mod search;
+pub mod sessions;
 pub mod settings;
-//pub mod state;
-//pub mod workspace;
+pub mod state;
+pub mod system;
+#[cfg(test)]
+mod test_support;
+pub mod workspace;
 
-pub fn run() {}
+use tauri::{Manager, RunEvent};
+
+use crate::database::{backup, Db};
+use crate::state::AppState;
+use crate::workspace::watcher::WatcherRegistry;
+
+fn init_state(app: &tauri::App) -> Result<AppState, Box<dyn std::error::Error>> {
+    let data_dir = app.path().app_data_dir()?;
+    std::fs::create_dir_all(&data_dir)?;
+    let db = Db::open(&data_dir.join("worket.db"))?;
+    let closed = db.with(sessions::close_dangling)?;
+    if closed > 0 {
+        log::info!("closed {closed} session(s) left open by an unexpected exit");
+    }
+    // First launch: look for installed editors.
+    let has_apps = db.with(|c| Ok(!applications::list(c)?.is_empty()))?;
+    if !has_apps {
+        let found = applications::detect::detect_all();
+        db.with(|c| applications::detect::sync(c, &found))?;
+    }
+    let state = AppState {
+        db,
+        data_dir,
+        watchers: WatcherRegistry::default(),
+    };
+    daily_backup(&state);
+    Ok(state)
+}
+
+/// One automatic backup per day, rotated according to settings.
+fn daily_backup(state: &AppState) {
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    let result = (|| -> error::AppResult<()> {
+        let last = state.db.with(|c| settings::get_internal(c, "lastBackup"))?;
+        if last.as_deref() == Some(today.as_str()) {
+            return Ok(());
+        }
+        let keep = state.db.with(settings::get_all)?.backup_keep as usize;
+        backup::create(&state.db, &state.backups_dir())?;
+        backup::rotate(&state.backups_dir(), keep)?;
+        state
+            .db
+            .with(|c| settings::set_internal(c, "lastBackup", &today))
+    })();
+    if let Err(e) = result {
+        log::warn!("daily backup failed: {e}");
+    }
+}
+
+pub fn run() {
+    let mut builder = tauri::Builder::default();
+
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }));
+    }
+
+    builder
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .max_file_size(2_000_000)
+                .build(),
+        )
+        .plugin(tauri_plugin_window_state::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .setup(|app| {
+            let state = init_state(app)?;
+            app.manage(state);
+            if let Some(window) = app.get_webview_window("main") {
+                system::apply_material(&window);
+                window.show()?;
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            projects::commands::project_list,
+            projects::commands::project_get,
+            projects::commands::project_create,
+            projects::commands::project_update,
+            projects::commands::project_relink,
+            projects::commands::project_duplicate,
+            projects::commands::project_archive,
+            projects::commands::project_restore,
+            projects::commands::project_delete,
+            projects::commands::project_set_pinned,
+            projects::commands::project_set_status,
+            projects::commands::project_categories,
+            projects::commands::objective_list,
+            projects::commands::objective_add,
+            projects::commands::objective_toggle,
+            projects::commands::objective_rename,
+            projects::commands::objective_remove,
+            filesystem::commands::fs_list,
+            filesystem::commands::fs_create_file,
+            filesystem::commands::fs_create_dir,
+            filesystem::commands::fs_rename,
+            filesystem::commands::fs_move,
+            filesystem::commands::fs_copy,
+            filesystem::commands::fs_delete,
+            filesystem::commands::fs_preview,
+            filesystem::commands::fs_write_text,
+            filesystem::commands::fs_search,
+            filesystem::commands::fs_mark_opened,
+            applications::commands::apps_list,
+            applications::commands::apps_detect,
+            applications::commands::apps_save,
+            applications::commands::apps_set_enabled,
+            applications::commands::apps_remove,
+            applications::commands::open_in_app,
+            applications::commands::open_with_default,
+            applications::commands::reveal_in_explorer,
+            applications::commands::open_resource,
+            sessions::commands::session_start,
+            sessions::commands::session_heartbeat,
+            sessions::commands::session_end,
+            sessions::commands::session_active,
+            sessions::commands::session_list,
+            sessions::commands::session_files,
+            sessions::commands::sessions_recent,
+            sessions::commands::resume_summary,
+            sessions::commands::checkpoint_create,
+            sessions::commands::checkpoint_list,
+            sessions::commands::checkpoint_delete,
+            activity::commands::activity_list,
+            workspace::commands::workspace_watch,
+            workspace::commands::workspace_unwatch,
+            workspace::commands::recent_files_list,
+            notes::commands::note_list,
+            notes::commands::note_create,
+            notes::commands::note_update,
+            notes::commands::note_set_pinned,
+            notes::commands::note_attach,
+            notes::commands::note_delete,
+            notes::commands::resource_list,
+            notes::commands::resource_add,
+            notes::commands::resource_remove,
+            project_dna::commands::dna_get,
+            project_dna::commands::dna_save,
+            search::commands::global_search,
+            settings::commands::settings_get,
+            settings::commands::settings_set,
+            settings::commands::backup_create,
+            settings::commands::backup_list,
+            settings::commands::backup_restore,
+            settings::commands::data_dir_path,
+            system::window_material,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building WORKET")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                // Sessions the UI could not end (forced exit) are closed at
+                // their last recorded activity.
+                if let Some(state) = app.try_state::<AppState>() {
+                    let _ = state.db.with(sessions::close_dangling);
+                }
+            }
+        });
+}

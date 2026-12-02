@@ -1,7 +1,7 @@
 //! Projects: metadata linked to a real folder. Deleting a project removes
 //! WORKET's metadata only — the user's folder is never touched.
 
-//pub mod commands;
+pub mod commands;
 pub mod model;
 pub mod objectives;
 
@@ -56,7 +56,9 @@ fn validate(c: &Connection, input: &ProjectInput, exclude_id: Option<&str>) -> A
         return Err(AppError::invalid("Donnez un nom au projet"));
     }
     if input.name.trim().chars().count() > 120 {
-        return Err(AppError::invalid("Le nom est trop long (120 caractères maximum)"));
+        return Err(AppError::invalid(
+            "Le nom est trop long (120 caractères maximum)",
+        ));
     }
     if let Some(s) = &input.status {
         if !STATUSES.contains(&s.as_str()) {
@@ -108,9 +110,13 @@ fn set_tags(c: &Connection, project_id: &str, tags: &[String]) -> AppResult<()> 
 }
 
 pub fn get(c: &Connection, id: &str) -> AppResult<Project> {
-    c.query_row(&format!("SELECT {COLS} FROM projects p WHERE p.id=?1"), [id], from_row)
-        .optional()?
-        .ok_or_else(|| AppError::NotFound("Projet".into()))
+    c.query_row(
+        &format!("SELECT {COLS} FROM projects p WHERE p.id=?1"),
+        [id],
+        from_row,
+    )
+    .optional()?
+    .ok_or_else(|| AppError::NotFound("Projet".into()))
 }
 
 pub fn list(c: &Connection, f: &ProjectFilter) -> AppResult<Vec<Project>> {

@@ -76,7 +76,9 @@ impl WatcherRegistry {
                 let state = app_handle.state::<AppState>();
                 let mut changed = vec![];
                 for ev in events {
-                    let Some(kind) = classify(&ev.event.kind) else { continue };
+                    let Some(kind) = classify(&ev.event.kind) else {
+                        continue;
+                    };
                     let paths: Vec<String> = ev
                         .event
                         .paths

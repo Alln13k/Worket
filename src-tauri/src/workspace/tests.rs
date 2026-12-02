@@ -5,8 +5,11 @@ use notify::EventKind;
 
 #[test]
 fn classifies_fs_events() {
-    use watcher::classify;
-    assert_eq!(classify(&EventKind::Create(CreateKind::File)), Some("file_created"));
+    use super::watcher::classify;
+    assert_eq!(
+        classify(&EventKind::Create(CreateKind::File)),
+        Some("file_created")
+    );
     assert_eq!(
         classify(&EventKind::Modify(ModifyKind::Data(DataChange::Content))),
         Some("file_modified")
@@ -15,13 +18,21 @@ fn classifies_fs_events() {
         classify(&EventKind::Modify(ModifyKind::Name(RenameMode::Both))),
         Some("file_renamed")
     );
-    assert_eq!(classify(&EventKind::Remove(RemoveKind::File)), Some("file_deleted"));
+    assert_eq!(
+        classify(&EventKind::Remove(RemoveKind::File)),
+        Some("file_deleted")
+    );
     // metadata-only changes (timestamps, permissions) are noise
     assert_eq!(
-        classify(&EventKind::Modify(ModifyKind::Metadata(MetadataKind::WriteTime))),
+        classify(&EventKind::Modify(ModifyKind::Metadata(
+            MetadataKind::WriteTime
+        ))),
         None
     );
-    assert_eq!(classify(&EventKind::Access(notify::event::AccessKind::Any)), None);
+    assert_eq!(
+        classify(&EventKind::Access(notify::event::AccessKind::Any)),
+        None
+    );
 }
 
 #[test]

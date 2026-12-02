@@ -7,7 +7,11 @@ use crate::{projects, settings};
 
 /// Starts watching the project folder (idempotent).
 #[tauri::command]
-pub fn workspace_watch(app: AppHandle, state: State<'_, AppState>, project_id: String) -> AppResult<()> {
+pub fn workspace_watch(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    project_id: String,
+) -> AppResult<()> {
     let (root, ignore) = state.db.with(|c| {
         let p = projects::get(c, &project_id)?;
         Ok((p.root_path, settings::ignore_list(c)?))

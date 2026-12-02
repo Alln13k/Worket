@@ -11,20 +11,31 @@ fn rejects_traversal() {
     let dir = tempdir().unwrap();
     let root = dir.path();
     assert_eq!(
-        paths::resolve_in_root(root, "../outside").unwrap_err().kind(),
+        paths::resolve_in_root(root, "../outside")
+            .unwrap_err()
+            .kind(),
         "pathOutsideProject"
     );
     assert_eq!(
-        paths::resolve_in_root(root, "a/../../x").unwrap_err().kind(),
+        paths::resolve_in_root(root, "a/../../x")
+            .unwrap_err()
+            .kind(),
         "pathOutsideProject"
     );
-    let abs = if cfg!(windows) { "C:\\Windows" } else { "/etc/passwd" };
+    let abs = if cfg!(windows) {
+        "C:\\Windows"
+    } else {
+        "/etc/passwd"
+    };
     assert_eq!(
         paths::resolve_in_root(root, abs).unwrap_err().kind(),
         "pathOutsideProject"
     );
     assert!(paths::resolve_in_root(root, "a/./b/../c.txt").is_ok());
-    assert_eq!(paths::resolve_in_root(root, "").unwrap(), root.canonicalize().unwrap());
+    assert_eq!(
+        paths::resolve_in_root(root, "").unwrap(),
+        root.canonicalize().unwrap()
+    );
 }
 
 #[cfg(unix)]
@@ -34,7 +45,9 @@ fn rejects_symlink_escape() {
     let outside = tempdir().unwrap();
     std::os::unix::fs::symlink(outside.path(), dir.path().join("link")).unwrap();
     assert_eq!(
-        paths::resolve_in_root(dir.path(), "link/x").unwrap_err().kind(),
+        paths::resolve_in_root(dir.path(), "link/x")
+            .unwrap_err()
+            .kind(),
         "pathOutsideProject"
     );
 }
@@ -88,8 +101,14 @@ fn create_rename_refuses_overwrite() {
     ops::create_file(r, "a.txt").unwrap();
     ops::create_file(r, "b.txt").unwrap();
     assert_eq!(ops::create_file(r, "a.txt").unwrap_err().kind(), "conflict");
-    assert_eq!(ops::rename(r, "a.txt", "b.txt").unwrap_err().kind(), "conflict");
-    assert_eq!(ops::rename(r, "a.txt", "../x.txt").unwrap_err().kind(), "invalidInput");
+    assert_eq!(
+        ops::rename(r, "a.txt", "b.txt").unwrap_err().kind(),
+        "conflict"
+    );
+    assert_eq!(
+        ops::rename(r, "a.txt", "../x.txt").unwrap_err().kind(),
+        "invalidInput"
+    );
     let e = ops::rename(r, "a.txt", "c.txt").unwrap();
     assert_eq!(e.rel_path, "c.txt");
     assert!(r.join("c.txt").exists());
@@ -104,7 +123,10 @@ fn copy_dir_recursive_and_move() {
     ops::create_dir(r, "dest").unwrap();
     let c = ops::copy_entry(r, "src", "dest").unwrap();
     assert_eq!(c.rel_path, "dest/src");
-    assert_eq!(fs::read_to_string(r.join("dest/src/inner/f.txt")).unwrap(), "hello");
+    assert_eq!(
+        fs::read_to_string(r.join("dest/src/inner/f.txt")).unwrap(),
+        "hello"
+    );
     // copying again into the same folder does not overwrite
     let c2 = ops::copy_entry(r, "src", "dest").unwrap();
     assert_eq!(c2.rel_path, "dest/src (copie)");
@@ -118,7 +140,10 @@ fn copy_dir_recursive_and_move() {
 #[test]
 fn refuses_to_delete_project_root() {
     let dir = tempdir().unwrap();
-    assert_eq!(ops::delete_to_trash(dir.path(), "").unwrap_err().kind(), "invalidInput");
+    assert_eq!(
+        ops::delete_to_trash(dir.path(), "").unwrap_err().kind(),
+        "invalidInput"
+    );
 }
 
 #[test]
@@ -129,7 +154,11 @@ fn preview_truncates_large_text() {
     fs::write(r.join("big.txt"), "a".repeat(preview::MAX_TEXT_BYTES + 10)).unwrap();
     fs::write(r.join("bin.dat"), [0u8, 159, 146, 150, 0, 1]).unwrap();
     match preview::preview(r, "small.rs").unwrap() {
-        preview::Preview::Text { content, language, truncated } => {
+        preview::Preview::Text {
+            content,
+            language,
+            truncated,
+        } => {
             assert_eq!(content, "fn main() {}");
             assert_eq!(language, "rust");
             assert!(!truncated);
@@ -137,7 +166,9 @@ fn preview_truncates_large_text() {
         other => panic!("unexpected {other:?}"),
     }
     match preview::preview(r, "big.txt").unwrap() {
-        preview::Preview::Text { content, truncated, .. } => {
+        preview::Preview::Text {
+            content, truncated, ..
+        } => {
             assert!(truncated);
             assert_eq!(content.len(), preview::MAX_TEXT_BYTES);
         }

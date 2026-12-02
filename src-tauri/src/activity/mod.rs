@@ -1,7 +1,7 @@
 //! Project activity timeline. Filesystem events are filtered (`is_noise`) and
 //! repeated modifications of one file are coalesced so the timeline stays calm.
 
-//pub mod commands;
+pub mod commands;
 
 use chrono::{DateTime, Duration, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
@@ -38,6 +38,36 @@ pub fn record(
     Ok(())
 }
 
+/// Like [`record`], but refreshes the latest identical event (same kind and
+/// detail) if it is younger than the coalescing window, instead of adding one.
+pub fn record_merged(
+    c: &Connection,
+    project_id: &str,
+    kind: &str,
+    detail: Option<&str>,
+) -> AppResult<()> {
+    let since = (Utc::now() - Duration::minutes(COALESCE_MINUTES))
+        .to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let existing: Option<i64> = c
+        .query_row(
+            "SELECT id FROM activity WHERE project_id=?1 AND kind=?2 AND detail IS ?3 AND created_at >= ?4
+             AND id = (SELECT MAX(id) FROM activity WHERE project_id=?1)",
+            params![project_id, kind, detail, since],
+            |r| r.get(0),
+        )
+        .optional()?;
+    match existing {
+        Some(id) => {
+            c.execute(
+                "UPDATE activity SET created_at=?1 WHERE id=?2",
+                params![now(), id],
+            )?;
+            Ok(())
+        }
+        None => record(c, project_id, kind, None, detail),
+    }
+}
+
 pub fn record_fs(c: &Connection, project_id: &str, kind: &str, path: &str) -> AppResult<()> {
     record_fs_at(c, project_id, kind, path, Utc::now())
 }
@@ -62,7 +92,10 @@ pub fn record_fs_at(
             .optional()?;
         if let Some(id) = existing {
             // Keep the event where it is in the list, just refresh its time.
-            c.execute("UPDATE activity SET created_at=?1 WHERE id=?2", params![ts, id])?;
+            c.execute(
+                "UPDATE activity SET created_at=?1 WHERE id=?2",
+                params![ts, id],
+            )?;
             return Ok(());
         }
     }

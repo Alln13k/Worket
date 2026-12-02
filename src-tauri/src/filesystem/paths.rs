@@ -26,9 +26,7 @@ pub fn resolve_in_root(root: &Path, rel: &str) -> AppResult<PathBuf> {
                     return Err(AppError::PathOutsideProject);
                 }
             }
-            Component::RootDir | Component::Prefix(_) => {
-                return Err(AppError::PathOutsideProject)
-            }
+            Component::RootDir | Component::Prefix(_) => return Err(AppError::PathOutsideProject),
         }
     }
     // Symlink / junction escape check on the deepest existing ancestor.
@@ -80,7 +78,9 @@ pub fn validate_name(name: &str) -> AppResult<&str> {
                 && stem.as_bytes()[3].is_ascii_digit())
     };
     if bad || reserved {
-        return Err(AppError::invalid(format!("« {name} » n'est pas un nom valide")));
+        return Err(AppError::invalid(format!(
+            "« {name} » n'est pas un nom valide"
+        )));
     }
     Ok(name)
 }

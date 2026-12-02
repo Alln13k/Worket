@@ -1,6 +1,6 @@
 //! User settings stored as key/value rows with typed defaults and validation.
 
-//pub mod commands;
+pub mod commands;
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
@@ -22,9 +22,12 @@ pub struct Settings {
 }
 
 fn raw(c: &Connection, key: &str) -> AppResult<Option<String>> {
-    Ok(c
-        .query_row("SELECT value FROM settings WHERE key=?1", [key], |r| r.get(0))
-        .optional()?)
+    Ok(
+        c.query_row("SELECT value FROM settings WHERE key=?1", [key], |r| {
+            r.get(0)
+        })
+        .optional()?,
+    )
 }
 
 fn parse_list(v: &str) -> Vec<String> {
@@ -62,7 +65,11 @@ pub fn set(c: &Connection, key: &str, value: &str) -> AppResult<()> {
         "ignore" => parse_list(value).join(","),
         "backupKeep" => match value.parse::<u32>() {
             Ok(n) if (1..=100).contains(&n) => n.to_string(),
-            _ => return Err(AppError::invalid("Le nombre de sauvegardes doit être entre 1 et 100")),
+            _ => {
+                return Err(AppError::invalid(
+                    "Le nombre de sauvegardes doit être entre 1 et 100",
+                ))
+            }
         },
         "checkUpdates" | "reduceTransparency" => match value {
             "true" | "false" => value.to_string(),

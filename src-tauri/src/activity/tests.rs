@@ -36,16 +36,44 @@ fn coalesces_repeated_modifications() {
     let db = Db::open_in_memory().unwrap();
     let p = project(&db);
     let t0 = Utc::now();
-    db.with(|c| record_fs_at(c, &p, "file_modified", "src/a.rs", t0)).unwrap();
-    db.with(|c| record_fs_at(c, &p, "file_modified", "src/a.rs", t0 + Duration::minutes(3)))
+    db.with(|c| record_fs_at(c, &p, "file_modified", "src/a.rs", t0))
         .unwrap();
-    db.with(|c| record_fs_at(c, &p, "file_modified", "src/b.rs", t0 + Duration::minutes(4)))
-        .unwrap();
+    db.with(|c| {
+        record_fs_at(
+            c,
+            &p,
+            "file_modified",
+            "src/a.rs",
+            t0 + Duration::minutes(3),
+        )
+    })
+    .unwrap();
+    db.with(|c| {
+        record_fs_at(
+            c,
+            &p,
+            "file_modified",
+            "src/b.rs",
+            t0 + Duration::minutes(4),
+        )
+    })
+    .unwrap();
     // beyond the window → new event
-    db.with(|c| record_fs_at(c, &p, "file_modified", "src/a.rs", t0 + Duration::minutes(20)))
-        .unwrap();
+    db.with(|c| {
+        record_fs_at(
+            c,
+            &p,
+            "file_modified",
+            "src/a.rs",
+            t0 + Duration::minutes(20),
+        )
+    })
+    .unwrap();
     let events = db.with(|c| list(c, &p, None, 50)).unwrap();
-    let a_count = events.iter().filter(|e| e.path.as_deref() == Some("src/a.rs")).count();
+    let a_count = events
+        .iter()
+        .filter(|e| e.path.as_deref() == Some("src/a.rs"))
+        .count();
     assert_eq!(a_count, 2);
     assert_eq!(events.len(), 3);
     // newest first
@@ -57,7 +85,8 @@ fn list_paginates_with_before() {
     let db = Db::open_in_memory().unwrap();
     let p = project(&db);
     for i in 0..5 {
-        db.with(|c| record(c, &p, "note_created", None, Some(&format!("n{i}")))).unwrap();
+        db.with(|c| record(c, &p, "note_created", None, Some(&format!("n{i}"))))
+            .unwrap();
     }
     let first = db.with(|c| list(c, &p, None, 2)).unwrap();
     assert_eq!(first.len(), 2);
