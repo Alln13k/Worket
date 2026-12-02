@@ -29,6 +29,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Without the signing secret, still build a testable installer (no updater
+      # artifacts). Installed copies keep the public key and accept later signed releases.
+      - id: signing
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+            echo "updater=true" >> "$GITHUB_OUTPUT"
+          else
+            echo '{"bundle":{"createUpdaterArtifacts":false}}' > src-tauri/tauri.nosign.conf.json
+            echo "args=--config src-tauri/tauri.nosign.conf.json" >> "$GITHUB_OUTPUT"
+            echo "updater=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set: building without updater artifacts."
+          fi
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -37,7 +53,8 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "WORKET ${{ github.ref_name }}"
-          releaseBody: "Téléchargez WORKET_x64-setup.exe pour installer WORKET sur Windows 10/11. Les copies déjà installées proposeront la mise à jour automatiquement."
+          releaseBody: "Téléchargez le fichier WORKET_…_x64-setup.exe pour installer WORKET sur Windows 10/11. Les copies déjà installées proposeront la mise à jour automatiquement."
           releaseDraft: false
           prerelease: false
-          includeUpdaterJson: true
+          includeUpdaterJson: ${{ steps.signing.outputs.updater == 'true' }}
+          args: ${{ steps.signing.outputs.args }}
