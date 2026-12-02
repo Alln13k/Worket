@@ -1,0 +1,95 @@
+//! User settings stored as key/value rows with typed defaults and validation.
+
+//pub mod commands;
+
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
+
+use crate::error::{AppError, AppResult};
+
+pub const DEFAULT_IGNORE: &str =
+    "node_modules,.git,target,dist,build,out,.next,.nuxt,.venv,venv,__pycache__,.idea,.vs,.cache,.turbo,coverage";
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Settings {
+    pub theme: String,
+    pub ignore: Vec<String>,
+    pub backup_keep: u32,
+    pub check_updates: bool,
+    pub default_app_id: Option<String>,
+    pub reduce_transparency: bool,
+}
+
+fn raw(c: &Connection, key: &str) -> AppResult<Option<String>> {
+    Ok(c
+        .query_row("SELECT value FROM settings WHERE key=?1", [key], |r| r.get(0))
+        .optional()?)
+}
+
+fn parse_list(v: &str) -> Vec<String> {
+    v.split(',')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+pub fn get_all(c: &Connection) -> AppResult<Settings> {
+    Ok(Settings {
+        theme: raw(c, "theme")?.unwrap_or_else(|| "system".into()),
+        ignore: parse_list(&raw(c, "ignore")?.unwrap_or_else(|| DEFAULT_IGNORE.into())),
+        backup_keep: raw(c, "backupKeep")?
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(10),
+        check_updates: raw(c, "checkUpdates")?.map(|v| v == "true").unwrap_or(true),
+        default_app_id: raw(c, "defaultAppId")?.filter(|v| !v.is_empty()),
+        reduce_transparency: raw(c, "reduceTransparency")?
+            .map(|v| v == "true")
+            .unwrap_or(false),
+    })
+}
+
+pub fn ignore_list(c: &Connection) -> AppResult<Vec<String>> {
+    Ok(get_all(c)?.ignore)
+}
+
+pub fn set(c: &Connection, key: &str, value: &str) -> AppResult<()> {
+    let value = match key {
+        "theme" => match value {
+            "system" | "light" | "dark" => value.to_string(),
+            _ => return Err(AppError::invalid("Thème inconnu")),
+        },
+        "ignore" => parse_list(value).join(","),
+        "backupKeep" => match value.parse::<u32>() {
+            Ok(n) if (1..=100).contains(&n) => n.to_string(),
+            _ => return Err(AppError::invalid("Le nombre de sauvegardes doit être entre 1 et 100")),
+        },
+        "checkUpdates" | "reduceTransparency" => match value {
+            "true" | "false" => value.to_string(),
+            _ => return Err(AppError::invalid("Valeur attendue : true ou false")),
+        },
+        "defaultAppId" => value.to_string(),
+        _ => return Err(AppError::invalid(format!("Réglage inconnu : {key}"))),
+    };
+    c.execute(
+        "INSERT INTO settings(key,value) VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        params![key, value],
+    )?;
+    Ok(())
+}
+
+/// Internal key/value storage for app bookkeeping (e.g. last backup date).
+pub fn get_internal(c: &Connection, key: &str) -> AppResult<Option<String>> {
+    raw(c, &format!("_{key}"))
+}
+
+pub fn set_internal(c: &Connection, key: &str, value: &str) -> AppResult<()> {
+    c.execute(
+        "INSERT INTO settings(key,value) VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        params![format!("_{key}"), value],
+    )?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;
