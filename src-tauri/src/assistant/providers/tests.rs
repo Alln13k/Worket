@@ -105,9 +105,7 @@ fn openai_text_only_and_invalid_arguments() {
     );
 
     // Some providers say "stop" even when they called a tool; the args may be broken.
-    let raw = concat!(
-        "data: {\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\": \"}}]},\"finish_reason\":\"stop\"}]}\n\n",
-    );
+    let raw = "data: {\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\": \"}}]},\"finish_reason\":\"stop\"}]}\n\n";
     let (_, turn) = run(ProviderKind::Gemini, raw);
     assert_eq!(turn.stop, Stop::ToolUse);
     assert_eq!(turn.calls[0].invalid.as_deref(), Some("{\"path\": "));
