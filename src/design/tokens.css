@@ -1,22 +1,23 @@
-/* WORKET design tokens — "Horizon".
+/* WORKET design tokens. Defaults are the Graphite theme; useAppearance overrides
+   accents, canvas and ambient light for the chosen theme.
    Light and dark themes; glass materials layered over an ambient horizon. */
 
 :root {
   color-scheme: light;
 
   /* Base palette */
-  --canvas: #e6eaf0;
-  --canvas-2: #dfe4ec;
+  --canvas: #ececef;
+  --canvas-2: #e5e5e8;
   --ink: #161a22;
   --ink-2: #4b5365;
   --ink-3: #7a8294;
   --line: rgba(22, 26, 34, 0.08);
   --line-strong: rgba(22, 26, 34, 0.14);
-  --ember: #e2802a;
-  --ember-ink: #9a4b0c;
-  --ember-soft: rgba(226, 128, 42, 0.14);
-  --lagoon: #2b7786;
-  --lagoon-soft: rgba(43, 119, 134, 0.12);
+  --ember: #0a7cff;
+  --ember-ink: #0754ad;
+  --ember-soft: rgba(10, 124, 255, 0.14);
+  --lagoon: #5e6673;
+  --lagoon-soft: rgba(94, 102, 115, 0.12);
   --danger: #c2413a;
   --danger-soft: rgba(194, 65, 58, 0.12);
   --success: #3d8a5f;
@@ -40,7 +41,7 @@
 
   --hover: rgba(22, 26, 34, 0.05);
   --active: rgba(22, 26, 34, 0.08);
-  --selected: rgba(43, 119, 134, 0.12);
+  --selected: rgba(94, 102, 115, 0.12);
 
   /* Shadows: a tight contact shadow + a soft ambient one */
   --shadow-1: 0 1px 1px rgba(16, 20, 30, 0.04), 0 2px 6px -2px rgba(16, 20, 30, 0.08);
@@ -48,9 +49,9 @@
   --shadow-3: 0 2px 4px rgba(16, 20, 30, 0.06), 0 30px 60px -24px rgba(16, 20, 30, 0.35);
 
   /* Ambient horizon */
-  --horizon-glow: rgba(242, 154, 59, 0.28);
-  --horizon-cool: rgba(43, 119, 134, 0.18);
-  --horizon-sky: rgba(122, 104, 216, 0.08);
+  --horizon-glow: rgba(156, 195, 255, 0.28);
+  --horizon-cool: rgba(195, 201, 212, 0.18);
+  --horizon-sky: rgba(168, 176, 192, 0.08);
 
   /* Type */
   --font-display: "Bricolage Grotesque Variable", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
@@ -97,18 +98,18 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --canvas: #0c0f15;
-    --canvas-2: #10141c;
+    --canvas: #1b1c20;
+    --canvas-2: #222327;
     --ink: #edf0f5;
     --ink-2: #a3abbb;
     --ink-3: #6f788a;
     --line: rgba(255, 255, 255, 0.07);
     --line-strong: rgba(255, 255, 255, 0.13);
-    --ember: #f0a04f;
-    --ember-ink: #f6bb7c;
-    --ember-soft: rgba(240, 160, 79, 0.14);
-    --lagoon: #5fb3c2;
-    --lagoon-soft: rgba(95, 179, 194, 0.13);
+    --ember: #3d9bff;
+    --ember-ink: #77b9ff;
+    --ember-soft: rgba(61, 155, 255, 0.14);
+    --lagoon: #9aa3b2;
+    --lagoon-soft: rgba(154, 163, 178, 0.13);
     --danger: #ef6b62;
     --danger-soft: rgba(239, 107, 98, 0.14);
     --success: #6cc191;
@@ -125,30 +126,30 @@
     --glass-highlight: rgba(255, 255, 255, 0.1);
     --hover: rgba(255, 255, 255, 0.05);
     --active: rgba(255, 255, 255, 0.09);
-    --selected: rgba(95, 179, 194, 0.16);
+    --selected: rgba(154, 163, 178, 0.16);
     --shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
     --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.6);
     --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 32px 64px -24px rgba(0, 0, 0, 0.75);
-    --horizon-glow: rgba(240, 140, 50, 0.2);
-    --horizon-cool: rgba(70, 150, 170, 0.14);
-    --horizon-sky: rgba(120, 100, 220, 0.1);
+    --horizon-glow: rgba(61, 109, 179, 0.2);
+    --horizon-cool: rgba(74, 80, 92, 0.14);
+    --horizon-sky: rgba(90, 96, 112, 0.1);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0c0f15;
-  --canvas-2: #10141c;
+  --canvas: #1b1c20;
+  --canvas-2: #222327;
   --ink: #edf0f5;
   --ink-2: #a3abbb;
   --ink-3: #6f788a;
   --line: rgba(255, 255, 255, 0.07);
   --line-strong: rgba(255, 255, 255, 0.13);
-  --ember: #f0a04f;
-  --ember-ink: #f6bb7c;
-  --ember-soft: rgba(240, 160, 79, 0.14);
-  --lagoon: #5fb3c2;
-  --lagoon-soft: rgba(95, 179, 194, 0.13);
+  --ember: #3d9bff;
+  --ember-ink: #77b9ff;
+  --ember-soft: rgba(61, 155, 255, 0.14);
+  --lagoon: #9aa3b2;
+  --lagoon-soft: rgba(154, 163, 178, 0.13);
   --danger: #ef6b62;
   --danger-soft: rgba(239, 107, 98, 0.14);
   --success: #6cc191;
@@ -165,13 +166,13 @@
   --glass-highlight: rgba(255, 255, 255, 0.1);
   --hover: rgba(255, 255, 255, 0.05);
   --active: rgba(255, 255, 255, 0.09);
-  --selected: rgba(95, 179, 194, 0.16);
+  --selected: rgba(154, 163, 178, 0.16);
   --shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.6);
   --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 32px 64px -24px rgba(0, 0, 0, 0.75);
-  --horizon-glow: rgba(240, 140, 50, 0.2);
-  --horizon-cool: rgba(70, 150, 170, 0.14);
-  --horizon-sky: rgba(120, 100, 220, 0.1);
+  --horizon-glow: rgba(61, 109, 179, 0.2);
+  --horizon-cool: rgba(74, 80, 92, 0.14);
+  --horizon-sky: rgba(90, 96, 112, 0.1);
 }
 
 /* Reduced transparency: glass becomes solid, no blur. */

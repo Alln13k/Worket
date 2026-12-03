@@ -208,6 +208,10 @@ export interface Settings {
   checkUpdates: boolean;
   defaultAppId: string | null;
   reduceTransparency: boolean;
+  appTheme: import("./themes").ThemeId;
+  /** JSON of a CustomTheme, or null before the user builds one. */
+  customTheme: string | null;
+  windowControls: "mac" | "windows";
 }
 
 export interface BackupInfo {

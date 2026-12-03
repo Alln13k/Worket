@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { createHashRouter, Outlet, RouterProvider, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ipc } from "@/lib/ipc";
-import { useSettings } from "@/lib/queries";
 import { ConfirmHost, ToastHost } from "@/components/Hosts";
 import { Dashboard } from "@/features/dashboard/Dashboard";
 import { ProjectsPage } from "@/features/projects/ProjectsPage";
@@ -13,28 +11,13 @@ import { CommandPalette } from "@/features/search/CommandPalette";
 import { CloseGuard } from "@/features/sessions/CloseGuard";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
+import { useAppearance } from "./useAppearance";
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: false, refetchOnWindowFocus: true, staleTime: 5_000 },
   },
 });
-
-function useAppearance() {
-  const { data: settings } = useSettings();
-  useEffect(() => {
-    const root = document.documentElement;
-    if (!settings || settings.theme === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", settings.theme);
-    root.setAttribute("data-transparency", settings?.reduceTransparency ? "reduced" : "normal");
-  }, [settings]);
-  useEffect(() => {
-    ipc
-      .windowMaterial()
-      .then((m) => document.documentElement.setAttribute("data-material", m))
-      .catch(() => document.documentElement.setAttribute("data-material", "none"));
-  }, []);
-}
 
 function useShortcuts() {
   const navigate = useNavigate();
@@ -66,9 +49,10 @@ function Shell() {
   return (
     <>
       <div className="horizon" />
-      <div className="shell">
+      <div className="shell" data-tauri-drag-region>
         <Sidebar />
         <main className="stage glass glass--thin">
+          <div className="stage__drag" data-tauri-drag-region />
           <div className="stage__scroll">
             <Outlet />
           </div>

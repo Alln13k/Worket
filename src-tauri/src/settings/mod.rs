@@ -10,6 +10,11 @@ use crate::error::{AppError, AppResult};
 pub const DEFAULT_IGNORE: &str =
     "node_modules,.git,target,dist,build,out,.next,.nuxt,.venv,venv,__pycache__,.idea,.vs,.cache,.turbo,coverage";
 
+pub const APP_THEMES: [&str; 9] = [
+    "horizon", "graphite", "ocean", "foret", "aurore", "sable", "minuit", "cerise", "custom",
+];
+const MAX_CUSTOM_THEME_LEN: usize = 4096;
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
@@ -19,6 +24,9 @@ pub struct Settings {
     pub check_updates: bool,
     pub default_app_id: Option<String>,
     pub reduce_transparency: bool,
+    pub app_theme: String,
+    pub custom_theme: Option<String>,
+    pub window_controls: String,
 }
 
 fn raw(c: &Connection, key: &str) -> AppResult<Option<String>> {
@@ -49,6 +57,9 @@ pub fn get_all(c: &Connection) -> AppResult<Settings> {
         reduce_transparency: raw(c, "reduceTransparency")?
             .map(|v| v == "true")
             .unwrap_or(false),
+        app_theme: raw(c, "appTheme")?.unwrap_or_else(|| "graphite".into()),
+        custom_theme: raw(c, "customTheme")?.filter(|v| !v.is_empty()),
+        window_controls: raw(c, "windowControls")?.unwrap_or_else(|| "mac".into()),
     })
 }
 
@@ -76,6 +87,21 @@ pub fn set(c: &Connection, key: &str, value: &str) -> AppResult<()> {
             _ => return Err(AppError::invalid("Valeur attendue : true ou false")),
         },
         "defaultAppId" => value.to_string(),
+        "appTheme" if APP_THEMES.contains(&value) => value.to_string(),
+        "appTheme" => return Err(AppError::invalid("Thème d'application inconnu")),
+        "customTheme" => {
+            let is_object = serde_json::from_str::<serde_json::Value>(value)
+                .map(|v| v.is_object())
+                .unwrap_or(false);
+            if !is_object || value.len() > MAX_CUSTOM_THEME_LEN {
+                return Err(AppError::invalid("Thème personnalisé invalide"));
+            }
+            value.to_string()
+        }
+        "windowControls" => match value {
+            "mac" | "windows" => value.to_string(),
+            _ => return Err(AppError::invalid("Valeur attendue : mac ou windows")),
+        },
         _ => return Err(AppError::invalid(format!("Réglage inconnu : {key}"))),
     };
     c.execute(

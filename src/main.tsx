@@ -6,6 +6,7 @@ import "./design/glass.css";
 import "./design/components.css";
 import "./design/layout.css";
 import "./design/features.css";
+import "./design/chrome.css";
 import { App } from "./app/App";
 
 // The native context menu (reload, inspect) is not part of the product.

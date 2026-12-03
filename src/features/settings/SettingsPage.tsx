@@ -11,6 +11,7 @@ import { Button, IconButton } from "@/components/Button";
 import type { AppError, Settings } from "@/lib/types";
 import { confirm, toast } from "@/app/store";
 import { useUpdater } from "@/features/updater/useUpdater";
+import { CustomThemeEditor, ThemeGallery, WindowControlsSetting } from "./ThemeSettings";
 
 export function SettingsPage() {
   const { hash } = useLocation();
@@ -60,10 +61,12 @@ function Appearance() {
   const set = useSet();
   if (!s) return null;
   return (
-    <Section title="Apparence">
+    <Section title="Apparence" lede="Chaque thème existe en clair et en sombre.">
+      <ThemeGallery />
+      {s.appTheme === "custom" && <CustomThemeEditor />}
       <div className="setting-row">
-        <span>Thème</span>
-        <div className="segmented" role="radiogroup" aria-label="Thème">
+        <span>Mode</span>
+        <div className="segmented" role="radiogroup" aria-label="Mode clair ou sombre">
           {(
             [
               ["system", "Système"],
@@ -84,6 +87,7 @@ function Appearance() {
         </span>
         <input type="checkbox" className="switch" checked={s.reduceTransparency} onChange={(e) => set("reduceTransparency", String(e.target.checked))} />
       </label>
+      <WindowControlsSetting />
     </Section>
   );
 }

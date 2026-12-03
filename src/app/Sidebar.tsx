@@ -1,10 +1,11 @@
 import { NavLink, useMatch } from "react-router-dom";
 import { FolderKanban, Home, Plus, Search, Settings as SettingsIcon } from "lucide-react";
-import { useProjects } from "@/lib/queries";
+import { useProjects, useSettings } from "@/lib/queries";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
 import { Button } from "@/components/Button";
 import { UpdateBanner } from "@/features/updater/UpdateBanner";
 import { useUi } from "./store";
+import { WindowControls } from "./WindowControls";
 import icon from "../../assets/icon.svg";
 
 export function Sidebar() {
@@ -15,10 +16,17 @@ export function Sidebar() {
   const setCreateOpen = useUi((s) => s.setCreateOpen);
   const match = useMatch("/projects/:id");
   const live = all.filter((p) => sessions[p.id] && !p.pinned);
+  const { data: settings } = useSettings();
+  const mac = (settings?.windowControls ?? "mac") === "mac";
 
   return (
     <aside className="sidebar glass glass--thin">
-      <div className="brand">
+      {mac && (
+        <div className="titlebar" data-tauri-drag-region>
+          <WindowControls />
+        </div>
+      )}
+      <div className="brand" data-tauri-drag-region>
         <img src={icon} alt="" />
         WORKET
       </div>

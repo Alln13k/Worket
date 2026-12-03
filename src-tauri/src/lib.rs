@@ -97,8 +97,15 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let state = init_state(app)?;
+            // Mac-style traffic lights replace the native title bar unless the user prefers Windows controls.
+            let native_title_bar = state
+                .db
+                .with(settings::get_all)
+                .map(|s| s.window_controls == "windows")
+                .unwrap_or(false);
             app.manage(state);
             if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_decorations(native_title_bar);
                 system::apply_material(&window);
                 window.show()?;
             }
