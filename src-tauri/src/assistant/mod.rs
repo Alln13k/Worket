@@ -4,6 +4,7 @@
 //! change anything only run after the user approves them (`agent::resolve`).
 
 pub mod keys;
+pub mod providers;
 pub mod store;
 pub mod tools;
 
