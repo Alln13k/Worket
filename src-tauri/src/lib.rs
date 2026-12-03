@@ -5,6 +5,7 @@
 
 pub mod activity;
 pub mod applications;
+pub mod assistant;
 pub mod database;
 pub mod error;
 pub mod filesystem;

@@ -20,7 +20,9 @@ ignore = "0.4.30"
 log = "0.4.35"
 notify = "8.2.0"
 notify-debouncer-full = "0.6.0"
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls-no-provider", "system-proxy", "charset", "http2"] }
 rusqlite = { version = "0.40.2", features = ["backup", "bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tauri = { version = "2", features = [] }
@@ -46,6 +48,7 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 
 [target."cfg(windows)".dependencies]
+keyring = { version = "3", features = ["windows-native"] }
 window-vibrancy = "0.8.1"
 winreg = "0.56.0"
 

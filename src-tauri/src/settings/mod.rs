@@ -14,6 +14,16 @@ pub const APP_THEMES: [&str; 9] = [
     "horizon", "graphite", "ocean", "foret", "aurore", "sable", "minuit", "cerise", "custom",
 ];
 const MAX_CUSTOM_THEME_LEN: usize = 4096;
+pub const AI_PROVIDERS: [&str; 8] = [
+    "openai",
+    "groq",
+    "anthropic",
+    "gemini",
+    "mistral",
+    "openrouter",
+    "ollama",
+    "custom",
+];
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,6 +37,10 @@ pub struct Settings {
     pub app_theme: String,
     pub custom_theme: Option<String>,
     pub window_controls: String,
+    pub ai_provider: Option<String>,
+    pub ai_model: Option<String>,
+    pub ai_base_url: Option<String>,
+    pub ai_notice_seen: bool,
 }
 
 fn raw(c: &Connection, key: &str) -> AppResult<Option<String>> {
@@ -60,6 +74,12 @@ pub fn get_all(c: &Connection) -> AppResult<Settings> {
         app_theme: raw(c, "appTheme")?.unwrap_or_else(|| "graphite".into()),
         custom_theme: raw(c, "customTheme")?.filter(|v| !v.is_empty()),
         window_controls: raw(c, "windowControls")?.unwrap_or_else(|| "mac".into()),
+        ai_provider: raw(c, "aiProvider")?.filter(|v| !v.is_empty()),
+        ai_model: raw(c, "aiModel")?.filter(|v| !v.is_empty()),
+        ai_base_url: raw(c, "aiBaseUrl")?.filter(|v| !v.is_empty()),
+        ai_notice_seen: raw(c, "aiNoticeSeen")?
+            .map(|v| v == "true")
+            .unwrap_or(false),
     })
 }
 
@@ -82,7 +102,7 @@ pub fn set(c: &Connection, key: &str, value: &str) -> AppResult<()> {
                 ))
             }
         },
-        "checkUpdates" | "reduceTransparency" => match value {
+        "checkUpdates" | "reduceTransparency" | "aiNoticeSeen" => match value {
             "true" | "false" => value.to_string(),
             _ => return Err(AppError::invalid("Valeur attendue : true ou false")),
         },
@@ -102,6 +122,23 @@ pub fn set(c: &Connection, key: &str, value: &str) -> AppResult<()> {
             "mac" | "windows" => value.to_string(),
             _ => return Err(AppError::invalid("Valeur attendue : mac ou windows")),
         },
+        "aiProvider" if value.is_empty() || AI_PROVIDERS.contains(&value) => value.to_string(),
+        "aiProvider" => return Err(AppError::invalid("Fournisseur d'IA inconnu")),
+        "aiModel" if value.chars().count() <= 200 => value.trim().to_string(),
+        "aiModel" => return Err(AppError::invalid("Nom de modèle trop long")),
+        "aiBaseUrl" => {
+            let v = value.trim();
+            let ok = v.is_empty()
+                || ((v.starts_with("http://") || v.starts_with("https://"))
+                    && v.len() <= 500
+                    && !v.contains(char::is_whitespace));
+            if !ok {
+                return Err(AppError::invalid(
+                    "Adresse invalide : elle doit commencer par http:// ou https://",
+                ));
+            }
+            v.trim_end_matches('/').to_string()
+        }
         _ => return Err(AppError::invalid(format!("Réglage inconnu : {key}"))),
     };
     c.execute(

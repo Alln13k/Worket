@@ -160,6 +160,29 @@ const MIGRATIONS: &[&str] = &[
         value TEXT NOT NULL
     );
     "#,
+    // v2 — assistant conversations
+    r#"
+    CREATE TABLE assistant_conversations (
+        id         TEXT PRIMARY KEY,
+        project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,
+        provider   TEXT NOT NULL,
+        model      TEXT NOT NULL,
+        title      TEXT NOT NULL,
+        pending    TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE INDEX assistant_conversations_project ON assistant_conversations(project_id, updated_at);
+
+    CREATE TABLE assistant_messages (
+        conversation_id TEXT NOT NULL REFERENCES assistant_conversations(id) ON DELETE CASCADE,
+        seq             INTEGER NOT NULL,
+        role            TEXT NOT NULL,
+        raw             TEXT NOT NULL,
+        created_at      TEXT NOT NULL,
+        PRIMARY KEY (conversation_id, seq)
+    );
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

@@ -94,3 +94,46 @@ fn window_controls_is_mac_or_windows() {
         "invalidInput"
     );
 }
+
+#[test]
+fn assistant_settings_defaults_and_validation() {
+    let db = Db::open_in_memory().unwrap();
+    let s = db.with(get_all).unwrap();
+    assert_eq!(s.ai_provider, None);
+    assert_eq!(s.ai_model, None);
+    assert_eq!(s.ai_base_url, None);
+    assert!(!s.ai_notice_seen);
+
+    db.with(|c| set(c, "aiProvider", "groq")).unwrap();
+    db.with(|c| set(c, "aiModel", "llama-3.3-70b-versatile"))
+        .unwrap();
+    db.with(|c| set(c, "aiBaseUrl", "http://localhost:11434/v1"))
+        .unwrap();
+    db.with(|c| set(c, "aiNoticeSeen", "true")).unwrap();
+    let s = db.with(get_all).unwrap();
+    assert_eq!(s.ai_provider.as_deref(), Some("groq"));
+    assert_eq!(s.ai_model.as_deref(), Some("llama-3.3-70b-versatile"));
+    assert_eq!(s.ai_base_url.as_deref(), Some("http://localhost:11434/v1"));
+    assert!(s.ai_notice_seen);
+
+    db.with(|c| set(c, "aiProvider", "")).unwrap();
+    assert_eq!(db.with(get_all).unwrap().ai_provider, None);
+
+    for (k, bad) in [
+        ("aiProvider", "skynet"),
+        ("aiBaseUrl", "ftp://x"),
+        ("aiBaseUrl", "pas une url"),
+        ("aiNoticeSeen", "oui"),
+    ] {
+        assert_eq!(
+            db.with(|c| set(c, k, bad)).unwrap_err().kind(),
+            "invalidInput",
+            "{k}={bad}"
+        );
+    }
+    let long = "m".repeat(201);
+    assert_eq!(
+        db.with(|c| set(c, "aiModel", &long)).unwrap_err().kind(),
+        "invalidInput"
+    );
+}
