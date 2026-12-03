@@ -1,6 +1,6 @@
 [package]
 name = "worket"
-version = "0.2.0"
+version = "1.0.0"
 description = "Worket — the place where every project begins and resumes"
 authors = ["Worket"]
 edition = "2021"

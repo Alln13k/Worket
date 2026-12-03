@@ -59,4 +59,26 @@ premium UI pass, then a 1.0 release. This file is the working ledger.
 
 ## Progress
 
-(updated as each part lands)
+State at 1.0.0 (release notes: `docs/releases/1.0.0.md`).
+
+| # | Part | State |
+|---|------|-------|
+| 1 | Dashboard widgets | Done |
+| 2 | Environment detection, override, tech stack | Done |
+| 3 | Runner | Done (tree kill, no duplicates, port detection) |
+| 4 | Launch profiles | Done |
+| 5 | Builds | Partial: build runs recorded in history with duration and exit code; no dedicated build center |
+| 6 | Workflows | Partial: covered by launch profiles; no separate saved workflows |
+| 7 | Git panel (read-only) | Done |
+| 8 | Snippets | Partial: CRUD, search, copy, per-project; no highlighting, favourites, import/export |
+| 9 | History + snapshots | Not done (activity timeline only) |
+| 10 | Services hub | Partial: provider accounts with tokens in the OS keychain; no per-project environments or reachability test |
+| 11 | Deployments | Partial: live status and history for Vercel, Netlify, GitHub Actions; no logs, no redeploy (read-only on purpose) |
+| 12 | Graph | Not done |
+| 13 | AI developer tools + approved `run_command` | Done |
+| 14 | UI pass | Partial: project list alignment, scrollable sub-nav, process indicators |
+| 15 | 1.0.0 | Versions bumped, release notes written |
+
+Verified in the running app (Linux, Xvfb): Dev tab end to end, Processes page,
+Git panel, snippets, project list. Not verified against live providers (no
+tokens in the test environment): Services settings and Deployments panel.

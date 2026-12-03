@@ -3,6 +3,8 @@ name: Release
 # Publishing a version:
 #   1. bump "version" in package.json, src-tauri/Cargo.toml and src-tauri/tauri.conf.json
 #   2. git tag vX.Y.Z && git push origin vX.Y.Z
+#      (or run the workflow by hand: the tag vX.Y.Z is created from the version)
+#   Notes: docs/releases/X.Y.Z.md is used as the release text when present.
 # The workflow builds the Windows installers, signs the updater artifacts and
 # publishes a GitHub Release with latest.json, which installed copies of Worket
 # check to offer the update.
@@ -45,15 +47,29 @@ jobs:
             echo "updater=false" >> "$GITHUB_OUTPUT"
             echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set: building without updater artifacts."
           fi
+      # Release notes come from docs/releases/<version>.md when it exists.
+      - id: notes
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          file="docs/releases/$version.md"
+          {
+            echo "body<<WORKET_NOTES_EOF"
+            if [ -f "$file" ]; then cat "$file"; echo; fi
+            echo "Téléchargez le fichier Worket_${version}_x64-setup.exe pour installer Worket sur Windows 10/11. Les copies déjà installées proposeront la mise à jour automatiquement."
+            echo "WORKET_NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Worket ${{ github.ref_name }}"
-          releaseBody: "Téléchargez le fichier Worket_…_x64-setup.exe pour installer Worket sur Windows 10/11. Les copies déjà installées proposeront la mise à jour automatiquement."
+          # __VERSION__ is the app version, so a manual run from a branch
+          # still publishes under vX.Y.Z.
+          tagName: v__VERSION__
+          releaseName: "Worket v__VERSION__"
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: ${{ steps.signing.outputs.updater == 'true' }}
