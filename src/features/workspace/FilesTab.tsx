@@ -33,7 +33,13 @@ type Draft = { parent: string; kind: "file" | "dir" } | { rename: string };
 
 const join = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
 
-export function FilesTab({ project, initialFile }: { project: Project; initialFile?: string | null }) {
+export function FilesTab({
+  project,
+  initialFile,
+}: {
+  project: Project;
+  initialFile?: string | null;
+}) {
   const qc = useQueryClient();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
@@ -52,7 +58,8 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
     const parts = initialFile.split("/");
     setExpanded((prev) => {
       const next = new Set(prev);
-      for (let i = 1; i < parts.length; i++) next.add(parts.slice(0, i).join("/"));
+      for (let i = 1; i < parts.length; i++)
+        next.add(parts.slice(0, i).join("/"));
       return next;
     });
   }, [initialFile]);
@@ -77,7 +84,12 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
     });
 
   const move = (from: string, toDir: string) => {
-    if (from === toDir || dirName(from) === toDir || toDir.startsWith(from + "/")) return;
+    if (
+      from === toDir ||
+      dirName(from) === toDir ||
+      toDir.startsWith(from + "/")
+    )
+      return;
     run(async () => {
       const e = await ipc.fsMove(pid, from, toDir);
       if (selected === from) setSelected(e.relPath);
@@ -103,23 +115,67 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
   const items = (e: FsEntry): MenuEntry[] => [
     ...(e.isDir
       ? [
-          { label: "Nouveau fichier", icon: <FilePlus />, onSelect: () => (setExpanded((s) => new Set(s).add(e.relPath)), setDraft({ parent: e.relPath, kind: "file" })) },
-          { label: "Nouveau dossier", icon: <FolderPlus />, onSelect: () => (setExpanded((s) => new Set(s).add(e.relPath)), setDraft({ parent: e.relPath, kind: "dir" })) },
+          {
+            label: "Nouveau fichier",
+            icon: <FilePlus />,
+            onSelect: () => (
+              setExpanded((s) => new Set(s).add(e.relPath)),
+              setDraft({ parent: e.relPath, kind: "file" })
+            ),
+          },
+          {
+            label: "Nouveau dossier",
+            icon: <FolderPlus />,
+            onSelect: () => (
+              setExpanded((s) => new Set(s).add(e.relPath)),
+              setDraft({ parent: e.relPath, kind: "dir" })
+            ),
+          },
           "separator" as const,
         ]
-      : [{ label: "Ouvrir", icon: <ExternalLink />, onSelect: () => openDefault(e.relPath) }]),
-    ...apps.map((a) => ({ label: `Ouvrir dans ${a.name}`, icon: <Code2 />, onSelect: () => openIn(a, e.relPath) })),
+      : [
+          {
+            label: "Ouvrir",
+            icon: <ExternalLink />,
+            onSelect: () => openDefault(e.relPath),
+          },
+        ]),
+    ...apps.map((a) => ({
+      label: `Ouvrir dans ${a.name}`,
+      icon: <Code2 />,
+      onSelect: () => openIn(a, e.relPath),
+    })),
     "separator",
-    { label: "Renommer", icon: <Pencil />, onSelect: () => setDraft({ rename: e.relPath }) },
-    { label: "Dupliquer", icon: <Copy />, onSelect: () => run(() => ipc.fsCopy(pid, e.relPath, dirName(e.relPath))) },
+    {
+      label: "Renommer",
+      icon: <Pencil />,
+      onSelect: () => setDraft({ rename: e.relPath }),
+    },
+    {
+      label: "Dupliquer",
+      icon: <Copy />,
+      onSelect: () => run(() => ipc.fsCopy(pid, e.relPath, dirName(e.relPath))),
+    },
     {
       label: "Copier le chemin",
       icon: <Clipboard />,
-      onSelect: () => navigator.clipboard.writeText(e.relPath).then(() => toast.success("Chemin copié")),
+      onSelect: () =>
+        navigator.clipboard
+          .writeText(e.relPath)
+          .then(() => toast.success("Chemin copié")),
     },
-    { label: "Afficher dans l'Explorateur", icon: <FolderSearch />, onSelect: () => run(() => ipc.revealInExplorer(pid, e.relPath)) },
+    {
+      label: "Afficher dans l'Explorateur",
+      icon: <FolderSearch />,
+      onSelect: () => run(() => ipc.revealInExplorer(pid, e.relPath)),
+    },
     "separator",
-    { label: "Mettre à la corbeille", icon: <Trash2 />, danger: true, onSelect: () => remove(e) },
+    {
+      label: "Mettre à la corbeille",
+      icon: <Trash2 />,
+      danger: true,
+      onSelect: () => remove(e),
+    },
   ];
 
   const commitDraft = (value: string) => {
@@ -135,7 +191,10 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
       });
     } else {
       run(async () => {
-        const e = d.kind === "file" ? await ipc.fsCreateFile(pid, join(d.parent, name)) : await ipc.fsCreateDir(pid, join(d.parent, name));
+        const e =
+          d.kind === "file"
+            ? await ipc.fsCreateFile(pid, join(d.parent, name))
+            : await ipc.fsCreateDir(pid, join(d.parent, name));
         if (!e.isDir) setSelected(e.relPath);
       });
     }
@@ -171,15 +230,25 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
               onKeyDown={(e) => e.key === "Escape" && setQuery("")}
             />
             {query && (
-              <IconButton size="sm" label="Effacer" onClick={() => setQuery("")}>
+              <IconButton
+                size="sm"
+                label="Effacer"
+                onClick={() => setQuery("")}
+              >
                 <X />
               </IconButton>
             )}
           </label>
-          <IconButton label="Nouveau fichier" onClick={() => setDraft({ parent: "", kind: "file" })}>
+          <IconButton
+            label="Nouveau fichier"
+            onClick={() => setDraft({ parent: "", kind: "file" })}
+          >
             <FilePlus />
           </IconButton>
-          <IconButton label="Nouveau dossier" onClick={() => setDraft({ parent: "", kind: "dir" })}>
+          <IconButton
+            label="Nouveau dossier"
+            onClick={() => setDraft({ parent: "", kind: "dir" })}
+          >
             <FolderPlus />
           </IconButton>
           <IconButton label="Actualiser" onClick={refresh}>
@@ -206,7 +275,9 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
                 setDropTarget("");
               }
             }}
-            onDragLeave={(e) => e.target === e.currentTarget && setDropTarget(null)}
+            onDragLeave={(e) =>
+              e.target === e.currentTarget && setDropTarget(null)
+            }
             onDrop={(e) => {
               if (e.target !== e.currentTarget) return;
               e.preventDefault();
@@ -224,8 +295,8 @@ export function FilesTab({ project, initialFile }: { project: Project; initialFi
           <FilePreview projectId={pid} relPath={selected} />
         ) : (
           <EmptyState icon={<File />} title="Choisissez un fichier">
-            Un aperçu s'affiche ici. Double-cliquez pour ouvrir avec l'application habituelle, clic droit pour plus
-            d'actions.
+            Un aperçu s'affiche ici. Double-cliquez pour ouvrir avec
+            l'application habituelle, clic droit pour plus d'actions.
           </EmptyState>
         )}
       </div>
@@ -250,23 +321,60 @@ interface TreeProps {
   onOpen: (e: FsEntry) => void;
 }
 
-function TreeDir({ rel, depth, ...p }: TreeProps & { rel: string; depth: number }) {
-  const { data: entries, error, isLoading } = useQuery({
+function TreeDir({
+  rel,
+  depth,
+  ...p
+}: TreeProps & { rel: string; depth: number }) {
+  const {
+    data: entries,
+    error,
+    isLoading,
+  } = useQuery({
     queryKey: qk.fs(p.projectId, rel),
     queryFn: () => ipc.fsList(p.projectId, rel),
   });
-  const creating = p.draft && "parent" in p.draft && p.draft.parent === rel ? p.draft : null;
-  if (isLoading) return <div className="tree__loading" style={{ paddingLeft: 12 + depth * 16 }}><div className="spinner" /></div>;
-  if (error) return <div className="tree__error faint" style={{ paddingLeft: 12 + depth * 16 }}>{(error as unknown as AppError).message}</div>;
+  const creating =
+    p.draft && "parent" in p.draft && p.draft.parent === rel ? p.draft : null;
+  if (isLoading)
+    return (
+      <div className="tree__loading" style={{ paddingLeft: 12 + depth * 16 }}>
+        <div className="spinner" />
+      </div>
+    );
+  if (error)
+    return (
+      <div
+        className="tree__error faint"
+        style={{ paddingLeft: 12 + depth * 16 }}
+      >
+        {(error as unknown as AppError).message}
+      </div>
+    );
   return (
     <>
       {creating && (
-        <InlineName depth={depth} icon={creating.kind === "dir" ? <Folder /> : <File />} initial="" onCommit={p.onCommitDraft} onCancel={p.onCancelDraft} />
+        <InlineName
+          depth={depth}
+          icon={creating.kind === "dir" ? <Folder /> : <File />}
+          initial=""
+          onCommit={p.onCommitDraft}
+          onCancel={p.onCancelDraft}
+        />
       )}
-      {entries?.length === 0 && !creating && depth === 0 && <p className="faint tree__empty">Ce dossier est vide.</p>}
+      {entries?.length === 0 && !creating && depth === 0 && (
+        <p className="faint tree__empty">Ce dossier est vide.</p>
+      )}
       {entries?.map((e) =>
         p.draft && "rename" in p.draft && p.draft.rename === e.relPath ? (
-          <InlineName key={e.relPath} depth={depth} icon={e.isDir ? <Folder /> : <File />} initial={e.name} onCommit={p.onCommitDraft} onCancel={p.onCancelDraft} />
+          <InlineName
+            key={e.relPath}
+            depth={depth}
+            icon={e.isDir ? <Folder /> : <File />}
+            initial={e.name}
+            onCommit={p.onCommitDraft}
+            onCancel={p.onCancelDraft}
+          />
         ) : (
           <TreeEntry key={e.relPath} entry={e} depth={depth} {...p} />
         ),
@@ -275,7 +383,11 @@ function TreeDir({ rel, depth, ...p }: TreeProps & { rel: string; depth: number 
   );
 }
 
-function TreeEntry({ entry: e, depth, ...p }: TreeProps & { entry: FsEntry; depth: number }) {
+function TreeEntry({
+  entry: e,
+  depth,
+  ...p
+}: TreeProps & { entry: FsEntry; depth: number }) {
   const open = p.expanded.has(e.relPath);
   return (
     <>
@@ -287,7 +399,9 @@ function TreeEntry({ entry: e, depth, ...p }: TreeProps & { entry: FsEntry; dept
         draggable
         className={`tree__row ${p.selected === e.relPath ? "tree__row--selected" : ""} ${p.dropTarget === e.relPath ? "tree__row--drop" : ""}`}
         style={{ paddingLeft: 8 + depth * 16 }}
-        onClick={() => (e.isDir ? p.onToggle(e.relPath) : p.onSelect(e.relPath))}
+        onClick={() =>
+          e.isDir ? p.onToggle(e.relPath) : p.onSelect(e.relPath)
+        }
         onDoubleClick={() => !e.isDir && p.onOpen(e)}
         onKeyDown={(k) => {
           if (k.key === "Enter") e.isDir ? p.onToggle(e.relPath) : p.onOpen(e);
@@ -317,8 +431,20 @@ function TreeEntry({ entry: e, depth, ...p }: TreeProps & { entry: FsEntry; dept
           if (from) p.onDrop(from, e.relPath);
         }}
       >
-        {e.isDir ? <ChevronRight className={`tree__chev ${open ? "open" : ""}`} /> : <span className="tree__chev-space" />}
-        {e.isDir ? open ? <FolderOpen className="tree__icon tree__icon--dir" /> : <Folder className="tree__icon tree__icon--dir" /> : <File className="tree__icon" />}
+        {e.isDir ? (
+          <ChevronRight className={`tree__chev ${open ? "open" : ""}`} />
+        ) : (
+          <span className="tree__chev-space" />
+        )}
+        {e.isDir ? (
+          open ? (
+            <FolderOpen className="tree__icon tree__icon--dir" />
+          ) : (
+            <Folder className="tree__icon tree__icon--dir" />
+          )
+        ) : (
+          <File className="tree__icon" />
+        )}
         <span className="truncate">{e.name}</span>
       </div>
       {e.isDir && open && <TreeDir rel={e.relPath} depth={depth + 1} {...p} />}
@@ -348,7 +474,10 @@ function InlineName({
     el.setSelectionRange(0, dot > 0 ? dot : initial.length);
   }, [initial]);
   return (
-    <div className="tree__row tree__row--edit" style={{ paddingLeft: 8 + depth * 16 }}>
+    <div
+      className="tree__row tree__row--edit"
+      style={{ paddingLeft: 8 + depth * 16 }}
+    >
       <span className="tree__chev-space" />
       {icon}
       <input
@@ -394,11 +523,18 @@ function SearchResults({
   return (
     <div className="search-results">
       <label className="check-row search-results__opt">
-        <input type="checkbox" className="switch" checked={inContent} onChange={(e) => setInContent(e.target.checked)} />
+        <input
+          type="checkbox"
+          className="switch"
+          checked={inContent}
+          onChange={(e) => setInContent(e.target.checked)}
+        />
         <span>Chercher aussi dans le contenu</span>
         {isFetching && <span className="spinner" />}
       </label>
-      {files.length === 0 && !isFetching && <p className="faint tree__empty">Aucun fichier ne correspond.</p>}
+      {files.length === 0 && !isFetching && (
+        <p className="faint tree__empty">Aucun fichier ne correspond.</p>
+      )}
       {files.map((h) => (
         <button
           key={h.relPath + (h.line ?? "")}
@@ -406,7 +542,9 @@ function SearchResults({
           onClick={() => onPick(h.relPath)}
         >
           <span className="search-hit__name truncate">{h.name}</span>
-          <span className="search-hit__path mono truncate">{dirName(h.relPath) || "racine"}</span>
+          <span className="search-hit__path mono truncate">
+            {dirName(h.relPath) || "racine"}
+          </span>
           {h.snippet && (
             <span className="search-hit__snippet truncate">
               {h.line}: {h.snippet}

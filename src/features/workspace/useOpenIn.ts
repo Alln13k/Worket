@@ -12,7 +12,9 @@ export function useOpenIn(projectId: string) {
   const invalidate = useInvalidateProject();
   const enabled = apps.filter((a) => a.enabled);
   const preferred =
-    enabled.find((a) => a.id === settings?.defaultAppId && a.available) ?? enabled.find((a) => a.available) ?? null;
+    enabled.find((a) => a.id === settings?.defaultAppId && a.available) ??
+    enabled.find((a) => a.available) ??
+    null;
 
   const openIn = async (app: AppEntry, relPath: string | null = null) => {
     const session = useUi.getState().sessions[projectId];

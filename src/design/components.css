@@ -16,7 +16,9 @@
   font-size: var(--fs-md);
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-1);
   transition:
     background var(--dur-1) var(--ease-out),
     transform var(--dur-1) var(--ease-out),
@@ -85,7 +87,9 @@
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
-  transition: background var(--dur-1), color var(--dur-1);
+  transition:
+    background var(--dur-1),
+    color var(--dur-1);
 }
 .icon-btn:hover {
   background: var(--hover);
@@ -390,6 +394,12 @@
   padding: 3px;
   border-radius: 11px;
   background: var(--hover);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 .tabs__btn {
   position: relative;
@@ -404,6 +414,8 @@
   background: none;
   color: var(--ink-2);
   font-weight: 550;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: color var(--dur-2);
 }
@@ -420,7 +432,9 @@
   bottom: 3px;
   border-radius: 8px;
   background: var(--glass-thick);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-1);
   transition:
     left var(--dur-3) var(--ease-out),
     width var(--dur-3) var(--ease-out);
@@ -532,7 +546,9 @@
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: background var(--dur-1), border-color var(--dur-1);
+  transition:
+    background var(--dur-1),
+    border-color var(--dur-1);
 }
 .check:checked {
   background: var(--lagoon);

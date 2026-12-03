@@ -200,7 +200,15 @@ export interface ResumeSummary {
 }
 
 export interface GlobalHit {
-  kind: "project" | "task" | "idea" | "note" | "dna" | "resource" | "session" | "file";
+  kind:
+    | "project"
+    | "task"
+    | "idea"
+    | "note"
+    | "dna"
+    | "resource"
+    | "session"
+    | "file";
   refId: string;
   projectId: string | null;
   projectName: string | null;
@@ -257,7 +265,15 @@ export interface AppError {
 
 // ---------- assistant ----------
 
-export type ProviderId = "openai" | "groq" | "anthropic" | "gemini" | "mistral" | "openrouter" | "ollama" | "custom";
+export type ProviderId =
+  | "openai"
+  | "groq"
+  | "anthropic"
+  | "gemini"
+  | "mistral"
+  | "openrouter"
+  | "ollama"
+  | "custom";
 
 export interface ProviderInfo {
   id: ProviderId;
@@ -373,7 +389,12 @@ export interface TaskCounts {
   open: number;
 }
 
-export type IdeaStatus = "new" | "exploring" | "promising" | "dropped" | "converted";
+export type IdeaStatus =
+  | "new"
+  | "exploring"
+  | "promising"
+  | "dropped"
+  | "converted";
 
 export interface Idea {
   id: string;
@@ -409,4 +430,163 @@ export interface IdeaFilter {
   includeClosed?: boolean;
   query?: string;
   limit?: number;
+}
+
+// ---------------------------------------------------------------- developer workspace
+
+export interface Framework {
+  id: string;
+  name: string;
+  version: string | null;
+  docs: string | null;
+}
+export type ScriptKind =
+  | "dev"
+  | "build"
+  | "test"
+  | "lint"
+  | "preview"
+  | "install"
+  | "other";
+export interface DevScript {
+  name: string;
+  command: string;
+  kind: ScriptKind;
+  source: string;
+}
+export interface DevRuntime {
+  name: string;
+  requirement: string | null;
+  program: string;
+}
+export interface Dependency {
+  name: string;
+  version: string;
+  dev: boolean;
+}
+export interface EnvComponent {
+  id: string;
+  path: string;
+  name: string;
+  frameworks: Framework[];
+  languages: string[];
+  packageManager: string | null;
+  install: string | null;
+  scripts: DevScript[];
+  runtimes: DevRuntime[];
+  configFiles: string[];
+  buildTools: string[];
+  dependencies: Dependency[];
+  defaultPort: number | null;
+  services: string[];
+  outputDir: string | null;
+}
+export type EnvKind =
+  | "desktop"
+  | "web"
+  | "mobile"
+  | "backend"
+  | "library"
+  | "cli"
+  | "game"
+  | "static"
+  | "container"
+  | "unknown";
+export interface Environment {
+  kind: EnvKind;
+  summary: string;
+  confidence: "high" | "medium" | "low";
+  languages: string[];
+  components: EnvComponent[];
+  detectedAt: string;
+  corrected: boolean;
+}
+export interface EnvOverride {
+  summary: string | null;
+  kind: EnvKind | null;
+}
+export interface InstalledRuntime {
+  program: string;
+  version: string | null;
+}
+export interface LatestVersion {
+  name: string;
+  latest: string | null;
+}
+
+export type RunStatus = "running" | "exited" | "failed" | "stopped";
+export interface ProcessRun {
+  id: string;
+  projectId: string;
+  profileId: string | null;
+  name: string;
+  command: string;
+  cwd: string;
+  kind: string;
+  pid: number | null;
+  status: RunStatus;
+  exitCode: number | null;
+  port: number | null;
+  outputDir: string | null;
+  startedAt: string;
+  endedAt: string | null;
+  restarts: number;
+}
+export interface RunLine {
+  err: boolean;
+  text: string;
+}
+export interface PortInfo {
+  port: number;
+  inUse: boolean;
+  pid: number | null;
+  processName: string | null;
+}
+
+export type StepKind = "process" | "task" | "url" | "editor";
+export interface ProfileStep {
+  id: string;
+  name: string;
+  kind: StepKind;
+  command: string;
+  cwd: string;
+  url: string;
+  dependsOn: string[];
+  ready: { kind: "none" | "port" | "text" | "url"; value: string } | null;
+  restartOnFailure: boolean;
+  enabled: boolean;
+}
+export interface LaunchProfile {
+  id: string;
+  projectId: string;
+  name: string;
+  steps: ProfileStep[];
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface ProfileInput {
+  name: string;
+  steps: ProfileStep[];
+  isDefault: boolean;
+}
+export type StepStatus =
+  | "waiting"
+  | "starting"
+  | "ready"
+  | "done"
+  | "failed"
+  | "skipped";
+export interface ProfileRun {
+  profileId: string;
+  projectId: string;
+  name: string;
+  status: "starting" | "running" | "failed" | "stopped";
+  steps: {
+    id: string;
+    status: StepStatus;
+    runId: string | null;
+    message: string | null;
+  }[];
+  startedAt: string;
 }

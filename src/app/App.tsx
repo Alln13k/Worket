@@ -1,5 +1,10 @@
 import { useEffect } from "react";
-import { createHashRouter, Outlet, RouterProvider, useNavigate } from "react-router-dom";
+import {
+  createHashRouter,
+  Outlet,
+  RouterProvider,
+  useNavigate,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmHost, ToastHost } from "@/components/Hosts";
 import { Dashboard } from "@/features/dashboard/Dashboard";
@@ -18,6 +23,7 @@ import { QuickIdeaDialog } from "@/features/ideas/QuickIdea";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
 import { useAppearance } from "./useAppearance";
+import { startRunnerSync } from "@/lib/runnerStore";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,9 +59,24 @@ function useShortcuts() {
   }, [navigate]);
 }
 
+function useRunnerSync() {
+  useEffect(
+    () =>
+      startRunnerSync((run) => {
+        if (!run.endedAt) return;
+        queryClient.invalidateQueries({ queryKey: ["runs", run.projectId] });
+        queryClient.invalidateQueries({
+          queryKey: ["activity", run.projectId],
+        });
+      }),
+    [],
+  );
+}
+
 function Shell() {
   useAppearance();
   useShortcuts();
+  useRunnerSync();
   const createOpen = useUi((s) => s.createOpen);
   const setCreateOpen = useUi((s) => s.setCreateOpen);
   const assistantOpen = useUi((s) => s.assistantOpen);
@@ -65,7 +86,10 @@ function Shell() {
   return (
     <>
       <div className="horizon" />
-      <div className={`shell ${assistantOpen ? "shell--assistant" : ""}`} data-tauri-drag-region>
+      <div
+        className={`shell ${assistantOpen ? "shell--assistant" : ""}`}
+        data-tauri-drag-region
+      >
         <Sidebar />
         <main className="stage glass glass--thin">
           <div className="stage__drag" data-tauri-drag-region />

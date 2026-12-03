@@ -5,6 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import {
   Activity,
   Bookmark,
+  Code2,
   CheckSquare,
   ChevronDown,
   Dna,
@@ -43,11 +44,22 @@ import { DnaTab } from "./DnaTab";
 import { AssistantToggle } from "@/features/assistant/AssistantPanel";
 import { SessionsTab } from "./SessionsTab";
 import { TasksTab } from "@/features/tasks/TasksTab";
+import { DevTab } from "@/features/dev/DevTab";
 
-type TabKey = "overview" | "tasks" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
+type TabKey =
+  | "overview"
+  | "tasks"
+  | "dev"
+  | "files"
+  | "notes"
+  | "resources"
+  | "activity"
+  | "dna"
+  | "sessions";
 const TABS: TabDef<TabKey>[] = [
-  { key: "overview", label: "Vue d'ensemble", icon: <LayoutGrid /> },
+  { key: "overview", label: "Aperçu", icon: <LayoutGrid /> },
   { key: "tasks", label: "Tâches", icon: <CheckSquare /> },
+  { key: "dev", label: "Développement", icon: <Code2 /> },
   { key: "files", label: "Fichiers", icon: <FolderTree /> },
   { key: "notes", label: "Notes", icon: <StickyNote /> },
   { key: "resources", label: "Ressources", icon: <Link2 /> },
@@ -72,7 +84,8 @@ export function WorkspacePage() {
   const tab = (params.get("tab") as TabKey) || "overview";
   const file = params.get("file");
 
-  const setTab = (t: TabKey, extra?: Record<string, string>) => setParams({ tab: t, ...extra }, { replace: true });
+  const setTab = (t: TabKey, extra?: Record<string, string>) =>
+    setParams({ tab: t, ...extra }, { replace: true });
 
   // Reset per-project view state when switching project.
   useEffect(() => setBrowsing(false), [id]);
@@ -104,7 +117,14 @@ export function WorkspacePage() {
 
   if (error) {
     return (
-      <EmptyState title="Projet introuvable" action={<Button onClick={() => navigate("/projects")}>Voir les projets</Button>}>
+      <EmptyState
+        title="Projet introuvable"
+        action={
+          <Button onClick={() => navigate("/projects")}>
+            Voir les projets
+          </Button>
+        }
+      >
         {(error as unknown as AppError).message}
       </EmptyState>
     );
@@ -142,7 +162,9 @@ export function WorkspacePage() {
       .then(() => invalidate(project.id))
       .catch((e) => toast.error(e as AppError));
 
-  const elapsed = session ? (Date.now() - new Date(session.startedAt).getTime()) / 1000 : 0;
+  const elapsed = session
+    ? (Date.now() - new Date(session.startedAt).getTime()) / 1000
+    : 0;
 
   return (
     <div className="workspace">
@@ -167,12 +189,18 @@ export function WorkspacePage() {
               <StatusPill status={project.status} />
               <ChevronDown />
             </button>
-            {project.archivedAt && <span className="pill pill--archived">Archivé</span>}
+            {project.archivedAt && (
+              <span className="pill pill--archived">Archivé</span>
+            )}
           </div>
           <button
             className="ws-head__path mono truncate"
             title="Afficher dans l'Explorateur"
-            onClick={() => ipc.revealInExplorer(project.id, null).catch((e) => toast.error(e as AppError))}
+            onClick={() =>
+              ipc
+                .revealInExplorer(project.id, null)
+                .catch((e) => toast.error(e as AppError))
+            }
           >
             {project.rootPath}
           </button>
@@ -182,10 +210,19 @@ export function WorkspacePage() {
             <div className="session-chip" title="Session en cours">
               <span className="session-chip__dot" />
               <span>Session · {formatDuration(elapsed)}</span>
-              <IconButton size="sm" label="Point d'étape" onClick={() => setCheckpoint(true)}>
+              <IconButton
+                size="sm"
+                label="Point d'étape"
+                onClick={() => setCheckpoint(true)}
+              >
                 <Bookmark />
               </IconButton>
-              <Button size="sm" variant="ghost" icon={<Square />} onClick={() => setEnding(true)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Square />}
+                onClick={() => setEnding(true)}
+              >
                 Terminer
               </Button>
             </div>
@@ -196,29 +233,44 @@ export function WorkspacePage() {
               </Button>
             )
           )}
-          {project.rootExists && <OpenInButton projectId={project.id} primary />}
+          {project.rootExists && (
+            <OpenInButton projectId={project.id} primary />
+          )}
           <AssistantToggle />
-          <IconButton label="Actions du projet" onClick={(e) => menu.open(e.currentTarget, actions.items(project))}>
+          <IconButton
+            label="Actions du projet"
+            onClick={(e) => menu.open(e.currentTarget, actions.items(project))}
+          >
             <MoreHorizontal />
           </IconButton>
         </div>
       </header>
 
-      <Tabs tabs={TABS} value={tab} onChange={(t) => setTab(t)} label="Sections du projet" />
+      <Tabs
+        tabs={TABS}
+        value={tab}
+        onChange={(t) => setTab(t)}
+        label="Sections du projet"
+      />
 
       <div className="ws-body" key={tab}>
-        {tab === "overview" && <OverviewTab project={project} onOpenFile={openFile} onTab={setTab} />}
+        {tab === "overview" && (
+          <OverviewTab project={project} onOpenFile={openFile} onTab={setTab} />
+        )}
         {tab === "tasks" && <TasksTab project={project} />}
+        {tab === "dev" && <DevTab project={project} />}
         {tab === "files" &&
           (project.rootExists ? (
             <FilesTab project={project} initialFile={file} />
           ) : (
             <EmptyState title="Dossier introuvable">
-              <span className="mono">{project.rootPath}</span> n'existe plus. Reliez le projet à son nouvel emplacement
-              depuis « Modifier ».
+              <span className="mono">{project.rootPath}</span> n'existe plus.
+              Reliez le projet à son nouvel emplacement depuis « Modifier ».
             </EmptyState>
           ))}
-        {tab === "notes" && <NotesTab projectId={project.id} sessionId={session?.id ?? null} />}
+        {tab === "notes" && (
+          <NotesTab projectId={project.id} sessionId={session?.id ?? null} />
+        )}
         {tab === "resources" && <ResourcesTab projectId={project.id} />}
         {tab === "activity" && <ActivityTab projectId={project.id} />}
         {tab === "dna" && <DnaTab projectId={project.id} />}
@@ -226,7 +278,11 @@ export function WorkspacePage() {
       </div>
 
       {menu.element}
-      <ProjectDialog open={!!actions.editing} project={actions.editing ?? undefined} onClose={actions.closeEditor} />
+      <ProjectDialog
+        open={!!actions.editing}
+        project={actions.editing ?? undefined}
+        onClose={actions.closeEditor}
+      />
       <EndSessionDialog
         open={ending}
         session={session}
@@ -243,7 +299,12 @@ export function WorkspacePage() {
           }
         }}
       />
-      <CheckpointDialog open={checkpoint} projectId={project.id} sessionId={session?.id ?? null} onClose={() => setCheckpoint(false)} />
+      <CheckpointDialog
+        open={checkpoint}
+        projectId={project.id}
+        sessionId={session?.id ?? null}
+        onClose={() => setCheckpoint(false)}
+      />
     </div>
   );
 }

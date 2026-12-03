@@ -5,7 +5,13 @@ import { useMenu, type MenuEntry } from "@/components/Menu";
 import { useOpenIn } from "./useOpenIn";
 
 /** Split button: open the project in the preferred editor, or pick another. */
-export function OpenInButton({ projectId, primary }: { projectId: string; primary?: boolean }) {
+export function OpenInButton({
+  projectId,
+  primary,
+}: {
+  projectId: string;
+  primary?: boolean;
+}) {
   const { apps, preferred, openIn } = useOpenIn(projectId);
   const navigate = useNavigate();
   const menu = useMenu();
@@ -26,7 +32,11 @@ export function OpenInButton({ projectId, primary }: { projectId: string; primar
       onSelect: () => openIn(a),
     })),
     "separator",
-    { label: "Gérer les applications…", icon: <Settings2 />, onSelect: () => navigate("/settings#apps") },
+    {
+      label: "Gérer les applications…",
+      icon: <Settings2 />,
+      onSelect: () => navigate("/settings#apps"),
+    },
   ];
 
   return (
@@ -37,7 +47,9 @@ export function OpenInButton({ projectId, primary }: { projectId: string; primar
         disabled={!preferred}
         onClick={() => preferred && openIn(preferred)}
       >
-        {preferred ? `Ouvrir dans ${preferred.name}` : "Aucun éditeur disponible"}
+        {preferred
+          ? `Ouvrir dans ${preferred.name}`
+          : "Aucun éditeur disponible"}
       </Button>
       <Button
         variant={primary ? "primary" : "secondary"}

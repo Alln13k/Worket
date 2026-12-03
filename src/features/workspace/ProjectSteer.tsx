@@ -2,14 +2,26 @@
 import { useState } from "react";
 import { ipc } from "@/lib/ipc";
 import { useInvalidateProject, useTasks } from "@/lib/queries";
-import { daysUntil, groupMyWork, PRIORITY_LABELS, progressPct, projectHealth } from "@/lib/tasks";
+import {
+  daysUntil,
+  groupMyWork,
+  PRIORITY_LABELS,
+  progressPct,
+  projectHealth,
+} from "@/lib/tasks";
 import type { AppError, Priority, Project } from "@/lib/types";
 import { toast } from "@/app/store";
 import { TaskRow } from "@/features/tasks/TaskRow";
 import { TaskDetail } from "@/features/tasks/TaskDetail";
 import { useTaskActions } from "@/features/tasks/useTaskActions";
 
-export function ProjectSteer({ project, onAllTasks }: { project: Project; onAllTasks: () => void }) {
+export function ProjectSteer({
+  project,
+  onAllTasks,
+}: {
+  project: Project;
+  onAllTasks: () => void;
+}) {
   const invalidate = useInvalidateProject();
   const actions = useTaskActions();
   const [open, setOpen] = useState<string | null>(null);
@@ -32,14 +44,18 @@ export function ProjectSteer({ project, onAllTasks }: { project: Project; onAllT
       <div className="steer">
         <div className="steer__cell">
           <span className="steer__label">Avancement</span>
-          <span className="steer__value">{project.tasksTotal ? `${pct} %` : "—"}</span>
+          <span className="steer__value">
+            {project.tasksTotal ? `${pct} %` : "—"}
+          </span>
           <div className="progress" aria-hidden>
             <span style={{ width: `${pct}%` }} />
           </div>
         </div>
         <div className="steer__cell">
           <span className="steer__label">État</span>
-          <span className={`health health--${health.level}`}>{health.label}</span>
+          <span className={`health health--${health.level}`}>
+            {health.label}
+          </span>
           <span className="faint" style={{ fontSize: "var(--fs-xs)" }}>
             {project.tasksTotal
               ? `${project.tasksDone} ${project.tasksDone > 1 ? "tâches terminées" : "tâche terminée"} sur ${project.tasksTotal}`
@@ -51,7 +67,11 @@ export function ProjectSteer({ project, onAllTasks }: { project: Project; onAllT
           <select
             className="select"
             value={project.priority}
-            onChange={(e) => save(() => ipc.projectSetPriority(project.id, e.target.value as Priority))}
+            onChange={(e) =>
+              save(() =>
+                ipc.projectSetPriority(project.id, e.target.value as Priority),
+              )
+            }
           >
             {(Object.keys(PRIORITY_LABELS) as Priority[]).map((p) => (
               <option key={p} value={p}>
@@ -63,13 +83,22 @@ export function ProjectSteer({ project, onAllTasks }: { project: Project; onAllT
         <label className="steer__cell">
           <span className="steer__label">
             Échéance
-            {left !== null && (left < 0 ? ` · dépassée de ${-left} j` : left === 0 ? " · aujourd'hui" : ` · dans ${left} j`)}
+            {left !== null &&
+              (left < 0
+                ? ` · dépassée de ${-left} j`
+                : left === 0
+                  ? " · aujourd'hui"
+                  : ` · dans ${left} j`)}
           </span>
           <input
             className="input"
             type="date"
             value={project.deadline ?? ""}
-            onChange={(e) => save(() => ipc.projectSetDeadline(project.id, e.target.value || null))}
+            onChange={(e) =>
+              save(() =>
+                ipc.projectSetDeadline(project.id, e.target.value || null),
+              )
+            }
           />
         </label>
       </div>
@@ -84,7 +113,13 @@ export function ProjectSteer({ project, onAllTasks }: { project: Project; onAllT
           </div>
           <div className="task-list">
             {attention.map((t) => (
-              <TaskRow key={t.id} task={t} compact onToggle={actions.toggleDone} onOpen={(x) => setOpen(x.id)} />
+              <TaskRow
+                key={t.id}
+                task={t}
+                compact
+                onToggle={actions.toggleDone}
+                onOpen={(x) => setOpen(x.id)}
+              />
             ))}
           </div>
         </>

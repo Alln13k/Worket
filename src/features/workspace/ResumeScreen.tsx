@@ -1,9 +1,25 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { AlertTriangle, ArrowRight, Bookmark, Eye, FileText, Flag, StickyNote } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bookmark,
+  Eye,
+  FileText,
+  Flag,
+  StickyNote,
+} from "lucide-react";
 import { ipc } from "@/lib/ipc";
 import { qk, useInvalidateProject } from "@/lib/queries";
-import { activityLabel, dayPhrase, dirName, fileName, formatDuration, relativeTime, timeOfDay } from "@/lib/format";
+import {
+  activityLabel,
+  dayPhrase,
+  dirName,
+  fileName,
+  formatDuration,
+  relativeTime,
+  timeOfDay,
+} from "@/lib/format";
 import { Button } from "@/components/Button";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
 import type { AppError, Project } from "@/lib/types";
@@ -18,16 +34,27 @@ interface Props {
 }
 
 /** The first thing shown when coming back to a project. Built only from recorded data. */
-export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props) {
+export function ResumeScreen({
+  project,
+  onResume,
+  onBrowse,
+  onOpenFile,
+}: Props) {
   const qc = useQueryClient();
   const invalidate = useInvalidateProject();
-  const { data: r } = useQuery({ queryKey: qk.resume(project.id), queryFn: () => ipc.resumeSummary(project.id) });
+  const { data: r } = useQuery({
+    queryKey: qk.resume(project.id),
+    queryFn: () => ipc.resumeSummary(project.id),
+  });
   if (!r) return null;
   const last = r.lastSession;
-  const when = last ? last.endedAt ?? last.startedAt : null;
+  const when = last ? (last.endedAt ?? last.startedAt) : null;
 
   const relink = async () => {
-    const dir = await openDialog({ directory: true, title: `Nouvel emplacement de « ${project.name} »` });
+    const dir = await openDialog({
+      directory: true,
+      title: `Nouvel emplacement de « ${project.name} »`,
+    });
     if (typeof dir !== "string") return;
     try {
       await ipc.projectRelink(project.id, dir);
@@ -49,12 +76,17 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
               <p className="resume__hello">Bon retour.</p>
               <h1>
                 Vous avez travaillé sur {project.name} {dayPhrase(when)}
-                {dayPhrase(when) === "aujourd'hui" ? ` à ${timeOfDay(when)}` : ""}.
+                {dayPhrase(when) === "aujourd'hui"
+                  ? ` à ${timeOfDay(when)}`
+                  : ""}
+                .
               </h1>
               <p className="muted">
                 Dernière session : {formatDuration(last.durationSecs)}
-                {last.filesCount > 0 && ` · ${last.filesCount} fichier${last.filesCount > 1 ? "s" : ""} ouvert${last.filesCount > 1 ? "s" : ""}`}
-                {r.totalSessions > 1 && ` · ${r.totalSessions} sessions au total`}
+                {last.filesCount > 0 &&
+                  ` · ${last.filesCount} fichier${last.filesCount > 1 ? "s" : ""} ouvert${last.filesCount > 1 ? "s" : ""}`}
+                {r.totalSessions > 1 &&
+                  ` · ${r.totalSessions} sessions au total`}
               </p>
             </>
           ) : (
@@ -62,7 +94,8 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
               <p className="resume__hello">Première session.</p>
               <h1>{project.name} vous attend.</h1>
               <p className="muted">
-                Worket va retenir ce que vous ouvrez, notez et terminez, pour vous le rappeler la prochaine fois.
+                Worket va retenir ce que vous ouvrez, notez et terminez, pour
+                vous le rappeler la prochaine fois.
               </p>
             </>
           )}
@@ -91,14 +124,19 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
           <div className="resume__warn">
             <AlertTriangle />
             <p>
-              Le dossier <span className="mono">{project.rootPath}</span> est introuvable. Il a peut-être été déplacé ou
-              renommé.
+              Le dossier <span className="mono">{project.rootPath}</span> est
+              introuvable. Il a peut-être été déplacé ou renommé.
             </p>
             <Button onClick={relink}>Relier le dossier</Button>
           </div>
         ) : (
           <div className="resume__actions">
-            <Button variant="primary" size="lg" icon={<ArrowRight />} onClick={onResume}>
+            <Button
+              variant="primary"
+              size="lg"
+              icon={<ArrowRight />}
+              onClick={onResume}
+            >
               {last ? "Reprendre le projet" : "Commencer la session"}
             </Button>
             <OpenInButton projectId={project.id} />
@@ -118,14 +156,24 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
         {r.lastSessionFiles.length > 0 && (
           <ResumeCard title="Fichiers de la dernière session">
             {r.lastSessionFiles.slice(0, 6).map((f) => (
-              <FileRow key={f.path} path={f.path} meta={f.count > 1 ? `${f.count} fois` : relativeTime(f.lastAt)} onOpen={onOpenFile} />
+              <FileRow
+                key={f.path}
+                path={f.path}
+                meta={f.count > 1 ? `${f.count} fois` : relativeTime(f.lastAt)}
+                onOpen={onOpenFile}
+              />
             ))}
           </ResumeCard>
         )}
         {r.lastSessionFiles.length === 0 && r.recentFiles.length > 0 && (
           <ResumeCard title="Fichiers récents">
             {r.recentFiles.slice(0, 6).map((f) => (
-              <FileRow key={f.path} path={f.path} meta={relativeTime(f.openedAt)} onOpen={onOpenFile} />
+              <FileRow
+                key={f.path}
+                path={f.path}
+                meta={relativeTime(f.openedAt)}
+                onOpen={onOpenFile}
+              />
             ))}
           </ResumeCard>
         )}
@@ -147,7 +195,13 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
                   type="checkbox"
                   className="check"
                   onChange={(e) =>
-                    ipc.objectiveToggle(o.id, e.target.checked).then(() => qc.invalidateQueries({ queryKey: qk.resume(project.id) }))
+                    ipc
+                      .objectiveToggle(o.id, e.target.checked)
+                      .then(() =>
+                        qc.invalidateQueries({
+                          queryKey: qk.resume(project.id),
+                        }),
+                      )
                   }
                 />
                 <span>{o.title}</span>
@@ -178,12 +232,22 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
           </ResumeCard>
         )}
       </div>
-      {last && <p className="resume__honesty faint">Résumé construit uniquement à partir de ce que Worket a enregistré.</p>}
+      {last && (
+        <p className="resume__honesty faint">
+          Résumé construit uniquement à partir de ce que Worket a enregistré.
+        </p>
+      )}
     </div>
   );
 }
 
-function ResumeCard({ title, children }: { title: string; children: React.ReactNode }) {
+function ResumeCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="panel glass resume-card">
       <h3>{title}</h3>
@@ -192,7 +256,15 @@ function ResumeCard({ title, children }: { title: string; children: React.ReactN
   );
 }
 
-function FileRow({ path, meta, onOpen }: { path: string; meta: string; onOpen: (p: string) => void }) {
+function FileRow({
+  path,
+  meta,
+  onOpen,
+}: {
+  path: string;
+  meta: string;
+  onOpen: (p: string) => void;
+}) {
   return (
     <button className="resume-file" onClick={() => onOpen(path)}>
       <FileText />

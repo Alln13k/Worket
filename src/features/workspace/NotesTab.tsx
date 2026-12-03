@@ -9,9 +9,18 @@ import { EmptyState } from "@/components/EmptyState";
 import type { AppError, Note } from "@/lib/types";
 import { confirm, toast } from "@/app/store";
 
-export function NotesTab({ projectId, sessionId }: { projectId: string; sessionId: string | null }) {
+export function NotesTab({
+  projectId,
+  sessionId,
+}: {
+  projectId: string;
+  sessionId: string | null;
+}) {
   const qc = useQueryClient();
-  const { data: notes = [], isLoading } = useQuery({ queryKey: qk.notes(projectId), queryFn: () => ipc.noteList(projectId) });
+  const { data: notes = [], isLoading } = useQuery({
+    queryKey: qk.notes(projectId),
+    queryFn: () => ipc.noteList(projectId),
+  });
   const [selected, setSelected] = useState<string | null>(null);
   const current = notes.find((n) => n.id === selected) ?? notes[0] ?? null;
   const refresh = () => {
@@ -21,7 +30,12 @@ export function NotesTab({ projectId, sessionId }: { projectId: string; sessionI
 
   const create = async () => {
     try {
-      const n = await ipc.noteCreate({ projectId, sessionId, title: "", body: "" });
+      const n = await ipc.noteCreate({
+        projectId,
+        sessionId,
+        title: "",
+        body: "",
+      });
       refresh();
       setSelected(n.id);
     } catch (e) {
@@ -32,8 +46,17 @@ export function NotesTab({ projectId, sessionId }: { projectId: string; sessionI
   if (isLoading) return <div className="spinner" />;
   if (notes.length === 0) {
     return (
-      <EmptyState icon={<StickyNote />} title="Aucune note" action={<Button variant="primary" icon={<Plus />} onClick={create}>Nouvelle note</Button>}>
-        Idées, décisions, liens à creuser : tout ce qui concerne ce projet, rangé avec lui.
+      <EmptyState
+        icon={<StickyNote />}
+        title="Aucune note"
+        action={
+          <Button variant="primary" icon={<Plus />} onClick={create}>
+            Nouvelle note
+          </Button>
+        }
+      >
+        Idées, décisions, liens à creuser : tout ce qui concerne ce projet,
+        rangé avec lui.
       </EmptyState>
     );
   }
@@ -41,7 +64,12 @@ export function NotesTab({ projectId, sessionId }: { projectId: string; sessionI
   return (
     <div className="notes">
       <div className="notes__list glass glass--thin">
-        <Button variant="ghost" icon={<Plus />} onClick={create} className="notes__new">
+        <Button
+          variant="ghost"
+          icon={<Plus />}
+          onClick={create}
+          className="notes__new"
+        >
           Nouvelle note
         </Button>
         {notes.map((n) => (
@@ -51,23 +79,44 @@ export function NotesTab({ projectId, sessionId }: { projectId: string; sessionI
             onClick={() => setSelected(n.id)}
           >
             <span className="note-item__title truncate">
-              {n.pinned && <Pin className="inline-icon" />} {n.title || firstLine(n.body) || "Sans titre"}
+              {n.pinned && <Pin className="inline-icon" />}{" "}
+              {n.title || firstLine(n.body) || "Sans titre"}
             </span>
             <span className="faint">{relativeTime(n.updatedAt)}</span>
           </button>
         ))}
       </div>
-      {current && <NoteEditor key={current.id} note={current} onChanged={refresh} onDeleted={() => setSelected(null)} />}
+      {current && (
+        <NoteEditor
+          key={current.id}
+          note={current}
+          onChanged={refresh}
+          onDeleted={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }
 
 function firstLine(s: string) {
-  return s.split("\n").find((l) => l.trim())?.slice(0, 60) ?? "";
+  return (
+    s
+      .split("\n")
+      .find((l) => l.trim())
+      ?.slice(0, 60) ?? ""
+  );
 }
 
 /** Autosaving editor (debounced). */
-export function NoteEditor({ note, onChanged, onDeleted }: { note: Note; onChanged: () => void; onDeleted: () => void }) {
+export function NoteEditor({
+  note,
+  onChanged,
+  onDeleted,
+}: {
+  note: Note;
+  onChanged: () => void;
+  onDeleted: () => void;
+}) {
   const [title, setTitle] = useState(note.title);
   const [body, setBody] = useState(note.body);
   const [state, setState] = useState<"saved" | "dirty" | "saving">("saved");
@@ -76,7 +125,8 @@ export function NoteEditor({ note, onChanged, onDeleted }: { note: Note; onChang
   latest.current = { title, body };
 
   useEffect(() => {
-    if (title === persisted.current.title && body === persisted.current.body) return;
+    if (title === persisted.current.title && body === persisted.current.body)
+      return;
     setState("dirty");
     const t = setTimeout(async () => {
       setState("saving");
@@ -99,7 +149,11 @@ export function NoteEditor({ note, onChanged, onDeleted }: { note: Note; onChang
   useEffect(
     () => () => {
       const { title: t, body: b } = latest.current;
-      if (t !== persisted.current.title || b !== persisted.current.body) ipc.noteUpdate(note.id, t, b).then(onChanged).catch(() => {});
+      if (t !== persisted.current.title || b !== persisted.current.body)
+        ipc
+          .noteUpdate(note.id, t, b)
+          .then(onChanged)
+          .catch(() => {});
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -125,11 +179,19 @@ export function NoteEditor({ note, onChanged, onDeleted }: { note: Note; onChang
   return (
     <div className="note-editor glass glass--thin">
       <div className="note-editor__bar">
-        <span className="faint">{state === "saved" ? "Enregistré" : state === "saving" ? "Enregistrement…" : "Modifié"}</span>
+        <span className="faint">
+          {state === "saved"
+            ? "Enregistré"
+            : state === "saving"
+              ? "Enregistrement…"
+              : "Modifié"}
+        </span>
         <IconButton
           size="sm"
           label={note.pinned ? "Désépingler" : "Épingler"}
-          onClick={() => ipc.noteSetPinned(note.id, !note.pinned).then(onChanged)}
+          onClick={() =>
+            ipc.noteSetPinned(note.id, !note.pinned).then(onChanged)
+          }
         >
           {note.pinned ? <PinOff /> : <Pin />}
         </IconButton>
@@ -137,7 +199,12 @@ export function NoteEditor({ note, onChanged, onDeleted }: { note: Note; onChang
           <Trash2 />
         </IconButton>
       </div>
-      <input className="note-editor__title input--bare" placeholder="Titre" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input
+        className="note-editor__title input--bare"
+        placeholder="Titre"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
       <textarea
         className="note-editor__body input--bare"
         placeholder="Écrivez…"

@@ -8,13 +8,19 @@ import { toast } from "@/app/store";
 
 /** Project DNA: the project's memory, written by the user. Never generated. */
 export function DnaTab({ projectId }: { projectId: string }) {
-  const { data: sections = [] } = useQuery({ queryKey: qk.dna(projectId), queryFn: () => ipc.dnaGet(projectId) });
+  const { data: sections = [] } = useQuery({
+    queryKey: qk.dna(projectId),
+    queryFn: () => ipc.dnaGet(projectId),
+  });
   const filled = sections.filter((s) => s.body.trim()).length;
   return (
     <div className="dna">
       <p className="dna__intro muted">
-        Le DNA garde ce qui ne se voit pas dans les fichiers : pourquoi ce projet existe, les choix faits et ceux
-        abandonnés. Écrit par vous, pour vous dans six mois. {sections.length > 0 && `${filled} section${filled > 1 ? "s" : ""} sur ${sections.length} remplie${filled > 1 ? "s" : ""}.`}
+        Le DNA garde ce qui ne se voit pas dans les fichiers : pourquoi ce
+        projet existe, les choix faits et ceux abandonnés. Écrit par vous, pour
+        vous dans six mois.{" "}
+        {sections.length > 0 &&
+          `${filled} section${filled > 1 ? "s" : ""} sur ${sections.length} remplie${filled > 1 ? "s" : ""}.`}
       </p>
       <div className="dna__grid">
         {sections.map((s) => (
@@ -25,7 +31,13 @@ export function DnaTab({ projectId }: { projectId: string }) {
   );
 }
 
-function DnaField({ projectId, section }: { projectId: string; section: DnaSection }) {
+function DnaField({
+  projectId,
+  section,
+}: {
+  projectId: string;
+  section: DnaSection;
+}) {
   const qc = useQueryClient();
   const [body, setBody] = useState(section.body);
   const [saved, setSaved] = useState(section.updatedAt);
@@ -52,14 +64,17 @@ function DnaField({ projectId, section }: { projectId: string; section: DnaSecti
 
   useEffect(
     () => () => {
-      if (latest.current !== persisted.current) ipc.dnaSave(projectId, section.key, latest.current).catch(() => {});
+      if (latest.current !== persisted.current)
+        ipc.dnaSave(projectId, section.key, latest.current).catch(() => {});
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
   return (
-    <label className={`dna-field glass glass--thin ${body.trim() ? "" : "dna-field--empty"}`}>
+    <label
+      className={`dna-field glass glass--thin ${body.trim() ? "" : "dna-field--empty"}`}
+    >
       <span className="dna-field__title">{section.title}</span>
       <textarea
         className="input--bare dna-field__body"
@@ -68,7 +83,11 @@ function DnaField({ projectId, section }: { projectId: string; section: DnaSecti
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
-      {saved && <span className="dna-field__meta faint">Modifié {relativeTime(saved)}</span>}
+      {saved && (
+        <span className="dna-field__meta faint">
+          Modifié {relativeTime(saved)}
+        </span>
+      )}
     </label>
   );
 }

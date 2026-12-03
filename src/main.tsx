@@ -11,13 +11,15 @@ import "./design/assistant.css";
 import "./design/tasks.css";
 import "./design/ideas.css";
 import "./design/dashboard.css";
+import "./design/dev.css";
 import { App } from "./app/App";
 
 // The native context menu (reload, inspect) is not part of the product.
 if (import.meta.env.PROD) {
   window.addEventListener("contextmenu", (e) => {
     const t = e.target as HTMLElement;
-    if (!t.closest("input, textarea, [contenteditable='true']")) e.preventDefault();
+    if (!t.closest("input, textarea, [contenteditable='true']"))
+      e.preventDefault();
   });
 }
 

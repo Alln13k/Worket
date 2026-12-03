@@ -14,14 +14,30 @@ interface Props<K extends string> {
 }
 
 /** Segmented control with a sliding glass indicator. */
-export function Tabs<K extends string>({ tabs, value, onChange, label }: Props<K>) {
+export function Tabs<K extends string>({
+  tabs,
+  value,
+  onChange,
+  label,
+}: Props<K>) {
   const ref = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState({ left: 3, width: 0 });
 
   useLayoutEffect(() => {
     const update = () => {
-      const btn = ref.current?.querySelector<HTMLElement>(`[data-key="${value}"]`);
-      if (btn) setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+      const btn = ref.current?.querySelector<HTMLElement>(
+        `[data-key="${value}"]`,
+      );
+      if (btn) {
+        setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+        const box = ref.current!;
+        if (
+          btn.offsetLeft < box.scrollLeft ||
+          btn.offsetLeft + btn.offsetWidth > box.scrollLeft + box.clientWidth
+        ) {
+          box.scrollTo({ left: btn.offsetLeft - 12 });
+        }
+      }
     };
     update();
     const ro = new ResizeObserver(update);
@@ -42,8 +58,10 @@ export function Tabs<K extends string>({ tabs, value, onChange, label }: Props<K
           onClick={() => onChange(t.key)}
           onKeyDown={(e) => {
             const i = tabs.findIndex((x) => x.key === value);
-            if (e.key === "ArrowRight") onChange(tabs[(i + 1) % tabs.length].key);
-            if (e.key === "ArrowLeft") onChange(tabs[(i - 1 + tabs.length) % tabs.length].key);
+            if (e.key === "ArrowRight")
+              onChange(tabs[(i + 1) % tabs.length].key);
+            if (e.key === "ArrowLeft")
+              onChange(tabs[(i - 1 + tabs.length) % tabs.length].key);
           }}
         >
           {t.icon}

@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { relativeTime, dayPhrase, formatDuration, formatBytes, greeting, activityLabel, fileName, dirName } from "./format";
+import {
+  relativeTime,
+  dayPhrase,
+  formatDuration,
+  formatBytes,
+  greeting,
+  activityLabel,
+  fileName,
+  dirName,
+} from "./format";
 
 const now = new Date("2026-12-02T15:00:00");
 
@@ -45,10 +54,21 @@ test("greeting follows the hour", () => {
 });
 
 test("activityLabel", () => {
-  expect(activityLabel({ kind: "file_modified", path: "src/a.rs", detail: null })).toBe("a.rs modifié");
-  expect(activityLabel({ kind: "file_renamed", path: "b.rs", detail: "a.rs" })).toBe("a.rs renommé en b.rs");
-  expect(activityLabel({ kind: "opened_in_app", path: null, detail: "VS Code" })).toBe("Ouvert dans VS Code");
-  expect(activityLabel({ kind: "unknown_kind", path: null, detail: null })).toBe("unknown_kind");
+  expect(
+    activityLabel({ kind: "file_modified", path: "src/a.rs", detail: null }),
+  ).toBe("a.rs modifié");
+  expect(
+    activityLabel({ kind: "file_renamed", path: "b.rs", detail: "a.rs" }),
+  ).toBe("a.rs renommé en b.rs");
+  expect(
+    activityLabel({ kind: "opened_in_app", path: null, detail: "VS Code" }),
+  ).toBe("Ouvert dans VS Code");
+  expect(
+    activityLabel({ kind: "command_failed", path: null, detail: "build" }),
+  ).toBe("Échec : build");
+  expect(
+    activityLabel({ kind: "unknown_kind", path: null, detail: null }),
+  ).toBe("unknown_kind");
 });
 
 test("path helpers", () => {

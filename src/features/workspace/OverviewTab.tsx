@@ -9,7 +9,16 @@ import type { AppError, Objective, Project } from "@/lib/types";
 import { toast } from "@/app/store";
 import { ProjectSteer } from "./ProjectSteer";
 
-type Tab = "overview" | "tasks" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
+type Tab =
+  | "overview"
+  | "tasks"
+  | "dev"
+  | "files"
+  | "notes"
+  | "resources"
+  | "activity"
+  | "dna"
+  | "sessions";
 
 export function OverviewTab({
   project,
@@ -20,14 +29,21 @@ export function OverviewTab({
   onOpenFile: (p: string) => void;
   onTab: (t: Tab) => void;
 }) {
-  const { data: r } = useQuery({ queryKey: qk.resume(project.id), queryFn: () => ipc.resumeSummary(project.id) });
+  const { data: r } = useQuery({
+    queryKey: qk.resume(project.id),
+    queryFn: () => ipc.resumeSummary(project.id),
+  });
   return (
     <div className="overview">
       <div className="overview__main">
-        {project.description && <p className="overview__desc">{project.description}</p>}
+        {project.description && (
+          <p className="overview__desc">{project.description}</p>
+        )}
         {(project.tags.length > 0 || project.category) && (
           <div className="tag-row">
-            {project.category && <span className="tag tag--cat">{project.category}</span>}
+            {project.category && (
+              <span className="tag tag--cat">{project.category}</span>
+            )}
             {project.tags.map((t) => (
               <span key={t} className="tag">
                 #{t}
@@ -54,15 +70,25 @@ export function OverviewTab({
           </div>
           {r?.recentFiles.length ? (
             r.recentFiles.slice(0, 8).map((f) => (
-              <button key={f.path} className="resume-file" onClick={() => onOpenFile(f.path)}>
+              <button
+                key={f.path}
+                className="resume-file"
+                onClick={() => onOpenFile(f.path)}
+              >
                 <FileText />
-                <span className="resume-file__name truncate">{fileName(f.path)}</span>
-                <span className="resume-file__dir mono truncate">{dirName(f.path)}</span>
+                <span className="resume-file__name truncate">
+                  {fileName(f.path)}
+                </span>
+                <span className="resume-file__dir mono truncate">
+                  {dirName(f.path)}
+                </span>
                 <span className="faint">{relativeTime(f.openedAt)}</span>
               </button>
             ))
           ) : (
-            <p className="faint">Les fichiers que vous ouvrez depuis Worket apparaîtront ici.</p>
+            <p className="faint">
+              Les fichiers que vous ouvrez depuis Worket apparaîtront ici.
+            </p>
           )}
         </section>
         <section className="panel glass">
@@ -91,13 +117,17 @@ export function OverviewTab({
 function Objectives({ projectId }: { projectId: string }) {
   const qc = useQueryClient();
   const invalidate = useInvalidateProject();
-  const { data: list = [] } = useQuery({ queryKey: qk.objectives(projectId), queryFn: () => ipc.objectiveList(projectId) });
+  const { data: list = [] } = useQuery({
+    queryKey: qk.objectives(projectId),
+    queryFn: () => ipc.objectiveList(projectId),
+  });
   const [draft, setDraft] = useState("");
   const refresh = () => {
     qc.invalidateQueries({ queryKey: qk.objectives(projectId) });
     invalidate(projectId);
   };
-  const run = (p: Promise<unknown>) => p.then(refresh).catch((e) => toast.error(e as AppError));
+  const run = (p: Promise<unknown>) =>
+    p.then(refresh).catch((e) => toast.error(e as AppError));
   const open = list.filter((o) => !o.done);
   const done = list.filter((o) => o.done);
 
@@ -142,19 +172,40 @@ function Objectives({ projectId }: { projectId: string }) {
   );
 }
 
-function ObjectiveRow({ o, run }: { o: Objective; run: (p: Promise<unknown>) => void }) {
+function ObjectiveRow({
+  o,
+  run,
+}: {
+  o: Objective;
+  run: (p: Promise<unknown>) => void;
+}) {
   const [title, setTitle] = useState(o.title);
   return (
     <div className={`check-row objective ${o.done ? "objective--done" : ""}`}>
-      <input type="checkbox" className="check" checked={o.done} onChange={(e) => run(ipc.objectiveToggle(o.id, e.target.checked))} aria-label={o.title} />
+      <input
+        type="checkbox"
+        className="check"
+        checked={o.done}
+        onChange={(e) => run(ipc.objectiveToggle(o.id, e.target.checked))}
+        aria-label={o.title}
+      />
       <input
         className="input--bare objective__title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        onBlur={() => title.trim() && title !== o.title && run(ipc.objectiveRename(o.id, title.trim()))}
+        onBlur={() =>
+          title.trim() &&
+          title !== o.title &&
+          run(ipc.objectiveRename(o.id, title.trim()))
+        }
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       />
-      <IconButton size="sm" label="Supprimer l'objectif" className="objective__del" onClick={() => run(ipc.objectiveRemove(o.id))}>
+      <IconButton
+        size="sm"
+        label="Supprimer l'objectif"
+        className="objective__del"
+        onClick={() => run(ipc.objectiveRemove(o.id))}
+      >
         <Trash2 />
       </IconButton>
     </div>

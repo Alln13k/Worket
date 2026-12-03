@@ -1,6 +1,19 @@
 // French, human formatting helpers. Pure functions (tested in format.test.ts).
 
-const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const MONTHS = [
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc.",
+];
 
 function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -72,7 +85,11 @@ export function dirName(path: string): string {
   return i < 0 ? "" : path.slice(0, i);
 }
 
-export function activityLabel(e: { kind: string; path: string | null; detail: string | null }): string {
+export function activityLabel(e: {
+  kind: string;
+  path: string | null;
+  detail: string | null;
+}): string {
   const f = e.path ? fileName(e.path) : "";
   switch (e.kind) {
     case "project_created":
@@ -92,7 +109,9 @@ export function activityLabel(e: { kind: string; path: string | null; detail: st
     case "file_deleted":
       return `${f} supprimé`;
     case "file_renamed":
-      return e.detail ? `${fileName(e.detail)} renommé en ${f}` : `${f} renommé`;
+      return e.detail
+        ? `${fileName(e.detail)} renommé en ${f}`
+        : `${f} renommé`;
     case "file_opened":
       return `${fileName(e.detail ?? "")} ouvert`;
     case "opened_in_app":
@@ -115,6 +134,16 @@ export function activityLabel(e: { kind: string; path: string | null; detail: st
       return `Ressource ajoutée : ${e.detail}`;
     case "dna_updated":
       return `DNA mis à jour : ${e.detail}`;
+    case "command_started":
+      return `Commande lancée : ${e.detail}`;
+    case "command_done":
+      return `Terminé : ${e.detail}`;
+    case "command_failed":
+      return `Échec : ${e.detail}`;
+    case "command_stopped":
+      return `Arrêté : ${e.detail}`;
+    case "profile_started":
+      return `Profil lancé : ${e.detail}`;
     default:
       return e.kind;
   }

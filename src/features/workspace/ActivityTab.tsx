@@ -14,14 +14,16 @@ export function ActivityTab({ projectId }: { projectId: string }) {
     queryKey: qk.activity(projectId),
     queryFn: ({ pageParam }) => ipc.activityList(projectId, pageParam, PAGE),
     initialPageParam: undefined as number | undefined,
-    getNextPageParam: (last) => (last.length === PAGE ? last[last.length - 1].id : undefined),
+    getNextPageParam: (last) =>
+      last.length === PAGE ? last[last.length - 1].id : undefined,
   });
   const events = q.data?.pages.flat() ?? [];
   if (q.isLoading) return <div className="spinner" />;
   if (events.length === 0) {
     return (
       <EmptyState icon={<Activity />} title="Pas encore d'activité">
-        Sessions, fichiers créés ou modifiés, notes et objectifs s'afficheront ici, sans le bruit des dossiers techniques.
+        Sessions, fichiers créés ou modifiés, notes et objectifs s'afficheront
+        ici, sans le bruit des dossiers techniques.
       </EmptyState>
     );
   }
@@ -38,10 +40,15 @@ export function ActivityTab({ projectId }: { projectId: string }) {
     <div className="timeline">
       {groups.map((g) => (
         <section key={g.day + g.items[0].id} className="timeline__day">
-          <h3 className="timeline__label">{g.day.charAt(0).toUpperCase() + g.day.slice(1)}</h3>
+          <h3 className="timeline__label">
+            {g.day.charAt(0).toUpperCase() + g.day.slice(1)}
+          </h3>
           <ol>
             {g.items.map((e) => (
-              <li key={e.id} className={`timeline__item timeline__item--${e.kind.split("_")[0]}`}>
+              <li
+                key={e.id}
+                className={`timeline__item timeline__item--${e.kind.split("_")[0]}`}
+              >
                 <span className="timeline__time">{timeOfDay(e.createdAt)}</span>
                 <span className="timeline__dot" />
                 <span className="timeline__text">{activityLabel(e)}</span>
@@ -51,7 +58,11 @@ export function ActivityTab({ projectId }: { projectId: string }) {
         </section>
       ))}
       {q.hasNextPage && (
-        <Button variant="ghost" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
+        <Button
+          variant="ghost"
+          onClick={() => q.fetchNextPage()}
+          disabled={q.isFetchingNextPage}
+        >
           Plus ancien
         </Button>
       )}

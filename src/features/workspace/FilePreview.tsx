@@ -7,7 +7,13 @@ import { Button } from "@/components/Button";
 import { useUi } from "@/app/store";
 import { useOpenIn } from "./useOpenIn";
 
-export function FilePreview({ projectId, relPath }: { projectId: string; relPath: string }) {
+export function FilePreview({
+  projectId,
+  relPath,
+}: {
+  projectId: string;
+  relPath: string;
+}) {
   const { data, error, isLoading } = useQuery({
     queryKey: ["preview", projectId, relPath],
     queryFn: () => ipc.fsPreview(projectId, relPath),
@@ -28,7 +34,9 @@ export function FilePreview({ projectId, relPath }: { projectId: string; relPath
       <header className="preview__head">
         <div className="preview__title">
           <h3 className="truncate">{fileName(relPath)}</h3>
-          {dirName(relPath) && <span className="mono faint truncate">{dirName(relPath)}</span>}
+          {dirName(relPath) && (
+            <span className="mono faint truncate">{dirName(relPath)}</span>
+          )}
         </div>
         <div className="preview__actions">
           {preferred && (
@@ -36,17 +44,31 @@ export function FilePreview({ projectId, relPath }: { projectId: string; relPath
               Ouvrir dans {preferred.name}
             </Button>
           )}
-          <Button size="sm" variant="ghost" icon={<ExternalLink />} onClick={() => openDefault(relPath)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ExternalLink />}
+            onClick={() => openDefault(relPath)}
+          >
             Application par défaut
           </Button>
-          <Button size="sm" variant="ghost" icon={<FolderSearch />} onClick={() => ipc.revealInExplorer(projectId, relPath)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<FolderSearch />}
+            onClick={() => ipc.revealInExplorer(projectId, relPath)}
+          >
             Explorateur
           </Button>
         </div>
       </header>
       <div className="preview__body">
         {isLoading && <div className="spinner" />}
-        {error && <p className="faint">Aperçu impossible : {(error as { message?: string }).message}</p>}
+        {error && (
+          <p className="faint">
+            Aperçu impossible : {(error as { message?: string }).message}
+          </p>
+        )}
         {data?.type === "text" && (
           <>
             <pre className={`code code--${data.language}`}>
@@ -59,7 +81,11 @@ export function FilePreview({ projectId, relPath }: { projectId: string; relPath
                 ))}
               </code>
             </pre>
-            {data.truncated && <p className="faint preview__note">Aperçu limité aux 512 premiers Ko.</p>}
+            {data.truncated && (
+              <p className="faint preview__note">
+                Aperçu limité aux 512 premiers Ko.
+              </p>
+            )}
           </>
         )}
         {data?.type === "image" && (
