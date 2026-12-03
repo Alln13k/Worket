@@ -183,6 +183,54 @@ const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (conversation_id, seq)
     );
     "#,
+    // v3 — tasks, project priority / deadline / favourite
+    r#"
+    ALTER TABLE projects ADD COLUMN priority TEXT NOT NULL DEFAULT 'normal';
+    ALTER TABLE projects ADD COLUMN deadline TEXT;
+    ALTER TABLE projects ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
+
+    CREATE TABLE tasks (
+        id               TEXT PRIMARY KEY,
+        project_id       TEXT REFERENCES projects(id) ON DELETE CASCADE,
+        parent_id        TEXT REFERENCES tasks(id) ON DELETE CASCADE,
+        title            TEXT NOT NULL,
+        notes            TEXT,
+        status           TEXT NOT NULL DEFAULT 'todo',
+        priority         TEXT NOT NULL DEFAULT 'normal',
+        due_date         TEXT,
+        start_date       TEXT,
+        recurrence       TEXT,
+        estimate_min     INTEGER,
+        spent_secs       INTEGER NOT NULL DEFAULT 0,
+        timer_started_at TEXT,
+        depends_on       TEXT REFERENCES tasks(id) ON DELETE SET NULL,
+        position         REAL NOT NULL DEFAULT 0,
+        created_at       TEXT NOT NULL,
+        updated_at       TEXT NOT NULL,
+        completed_at     TEXT
+    );
+    CREATE INDEX tasks_project ON tasks(project_id, status);
+    CREATE INDEX tasks_parent ON tasks(parent_id);
+    CREATE INDEX tasks_due ON tasks(due_date) WHERE status != 'done';
+
+    CREATE TABLE task_tags (
+        task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+        tag_id  INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+        PRIMARY KEY (task_id, tag_id)
+    );
+
+    CREATE VIRTUAL TABLE tasks_fts USING fts5(title, notes, content='tasks', content_rowid='rowid', tokenize='unicode61 remove_diacritics 2');
+    CREATE TRIGGER tasks_ai AFTER INSERT ON tasks BEGIN
+        INSERT INTO tasks_fts(rowid, title, notes) VALUES (new.rowid, new.title, coalesce(new.notes, ''));
+    END;
+    CREATE TRIGGER tasks_ad AFTER DELETE ON tasks BEGIN
+        INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) VALUES ('delete', old.rowid, old.title, coalesce(old.notes, ''));
+    END;
+    CREATE TRIGGER tasks_au AFTER UPDATE OF title, notes ON tasks BEGIN
+        INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) VALUES ('delete', old.rowid, old.title, coalesce(old.notes, ''));
+        INSERT INTO tasks_fts(rowid, title, notes) VALUES (new.rowid, new.title, coalesce(new.notes, ''));
+    END;
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

@@ -130,3 +130,32 @@ pub fn objective_rename(
 pub fn objective_remove(state: State<'_, AppState>, id: String) -> AppResult<()> {
     state.db.with(|c| objectives::remove(c, &id))
 }
+
+#[tauri::command]
+pub fn project_set_priority(
+    state: State<'_, AppState>,
+    id: String,
+    priority: String,
+) -> AppResult<Project> {
+    state.db.with(|c| super::set_priority(c, &id, &priority))
+}
+
+#[tauri::command]
+pub fn project_set_deadline(
+    state: State<'_, AppState>,
+    id: String,
+    deadline: Option<String>,
+) -> AppResult<Project> {
+    state
+        .db
+        .with(|c| super::set_deadline(c, &id, deadline.as_deref()))
+}
+
+#[tauri::command]
+pub fn project_set_favorite(
+    state: State<'_, AppState>,
+    id: String,
+    favorite: bool,
+) -> AppResult<Project> {
+    state.db.with(|c| super::set_favorite(c, &id, favorite))
+}

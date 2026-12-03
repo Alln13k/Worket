@@ -9,7 +9,7 @@ use std::path::Path;
 
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
-pub use model::{Objective, Project, ProjectFilter, ProjectInput, STATUSES};
+pub use model::{Objective, Project, ProjectFilter, ProjectInput, PRIORITIES, STATUSES};
 
 use crate::activity;
 use crate::database::{new_id, now};
@@ -17,7 +17,11 @@ use crate::error::{AppError, AppResult};
 
 const COLS: &str = "p.id, p.name, p.description, p.icon, p.color, p.cover_path, p.category, p.root_path, p.status, p.pinned, p.archived_at, p.created_at, p.updated_at, p.last_opened_at,
     (SELECT group_concat(t.name, char(31)) FROM (SELECT t.name FROM project_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.project_id = p.id ORDER BY t.name COLLATE NOCASE) t),
-    (SELECT COUNT(*) FROM objectives o WHERE o.project_id = p.id AND o.done = 0)";
+    (SELECT COUNT(*) FROM objectives o WHERE o.project_id = p.id AND o.done = 0),
+    p.priority, p.deadline, p.favorite,
+    (SELECT COUNT(*) FROM tasks k WHERE k.project_id = p.id AND k.parent_id IS NULL),
+    (SELECT COUNT(*) FROM tasks k WHERE k.project_id = p.id AND k.parent_id IS NULL AND k.status = 'done'),
+    (SELECT COUNT(*) FROM tasks k WHERE k.project_id = p.id AND k.parent_id IS NULL AND k.status <> 'done' AND k.due_date < date('now', 'localtime'))";
 
 fn from_row(r: &Row) -> rusqlite::Result<Project> {
     let root_path: String = r.get(7)?;
@@ -42,6 +46,12 @@ fn from_row(r: &Row) -> rusqlite::Result<Project> {
             .map(|s| s.split('\u{1f}').map(str::to_string).collect())
             .unwrap_or_default(),
         open_objectives: r.get(15)?,
+        priority: r.get(16)?,
+        deadline: r.get(17)?,
+        favorite: r.get(18)?,
+        tasks_total: r.get(19)?,
+        tasks_done: r.get(20)?,
+        tasks_overdue: r.get(21)?,
     })
 }
 
@@ -102,8 +112,13 @@ fn set_tags(c: &Connection, project_id: &str, tags: &[String]) -> AppResult<()> 
             params![project_id, tag],
         )?;
     }
+    prune_tags(c)
+}
+
+/// Removes tags no project and no task uses any more.
+pub fn prune_tags(c: &Connection) -> AppResult<()> {
     c.execute(
-        "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM project_tags)",
+        "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM project_tags UNION SELECT tag_id FROM task_tags)",
         [],
     )?;
     Ok(())
@@ -268,11 +283,7 @@ pub fn restore(c: &Connection, id: &str) -> AppResult<Project> {
 pub fn delete(c: &Connection, id: &str) -> AppResult<()> {
     get(c, id)?;
     c.execute("DELETE FROM projects WHERE id=?1", [id])?;
-    c.execute(
-        "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM project_tags)",
-        [],
-    )?;
-    Ok(())
+    prune_tags(c)
 }
 
 pub fn set_pinned(c: &Connection, id: &str, pinned: bool) -> AppResult<Project> {
@@ -294,6 +305,37 @@ pub fn set_status(c: &Connection, id: &str, status: &str) -> AppResult<Project> 
         params![id, status, now()],
     )?;
     activity::record(c, id, "status_changed", None, Some(status))?;
+    get(c, id)
+}
+
+pub fn set_priority(c: &Connection, id: &str, priority: &str) -> AppResult<Project> {
+    if !PRIORITIES.contains(&priority) {
+        return Err(AppError::invalid("Priorité inconnue"));
+    }
+    get(c, id)?;
+    c.execute(
+        "UPDATE projects SET priority=?2, updated_at=?3 WHERE id=?1",
+        params![id, priority, now()],
+    )?;
+    get(c, id)
+}
+
+pub fn set_deadline(c: &Connection, id: &str, deadline: Option<&str>) -> AppResult<Project> {
+    let d = crate::tasks::check_date(&deadline.map(str::to_string))?;
+    get(c, id)?;
+    c.execute(
+        "UPDATE projects SET deadline=?2, updated_at=?3 WHERE id=?1",
+        params![id, d, now()],
+    )?;
+    get(c, id)
+}
+
+pub fn set_favorite(c: &Connection, id: &str, favorite: bool) -> AppResult<Project> {
+    get(c, id)?;
+    c.execute(
+        "UPDATE projects SET favorite=?2 WHERE id=?1",
+        params![id, favorite],
+    )?;
     get(c, id)
 }
 

@@ -12,7 +12,7 @@ use crate::error::AppError;
 use crate::filesystem::{ops, paths::resolve_in_root, search};
 use crate::projects::{self, Project, ProjectFilter, ProjectInput};
 use crate::workspace::recent;
-use crate::{activity, applications, notes, project_dna, sessions, settings};
+use crate::{activity, applications, notes, project_dna, sessions, settings, tasks};
 
 /// 200 KB: enough for any source file worth reading in a chat.
 const MAX_READ: usize = 200_000;
@@ -78,6 +78,9 @@ const SPECS: &[Spec] = &[
     Spec { name: "rename_path", description: "Renomme un fichier ou dossier (même dossier parent).", props: &[("path", "string", "Chemin relatif actuel"), ("new_name", "string", "Nouveau nom, sans dossier")], required: &["path", "new_name"], scoped: true, write: true },
     Spec { name: "move_path", description: "Déplace un fichier ou dossier dans un autre dossier du projet.", props: &[("path", "string", "Chemin relatif"), ("dest_dir", "string", "Dossier de destination relatif ('' = racine)")], required: &["path", "dest_dir"], scoped: true, write: true },
     Spec { name: "delete_path", description: "Envoie un fichier ou dossier dans la Corbeille de Windows.", props: &[("path", "string", "Chemin relatif")], required: &["path"], scoped: true, write: true },
+    Spec { name: "list_tasks", description: "Liste les tâches ouvertes du projet (id, colonne, priorité, échéance, sous-tâches).", props: &[], required: &[], scoped: true, write: false },
+    Spec { name: "create_task", description: "Crée une tâche dans le projet. priority parmi low, normal, high, critical ; due_date au format AAAA-MM-JJ ; parent_id pour une sous-tâche.", props: &[("title", "string", "Titre de la tâche"), ("notes", "string", "Détails"), ("priority", "string", "low, normal, high ou critical"), ("due_date", "string", "Échéance AAAA-MM-JJ"), ("parent_id", "string", "Tâche parente pour une sous-tâche")], required: &["title"], scoped: true, write: true },
+    Spec { name: "update_task", description: "Modifie une tâche du projet : titre, colonne (status parmi todo, doing, done), priorité ou échéance. Seuls les champs donnés changent.", props: &[("task_id", "string", "Identifiant de la tâche (voir list_tasks)"), ("title", "string", "Nouveau titre"), ("status", "string", "todo, doing ou done"), ("priority", "string", "low, normal, high ou critical"), ("due_date", "string", "Échéance AAAA-MM-JJ, ou vide pour la retirer")], required: &["task_id"], scoped: true, write: true },
     Spec { name: "open_in_editor", description: "Ouvre le projet, ou un fichier du projet, dans l'éditeur par défaut.", props: &[("path", "string", "Chemin relatif (vide = tout le projet)")], required: &[], scoped: true, write: true },
 ];
 
@@ -182,6 +185,24 @@ pub fn run_read(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<String> {
                 .join("\n"))
         }
         "get_project" => get_project(db, scope, args),
+        "list_tasks" => {
+            let pid = project_id(scope, args)?;
+            let list = db
+                .with(|c| {
+                    tasks::list(
+                        c,
+                        &tasks::TaskFilter {
+                            project_id: Some(pid.clone()),
+                            ..Default::default()
+                        },
+                    )
+                })
+                .map_err(e)?;
+            if list.is_empty() {
+                return Ok("Aucune tâche ouverte.".into());
+            }
+            Ok(list.iter().map(task_line).collect::<Vec<_>>().join("\n"))
+        }
         "list_dir" => {
             let (_, root) = project(db, scope, args)?;
             let rel = clean_rel(arg(args, "path")?);
@@ -256,6 +277,43 @@ fn read_file(root: &Path, rel: &str) -> R<String> {
     ))
 }
 
+fn status_label(s: &str) -> &'static str {
+    match s {
+        "doing" => "En cours",
+        "done" => "Terminée",
+        _ => "À faire",
+    }
+}
+
+fn priority_label(p: &str) -> &'static str {
+    match p {
+        "low" => "Basse",
+        "high" => "Haute",
+        "critical" => "Critique",
+        _ => "Normale",
+    }
+}
+
+fn task_line(t: &tasks::Task) -> String {
+    let mut parts = vec![
+        status_label(&t.status).to_string(),
+        format!("priorité {}", priority_label(&t.priority).to_lowercase()),
+    ];
+    if let Some(d) = &t.due_date {
+        parts.push(format!("échéance {d}"));
+    }
+    if t.subtasks_total > 0 {
+        parts.push(format!(
+            "{}/{} sous-tâches",
+            t.subtasks_done, t.subtasks_total
+        ));
+    }
+    if t.blocked {
+        parts.push("bloquée par une autre tâche".into());
+    }
+    format!("- {} (id {}, {})", t.title, t.id, parts.join(", "))
+}
+
 fn get_project(db: &Db, scope: &Scope, args: &Value) -> R<String> {
     let id = project_id(scope, args)?;
     db.with(|c| {
@@ -277,6 +335,19 @@ fn get_project(db: &Db, scope: &Scope, args: &Value) -> R<String> {
             out.push("Objectifs ouverts :".into());
             out.extend(r.open_objectives.iter().map(|o| format!("- {}", o.title)));
         }
+        let open_tasks = tasks::list(
+            c,
+            &tasks::TaskFilter {
+                project_id: Some(id.clone()),
+                limit: Some(40),
+                ..Default::default()
+            },
+        )?;
+        out.push(format!(
+            "Tâches : {} terminées sur {}, {} en retard",
+            r.project.tasks_done, r.project.tasks_total, r.project.tasks_overdue
+        ));
+        out.extend(open_tasks.iter().map(task_line));
         if let Some(s) = &r.last_session {
             out.push(format!(
                 "Dernière session : {} ({} min){}",
@@ -360,6 +431,55 @@ pub fn describe(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<PendingAc
                 "Ajouter un objectif".into(),
                 vec![in_project, arg(args, "title")?.to_string()],
             ),
+            "create_task" => {
+                let input = task_input(args, &p.id)?;
+                db.with(|c| tasks::check_input(c, &input)).map_err(e)?;
+                let mut d = vec![in_project];
+                d.push(format!(
+                    "Priorité : {}",
+                    priority_label(input.priority.as_deref().unwrap_or("normal"))
+                ));
+                if let Some(due) = &input.due_date {
+                    d.push(format!("Échéance : {due}"));
+                }
+                if let Some(n) = &input.notes {
+                    d.push(preview(n));
+                }
+                (format!("Créer la tâche « {} »", input.title.trim()), d)
+            }
+            "update_task" => {
+                let (t, input) = task_update(db, args, &p.id)?;
+                db.with(|c| tasks::check_input(c, &input)).map_err(e)?;
+                let mut d = vec![in_project];
+                if input.title.trim() != t.title {
+                    d.push(format!("Titre : {} → {}", t.title, input.title.trim()));
+                }
+                if let Some(st) = input.status.as_deref().filter(|st| *st != t.status) {
+                    d.push(format!(
+                        "Colonne : {} → {}",
+                        status_label(&t.status),
+                        status_label(st)
+                    ));
+                }
+                if input.priority.as_deref() != Some(t.priority.as_str()) {
+                    d.push(format!(
+                        "Priorité : {} → {}",
+                        priority_label(&t.priority),
+                        priority_label(input.priority.as_deref().unwrap_or("normal"))
+                    ));
+                }
+                if input.due_date != t.due_date {
+                    d.push(format!(
+                        "Échéance : {} → {}",
+                        t.due_date.as_deref().unwrap_or("aucune"),
+                        input.due_date.as_deref().unwrap_or("aucune")
+                    ));
+                }
+                if d.len() == 1 {
+                    return Err("Aucun changement demandé pour cette tâche".into());
+                }
+                (format!("Modifier la tâche « {} »", t.title), d)
+            }
             "create_file" => {
                 let rel = clean_rel(arg(args, "path")?);
                 check_free(&root, &rel)?;
@@ -443,6 +563,55 @@ pub fn describe(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<PendingAc
         title,
         details,
     })
+}
+
+fn opt_string(args: &Value, key: &str) -> Option<String> {
+    args.get(key)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
+}
+
+fn task_input(args: &Value, project_id: &str) -> R<tasks::TaskInput> {
+    Ok(tasks::TaskInput {
+        project_id: Some(project_id.to_string()),
+        parent_id: opt_string(args, "parent_id"),
+        title: arg(args, "title")?.to_string(),
+        notes: opt_string(args, "notes"),
+        priority: opt_string(args, "priority"),
+        due_date: opt_string(args, "due_date"),
+        ..Default::default()
+    })
+}
+
+/// The task as it is, and the full input after applying the given fields.
+fn task_update(db: &Db, args: &Value, project_id: &str) -> R<(tasks::Task, tasks::TaskInput)> {
+    let t = db
+        .with(|c| tasks::get(c, arg(args, "task_id").map_err(AppError::invalid)?))
+        .map_err(e)?;
+    if t.project_id.as_deref() != Some(project_id) {
+        return Err("Cette tâche n'appartient pas à ce projet".into());
+    }
+    let due = match args.get("due_date").and_then(Value::as_str) {
+        Some(v) => opt_string(&json!({ "v": v }), "v"),
+        None => t.due_date.clone(),
+    };
+    let input = tasks::TaskInput {
+        project_id: t.project_id.clone(),
+        parent_id: t.parent_id.clone(),
+        title: opt_string(args, "title").unwrap_or_else(|| t.title.clone()),
+        notes: t.notes.clone(),
+        status: Some(opt_string(args, "status").unwrap_or_else(|| t.status.clone())),
+        priority: Some(opt_string(args, "priority").unwrap_or_else(|| t.priority.clone())),
+        due_date: due,
+        start_date: t.start_date.clone(),
+        recurrence: t.recurrence.clone(),
+        estimate_min: t.estimate_min,
+        depends_on: t.depends_on.clone(),
+        tags: t.tags.clone(),
+    };
+    Ok((t, input))
 }
 
 fn preview(text: &str) -> String {
@@ -566,6 +735,16 @@ pub fn run_write(db: &Db, scope: &Scope, action: &PendingAction) -> R<String> {
             })
             .map_err(e)?;
             "Objectif ajouté.".into()
+        }
+        "create_task" => {
+            let input = task_input(args, pid)?;
+            let t = db.with(|c| tasks::create(c, &input)).map_err(e)?;
+            format!("Tâche créée : {} (id {})", t.title, t.id)
+        }
+        "update_task" => {
+            let (t, input) = task_update(db, args, pid)?;
+            let t = db.with(|c| tasks::update(c, &t.id, &input)).map_err(e)?;
+            format!("Tâche modifiée : {}", task_line(&t))
         }
         "create_file" => {
             let rel = clean_rel(arg(args, "path")?);

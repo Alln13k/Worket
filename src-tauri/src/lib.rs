@@ -17,6 +17,7 @@ pub mod sessions;
 pub mod settings;
 pub mod state;
 pub mod system;
+pub mod tasks;
 #[cfg(test)]
 mod test_support;
 pub mod workspace;
@@ -128,6 +129,19 @@ pub fn run() {
             projects::commands::project_set_pinned,
             projects::commands::project_set_status,
             projects::commands::project_categories,
+            projects::commands::project_set_priority,
+            projects::commands::project_set_deadline,
+            projects::commands::project_set_favorite,
+            tasks::commands::task_list,
+            tasks::commands::task_get,
+            tasks::commands::task_create,
+            tasks::commands::task_update,
+            tasks::commands::task_set_status,
+            tasks::commands::task_move,
+            tasks::commands::task_delete,
+            tasks::commands::task_timer_start,
+            tasks::commands::task_timer_stop,
+            tasks::commands::task_counts,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,

@@ -280,4 +280,93 @@ mod tools_tests {
         assert!(tools::run_read(&db, &scope, "read_file", &json!({})).is_err());
         assert!(tools::describe(&db, &scope, "read_file", &json!({"path": "README.md"})).is_err());
     }
+
+    #[test]
+    fn tasks_tools_list_create_and_update() {
+        let (db, _dir, scope) = setup();
+        let pid = scope.project_id.clone().unwrap();
+        assert!(tools::is_write("create_task") && tools::is_write("update_task"));
+        assert!(!tools::is_write("list_tasks"));
+
+        let a = tools::describe(
+            &db,
+            &scope,
+            "create_task",
+            &json!({"title": "Écrire les tests", "priority": "high", "due_date": "2026-12-10"}),
+        )
+        .unwrap();
+        assert!(a.title.contains("Écrire les tests"), "{}", a.title);
+        // Describing changes nothing.
+        assert!(db
+            .with(|c| crate::tasks::list(c, &Default::default()))
+            .unwrap()
+            .is_empty());
+        // Bad values are refused before the user is asked.
+        assert!(tools::describe(
+            &db,
+            &scope,
+            "create_task",
+            &json!({"title": "x", "priority": "max"})
+        )
+        .is_err());
+        assert!(tools::describe(
+            &db,
+            &scope,
+            "create_task",
+            &json!({"title": "x", "due_date": "demain"})
+        )
+        .is_err());
+
+        tools::run_write(&db, &scope, &a).unwrap();
+        let out = tools::run_read(&db, &scope, "list_tasks", &json!({})).unwrap();
+        assert!(
+            out.contains("Écrire les tests") && out.contains("2026-12-10"),
+            "{out}"
+        );
+        let t = &db
+            .with(|c| crate::tasks::list(c, &Default::default()))
+            .unwrap()[0];
+        assert_eq!(t.project_id.as_deref(), Some(pid.as_str()));
+
+        let u = tools::describe(
+            &db,
+            &scope,
+            "update_task",
+            &json!({"task_id": t.id, "status": "done"}),
+        )
+        .unwrap();
+        assert!(
+            u.details.iter().any(|d| d.contains("Terminée")),
+            "{:?}",
+            u.details
+        );
+        tools::run_write(&db, &scope, &u).unwrap();
+        assert_eq!(
+            db.with(|c| crate::tasks::get(c, &t.id)).unwrap().status,
+            "done"
+        );
+
+        // A task from another project cannot be touched from this one.
+        let other = db
+            .with(|c| {
+                crate::tasks::create(
+                    c,
+                    &crate::tasks::TaskInput {
+                        title: "perso".into(),
+                        ..Default::default()
+                    },
+                )
+            })
+            .unwrap();
+        assert!(tools::describe(
+            &db,
+            &scope,
+            "update_task",
+            &json!({"task_id": other.id, "status": "done"})
+        )
+        .is_err());
+
+        let out = tools::run_read(&db, &scope, "get_project", &json!({})).unwrap();
+        assert!(out.contains("Tâches"), "{out}");
+    }
 }
