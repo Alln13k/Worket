@@ -4,7 +4,14 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { endAllSessions } from "@/lib/useWorkSession";
 
-type Phase = "idle" | "checking" | "available" | "downloading" | "ready" | "upToDate" | "error";
+type Phase =
+  | "idle"
+  | "checking"
+  | "available"
+  | "downloading"
+  | "ready"
+  | "upToDate"
+  | "error";
 
 interface UpdaterState {
   phase: Phase;
@@ -30,7 +37,12 @@ export const useUpdater = create<UpdaterState>((set, get) => ({
     try {
       const update = await check();
       if (update) {
-        set({ phase: "available", update, version: update.version, notes: update.body ?? null });
+        set({
+          phase: "available",
+          update,
+          version: update.version,
+          notes: update.body ?? null,
+        });
       } else {
         set({ phase: "upToDate", update: null });
       }

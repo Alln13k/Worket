@@ -261,3 +261,61 @@ export function failurePrompt(run: ProcessRun, lines: RunLine[]): string {
       "Si tu proposes une commande, montre-la telle quelle sans l'exécuter.",
   ].join("\n");
 }
+
+export const DEPLOY_PROVIDER_LABELS: Record<string, string> = {
+  vercel: "Vercel",
+  netlify: "Netlify",
+  github: "GitHub Actions",
+};
+
+/** What a deployment state means, worded so success is only claimed when the provider confirmed it. */
+export function deployStateLabel(
+  state: string,
+  provider: string,
+  raw: string,
+): string {
+  const who = DEPLOY_PROVIDER_LABELS[provider] ?? provider;
+  switch (state) {
+    case "ready":
+      return provider === "github"
+        ? `Réussi (confirmé par ${who})`
+        : `En ligne (confirmé par ${who})`;
+    case "error":
+      return `Échec signalé par ${who}`;
+    case "building":
+      return "En cours";
+    case "queued":
+      return "En attente";
+    case "canceled":
+      return "Annulé";
+    default:
+      return `État « ${raw || "inconnu"} » non reconnu`;
+  }
+}
+
+/** What to ask the assistant about a failed deployment. Only what the provider reported is given. */
+export function deployFailurePrompt(d: {
+  provider: string;
+  rawState: string;
+  error: string | null;
+  message: string | null;
+  branch: string | null;
+  environment: string | null;
+  dashboardUrl: string | null;
+}): string {
+  const who = DEPLOY_PROVIDER_LABELS[d.provider] ?? d.provider;
+  return [
+    `${who} signale l'état « ${d.rawState} » pour un déploiement` +
+      (d.branch ? ` de la branche ${d.branch}` : "") +
+      (d.environment ? ` (${d.environment})` : "") +
+      ".",
+    d.message ? `Commit : ${d.message}` : "",
+    d.error
+      ? `Message d'erreur fourni par ${who} : ${d.error}`
+      : `${who} ne fournit pas de message d'erreur ici ; le journal complet est sur son tableau de bord.`,
+    "Aide-moi à comprendre l'échec. Sépare ce que ces informations prouvent de tes hypothèses, " +
+      "dis ce qu'il faudrait vérifier dans le journal de build, et ne présente rien comme corrigé ou déployé.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

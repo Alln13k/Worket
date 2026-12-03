@@ -17,6 +17,7 @@ pub mod project_dna;
 pub mod projects;
 pub mod runner;
 pub mod search;
+pub mod services;
 pub mod sessions;
 pub mod settings;
 pub mod snippets;
@@ -61,6 +62,7 @@ fn init_state(app: &tauri::App) -> Result<AppState, Box<dyn std::error::Error>> 
             app.handle().clone(),
         ))),
         profiles: runner::profiles::Profiles::default(),
+        services: services::commands::ServicesState::new(),
     };
     daily_backup(&state);
     Ok(state)
@@ -188,6 +190,14 @@ pub fn run() {
             snippets::snippet_save,
             snippets::snippet_delete,
             snippets::snippet_used,
+            services::commands::service_list,
+            services::commands::service_connect,
+            services::commands::service_disconnect,
+            services::commands::service_targets,
+            services::commands::service_links,
+            services::commands::service_link,
+            services::commands::service_unlink,
+            services::commands::service_deployments,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,

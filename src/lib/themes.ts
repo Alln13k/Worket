@@ -2,7 +2,15 @@
 // Pure functions (tested in themes.test.ts); applied to <html> by useAppearance.
 
 export type Mode = "light" | "dark";
-export type PresetId = "graphite" | "horizon" | "ocean" | "foret" | "aurore" | "sable" | "minuit" | "cerise";
+export type PresetId =
+  | "graphite"
+  | "horizon"
+  | "ocean"
+  | "foret"
+  | "aurore"
+  | "sable"
+  | "minuit"
+  | "cerise";
 export type ThemeId = PresetId | "custom";
 export type TextSize = "compact" | "normal" | "large";
 
@@ -43,50 +51,162 @@ export const PRESETS: Preset[] = [
   {
     id: "graphite",
     name: "Graphite",
-    light: { primary: "#0a7cff", secondary: "#5e6673", canvas: "#ececef", glow: "#9cc3ff", cool: "#c3c9d4", sky: "#a8b0c0" },
-    dark: { primary: "#3d9bff", secondary: "#9aa3b2", canvas: "#1b1c20", glow: "#3d6db3", cool: "#4a505c", sky: "#5a6070" },
+    light: {
+      primary: "#0a7cff",
+      secondary: "#5e6673",
+      canvas: "#ececef",
+      glow: "#9cc3ff",
+      cool: "#c3c9d4",
+      sky: "#a8b0c0",
+    },
+    dark: {
+      primary: "#3d9bff",
+      secondary: "#9aa3b2",
+      canvas: "#1b1c20",
+      glow: "#3d6db3",
+      cool: "#4a505c",
+      sky: "#5a6070",
+    },
   },
   {
     id: "horizon",
     name: "Horizon",
-    light: { primary: "#e2802a", secondary: "#2b7786", canvas: "#e6eaf0", glow: "#f29a3b", cool: "#2b7786", sky: "#7a68d8" },
-    dark: { primary: "#f0a04f", secondary: "#5fb3c2", canvas: "#0c0f15", glow: "#f08c32", cool: "#4696aa", sky: "#7864dc" },
+    light: {
+      primary: "#e2802a",
+      secondary: "#2b7786",
+      canvas: "#e6eaf0",
+      glow: "#f29a3b",
+      cool: "#2b7786",
+      sky: "#7a68d8",
+    },
+    dark: {
+      primary: "#f0a04f",
+      secondary: "#5fb3c2",
+      canvas: "#0c0f15",
+      glow: "#f08c32",
+      cool: "#4696aa",
+      sky: "#7864dc",
+    },
   },
   {
     id: "ocean",
     name: "Océan",
-    light: { primary: "#1f6feb", secondary: "#0e8f9c", canvas: "#e3ebf4", glow: "#3d8bfd", cool: "#12b5c9", sky: "#3a4fd8" },
-    dark: { primary: "#4c9bff", secondary: "#3cc6cf", canvas: "#08111d", glow: "#1f5fbf", cool: "#0f8fa0", sky: "#2f3fb0" },
+    light: {
+      primary: "#1f6feb",
+      secondary: "#0e8f9c",
+      canvas: "#e3ebf4",
+      glow: "#3d8bfd",
+      cool: "#12b5c9",
+      sky: "#3a4fd8",
+    },
+    dark: {
+      primary: "#4c9bff",
+      secondary: "#3cc6cf",
+      canvas: "#08111d",
+      glow: "#1f5fbf",
+      cool: "#0f8fa0",
+      sky: "#2f3fb0",
+    },
   },
   {
     id: "foret",
     name: "Forêt",
-    light: { primary: "#3f8a4f", secondary: "#8a7a3c", canvas: "#e6ebe3", glow: "#7fbf6a", cool: "#3f8a6f", sky: "#b0a35a" },
-    dark: { primary: "#6cc184", secondary: "#c9b46a", canvas: "#0d130e", glow: "#3f7f4a", cool: "#2f6f5a", sky: "#7a7040" },
+    light: {
+      primary: "#3f8a4f",
+      secondary: "#8a7a3c",
+      canvas: "#e6ebe3",
+      glow: "#7fbf6a",
+      cool: "#3f8a6f",
+      sky: "#b0a35a",
+    },
+    dark: {
+      primary: "#6cc184",
+      secondary: "#c9b46a",
+      canvas: "#0d130e",
+      glow: "#3f7f4a",
+      cool: "#2f6f5a",
+      sky: "#7a7040",
+    },
   },
   {
     id: "aurore",
     name: "Aurore",
-    light: { primary: "#c0508f", secondary: "#7a5bd6", canvas: "#f1e9f1", glow: "#f08ab9", cool: "#9b7cf0", sky: "#f5b38a" },
-    dark: { primary: "#ee8cc4", secondary: "#a996f5", canvas: "#130e18", glow: "#b04a85", cool: "#6a4fc0", sky: "#b0704a" },
+    light: {
+      primary: "#c0508f",
+      secondary: "#7a5bd6",
+      canvas: "#f1e9f1",
+      glow: "#f08ab9",
+      cool: "#9b7cf0",
+      sky: "#f5b38a",
+    },
+    dark: {
+      primary: "#ee8cc4",
+      secondary: "#a996f5",
+      canvas: "#130e18",
+      glow: "#b04a85",
+      cool: "#6a4fc0",
+      sky: "#b0704a",
+    },
   },
   {
     id: "sable",
     name: "Sable",
-    light: { primary: "#b0702a", secondary: "#7c6a4f", canvas: "#efe8dc", glow: "#e8b56a", cool: "#c9a77a", sky: "#d98a5a" },
-    dark: { primary: "#e0a55e", secondary: "#b8a17c", canvas: "#15120d", glow: "#a8743a", cool: "#7a6448", sky: "#8a5a3a" },
+    light: {
+      primary: "#b0702a",
+      secondary: "#7c6a4f",
+      canvas: "#efe8dc",
+      glow: "#e8b56a",
+      cool: "#c9a77a",
+      sky: "#d98a5a",
+    },
+    dark: {
+      primary: "#e0a55e",
+      secondary: "#b8a17c",
+      canvas: "#15120d",
+      glow: "#a8743a",
+      cool: "#7a6448",
+      sky: "#8a5a3a",
+    },
   },
   {
     id: "minuit",
     name: "Minuit",
-    light: { primary: "#0a95a8", secondary: "#5361e6", canvas: "#e8ecef", glow: "#1fb6c9", cool: "#4b5bff", sky: "#7a3cff" },
-    dark: { primary: "#2fd3e6", secondary: "#8c97ff", canvas: "#000000", glow: "#0e7f8f", cool: "#2a35b0", sky: "#4a1fb0" },
+    light: {
+      primary: "#0a95a8",
+      secondary: "#5361e6",
+      canvas: "#e8ecef",
+      glow: "#1fb6c9",
+      cool: "#4b5bff",
+      sky: "#7a3cff",
+    },
+    dark: {
+      primary: "#2fd3e6",
+      secondary: "#8c97ff",
+      canvas: "#000000",
+      glow: "#0e7f8f",
+      cool: "#2a35b0",
+      sky: "#4a1fb0",
+    },
   },
   {
     id: "cerise",
     name: "Cerise",
-    light: { primary: "#c2264b", secondary: "#7d3c6b", canvas: "#f3e8ea", glow: "#ff6b8a", cool: "#9c4d82", sky: "#f2a2a2" },
-    dark: { primary: "#ff5d7d", secondary: "#c47aa9", canvas: "#140a0d", glow: "#b0304f", cool: "#6a2f58", sky: "#8a4a4a" },
+    light: {
+      primary: "#c2264b",
+      secondary: "#7d3c6b",
+      canvas: "#f3e8ea",
+      glow: "#ff6b8a",
+      cool: "#9c4d82",
+      sky: "#f2a2a2",
+    },
+    dark: {
+      primary: "#ff5d7d",
+      secondary: "#c47aa9",
+      canvas: "#140a0d",
+      glow: "#b0304f",
+      cool: "#6a2f58",
+      sky: "#8a4a4a",
+    },
   },
 ];
 
@@ -124,21 +244,27 @@ export function mix(a: string, b: string, t: number): string {
   );
 }
 
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+const clamp = (n: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, n));
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function parseCustomTheme(raw: string | null | undefined): CustomTheme {
   let data: Record<string, unknown> = {};
   try {
     const v = raw ? JSON.parse(raw) : null;
-    if (v && typeof v === "object" && !Array.isArray(v)) data = v as Record<string, unknown>;
+    if (v && typeof v === "object" && !Array.isArray(v))
+      data = v as Record<string, unknown>;
   } catch {
     /* fall back to defaults */
   }
   const color = (k: keyof CustomTheme) =>
-    typeof data[k] === "string" && HEX.test(data[k] as string) ? (data[k] as string) : (DEFAULT_CUSTOM[k] as string);
+    typeof data[k] === "string" && HEX.test(data[k] as string)
+      ? (data[k] as string)
+      : (DEFAULT_CUSTOM[k] as string);
   const num = (k: "glass" | "radius") =>
-    typeof data[k] === "number" && Number.isFinite(data[k]) ? clamp(Math.round(data[k] as number), 0, 100) : DEFAULT_CUSTOM[k];
+    typeof data[k] === "number" && Number.isFinite(data[k])
+      ? clamp(Math.round(data[k] as number), 0, 100)
+      : DEFAULT_CUSTOM[k];
   const sizes: TextSize[] = ["compact", "normal", "large"];
   return {
     primary: color("primary"),
@@ -146,26 +272,55 @@ export function parseCustomTheme(raw: string | null | undefined): CustomTheme {
     tint: color("tint"),
     glass: num("glass"),
     radius: num("radius"),
-    textSize: sizes.includes(data.textSize as TextSize) ? (data.textSize as TextSize) : "normal",
+    textSize: sizes.includes(data.textSize as TextSize)
+      ? (data.textSize as TextSize)
+      : "normal",
   };
 }
 
 function customPalette(t: CustomTheme, mode: Mode): Palette {
-  const canvas = mode === "light" ? mix(t.tint, "#ffffff", 0.84) : mix(t.tint, "#000000", 0.88);
-  return { primary: t.primary, secondary: t.secondary, canvas, glow: t.primary, cool: t.secondary, sky: t.tint };
+  const canvas =
+    mode === "light"
+      ? mix(t.tint, "#ffffff", 0.84)
+      : mix(t.tint, "#000000", 0.88);
+  return {
+    primary: t.primary,
+    secondary: t.secondary,
+    canvas,
+    glow: t.primary,
+    cool: t.secondary,
+    sky: t.tint,
+  };
 }
 
-const FONT_SIZES = { xs: 12, sm: 13, md: 14, lg: 16, xl: 20, "2xl": 24, "3xl": 34, "4xl": 46 };
+const FONT_SIZES = {
+  xs: 12,
+  sm: 13,
+  md: 14,
+  lg: 16,
+  xl: 20,
+  "2xl": 24,
+  "3xl": 34,
+  "4xl": 46,
+};
 
 /** CSS variables for a theme in a given mode. Only accents, canvas and ambient light change for presets. */
-export function themeVars(id: ThemeId, mode: Mode, custom: CustomTheme | null): Record<string, string> {
+export function themeVars(
+  id: ThemeId,
+  mode: Mode,
+  custom: CustomTheme | null,
+): Record<string, string> {
   const t = custom ?? DEFAULT_CUSTOM;
   const p =
-    id === "custom" ? customPalette(t, mode) : (PRESETS.find((x) => x.id === id) ?? PRESETS[0])[mode];
+    id === "custom"
+      ? customPalette(t, mode)
+      : (PRESETS.find((x) => x.id === id) ?? PRESETS[0])[mode];
   const light = mode === "light";
   const vars: Record<string, string> = {
     "--ember": p.primary,
-    "--ember-ink": light ? mix(p.primary, "#000000", 0.32) : mix(p.primary, "#ffffff", 0.3),
+    "--ember-ink": light
+      ? mix(p.primary, "#000000", 0.32)
+      : mix(p.primary, "#ffffff", 0.3),
     "--ember-soft": toRgba(p.primary, 0.14),
     "--lagoon": p.secondary,
     "--lagoon-soft": toRgba(p.secondary, light ? 0.12 : 0.13),
@@ -194,10 +349,13 @@ export function themeVars(id: ThemeId, mode: Mode, custom: CustomTheme | null): 
 
   if (t.textSize !== "normal") {
     const k = t.textSize === "large" ? 15 / 14 : 13 / 14;
-    for (const [name, px] of Object.entries(FONT_SIZES)) vars[`--fs-${name}`] = `${Math.round(px * k)}px`;
+    for (const [name, px] of Object.entries(FONT_SIZES))
+      vars[`--fs-${name}`] = `${Math.round(px * k)}px`;
   }
   return vars;
 }
 
 /** Every variable any theme may set, so switching theme can clear the previous one. */
-export const THEME_VAR_NAMES = Object.keys(themeVars("custom", "light", { ...DEFAULT_CUSTOM, textSize: "large" }));
+export const THEME_VAR_NAMES = Object.keys(
+  themeVars("custom", "light", { ...DEFAULT_CUSTOM, textSize: "large" }),
+);

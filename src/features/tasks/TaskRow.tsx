@@ -15,7 +15,13 @@ interface Props {
   onDragStart?: (e: DragEvent, t: Task) => void;
 }
 
-export function TaskCheck({ task, onToggle }: { task: Task; onToggle: (t: Task) => void }) {
+export function TaskCheck({
+  task,
+  onToggle,
+}: {
+  task: Task;
+  onToggle: (t: Task) => void;
+}) {
   const done = task.status === "done";
   return (
     <button
@@ -23,7 +29,9 @@ export function TaskCheck({ task, onToggle }: { task: Task; onToggle: (t: Task) 
       className={`task-check ${done ? "task-check--done" : ""} task-check--${task.priority}`}
       role="checkbox"
       aria-checked={done}
-      aria-label={done ? `Rouvrir « ${task.title} »` : `Terminer « ${task.title} »`}
+      aria-label={
+        done ? `Rouvrir « ${task.title} »` : `Terminer « ${task.title} »`
+      }
       onClick={(e) => {
         e.stopPropagation();
         onToggle(task);
@@ -34,22 +42,38 @@ export function TaskCheck({ task, onToggle }: { task: Task; onToggle: (t: Task) 
   );
 }
 
-export function TaskMeta({ task, showProject }: { task: Task; showProject?: boolean }) {
+export function TaskMeta({
+  task,
+  showProject,
+}: {
+  task: Task;
+  showProject?: boolean;
+}) {
   const due = task.status !== "done" ? dueState(task.dueDate) : null;
   return (
     <span className="task-meta">
       {task.blocked && (
-        <span className="task-meta__item task-meta__item--blocked" title="Attend une autre tâche">
+        <span
+          className="task-meta__item task-meta__item--blocked"
+          title="Attend une autre tâche"
+        >
           <Lock /> Bloquée
         </span>
       )}
       {(task.priority === "high" || task.priority === "critical") && (
-        <span className={`task-meta__item task-prio task-prio--${task.priority}`} title={`Priorité ${PRIORITY_LABELS[task.priority].toLowerCase()}`}>
+        <span
+          className={`task-meta__item task-prio task-prio--${task.priority}`}
+          title={`Priorité ${PRIORITY_LABELS[task.priority].toLowerCase()}`}
+        >
           <Flag /> {PRIORITY_LABELS[task.priority]}
         </span>
       )}
       {task.dueDate && (
-        <span className={`task-meta__item task-due ${due ? `task-due--${due}` : ""}`}>{dueLabel(task.dueDate)}</span>
+        <span
+          className={`task-meta__item task-due ${due ? `task-due--${due}` : ""}`}
+        >
+          {dueLabel(task.dueDate)}
+        </span>
       )}
       {task.recurrence && (
         <span className="task-meta__item" title="Tâche répétée">
@@ -57,7 +81,10 @@ export function TaskMeta({ task, showProject }: { task: Task; showProject?: bool
         </span>
       )}
       {task.timerStartedAt && (
-        <span className="task-meta__item task-meta__item--live" title="Chronomètre en marche">
+        <span
+          className="task-meta__item task-meta__item--live"
+          title="Chronomètre en marche"
+        >
           <Timer />
         </span>
       )}
@@ -71,12 +98,25 @@ export function TaskMeta({ task, showProject }: { task: Task; showProject?: bool
           #{t}
         </span>
       ))}
-      {showProject && task.projectName && <span className="task-meta__item task-meta__project">{task.projectName}</span>}
+      {showProject && task.projectName && (
+        <span className="task-meta__item task-meta__project">
+          {task.projectName}
+        </span>
+      )}
     </span>
   );
 }
 
-export function TaskRow({ task, showProject, compact, onToggle, onOpen, onMenu, draggable, onDragStart }: Props) {
+export function TaskRow({
+  task,
+  showProject,
+  compact,
+  onToggle,
+  onOpen,
+  onMenu,
+  draggable,
+  onDragStart,
+}: Props) {
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Enter") onOpen(task);
     else if (e.key === " ") {
@@ -90,13 +130,22 @@ export function TaskRow({ task, showProject, compact, onToggle, onOpen, onMenu, 
       tabIndex={0}
       onClick={() => onOpen(task)}
       onKeyDown={onKey}
-      onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e, task); } : undefined}
+      onContextMenu={
+        onMenu
+          ? (e) => {
+              e.preventDefault();
+              onMenu(e, task);
+            }
+          : undefined
+      }
       draggable={draggable}
       onDragStart={onDragStart ? (e) => onDragStart(e, task) : undefined}
     >
       <TaskCheck task={task} onToggle={onToggle} />
       <span className="task-row__title">
-        {task.status === "doing" && <span className="task-doing-dot" title="En cours" />}
+        {task.status === "doing" && (
+          <span className="task-doing-dot" title="En cours" />
+        )}
         {task.title}
       </span>
       <TaskMeta task={task} showProject={showProject} />

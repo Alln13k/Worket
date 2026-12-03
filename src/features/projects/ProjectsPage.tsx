@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, FolderKanban, MoreHorizontal, Plus, Search, Star } from "lucide-react";
+import {
+  AlertTriangle,
+  FolderKanban,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Star,
+} from "lucide-react";
 import { useProjects } from "@/lib/queries";
 import { relativeTime, STATUS_LABELS } from "@/lib/format";
 import type { ProjectStatus } from "@/lib/types";
@@ -21,7 +28,10 @@ export function ProjectsPage() {
   const [view, setView] = useState<View>("all");
   const [query, setQuery] = useState("");
   const archived = view === "archived";
-  const { data: projects = [], isLoading } = useProjects({ archived, query: query || undefined });
+  const { data: projects = [], isLoading } = useProjects({
+    archived,
+    query: query || undefined,
+  });
   const navigate = useNavigate();
   const menu = useMenu();
   const actions = useProjectMenu();
@@ -45,7 +55,11 @@ export function ProjectsPage() {
           <h1>Projets</h1>
           <p>Tous les dossiers reliés à Worket.</p>
         </div>
-        <Button variant="primary" icon={<Plus />} onClick={() => setCreateOpen(true)}>
+        <Button
+          variant="primary"
+          icon={<Plus />}
+          onClick={() => setCreateOpen(true)}
+        >
           Nouveau projet
         </Button>
       </div>
@@ -58,7 +72,9 @@ export function ProjectsPage() {
           tabs={[
             { key: "all", label: "Tous" },
             { key: "favorites", label: "Favoris" },
-            ...(["active", "idea", "paused", "done"] as ProjectStatus[]).map((s) => ({ key: s, label: STATUS_LABELS[s] })),
+            ...(["active", "idea", "paused", "done"] as ProjectStatus[]).map(
+              (s) => ({ key: s, label: STATUS_LABELS[s] }),
+            ),
             { key: "archived", label: "Archivés" },
           ]}
         />
@@ -77,10 +93,20 @@ export function ProjectsPage() {
         {!isLoading && shown.length === 0 ? (
           <EmptyState
             icon={<FolderKanban />}
-            title={archived ? "Aucun projet archivé" : query ? "Aucun projet ne correspond" : "Aucun projet ici"}
+            title={
+              archived
+                ? "Aucun projet archivé"
+                : query
+                  ? "Aucun projet ne correspond"
+                  : "Aucun projet ici"
+            }
             action={
               !archived && !query ? (
-                <Button variant="primary" icon={<Plus />} onClick={() => setCreateOpen(true)}>
+                <Button
+                  variant="primary"
+                  icon={<Plus />}
+                  onClick={() => setCreateOpen(true)}
+                >
                   Relier un dossier
                 </Button>
               ) : undefined
@@ -99,7 +125,9 @@ export function ProjectsPage() {
                 tabIndex={0}
                 className="project-row"
                 onClick={() => navigate(`/projects/${p.id}`)}
-                onKeyDown={(e) => e.key === "Enter" && navigate(`/projects/${p.id}`)}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && navigate(`/projects/${p.id}`)
+                }
                 onContextMenu={(e) => {
                   e.preventDefault();
                   menu.open(e, actions.items(p));
@@ -109,8 +137,12 @@ export function ProjectsPage() {
                 <div className="project-row__main">
                   <div className="project-row__name">
                     <span className="truncate">{p.name}</span>
-                    {p.favorite && <Star className="fav-star" aria-label="Favori" />}
-                    {sessions[p.id] && <span className="live-dot" title="Session en cours" />}
+                    {p.favorite && (
+                      <Star className="fav-star" aria-label="Favori" />
+                    )}
+                    {sessions[p.id] && (
+                      <span className="live-dot" title="Session en cours" />
+                    )}
                   </div>
                   <div className="project-row__sub truncate">
                     {!p.rootExists ? (
@@ -118,7 +150,9 @@ export function ProjectsPage() {
                         <AlertTriangle /> Dossier introuvable
                       </span>
                     ) : (
-                      p.description || <span className="mono">{p.rootPath}</span>
+                      p.description || (
+                        <span className="mono">{p.rootPath}</span>
+                      )
                     )}
                   </div>
                 </div>
@@ -133,7 +167,9 @@ export function ProjectsPage() {
                 <ProjectHealth project={p} />
                 <StatusPill status={p.status} />
                 <span className="project-row__when faint">
-                  {p.lastOpenedAt ? relativeTime(p.lastOpenedAt) : "jamais ouvert"}
+                  {p.lastOpenedAt
+                    ? relativeTime(p.lastOpenedAt)
+                    : "jamais ouvert"}
                 </span>
                 <IconButton
                   label="Actions"
@@ -150,7 +186,11 @@ export function ProjectsPage() {
         )}
       </section>
       {menu.element}
-      <ProjectDialog open={!!actions.editing} project={actions.editing ?? undefined} onClose={actions.closeEditor} />
+      <ProjectDialog
+        open={!!actions.editing}
+        project={actions.editing ?? undefined}
+        onClose={actions.closeEditor}
+      />
     </div>
   );
 }

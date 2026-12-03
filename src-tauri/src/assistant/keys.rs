@@ -36,12 +36,12 @@ impl KeyStore for Memory {
 }
 
 #[cfg(windows)]
-pub struct System;
+pub struct System(&'static str);
 
 #[cfg(windows)]
 impl System {
-    fn entry(provider: &str) -> AppResult<keyring::Entry> {
-        keyring::Entry::new("Worket", &format!("ai:{provider}"))
+    fn entry(&self, provider: &str) -> AppResult<keyring::Entry> {
+        keyring::Entry::new("Worket", &format!("{}:{provider}", self.0))
             .map_err(|e| AppError::Internal(format!("Coffre de clés Windows indisponible : {e}")))
     }
 }
@@ -49,15 +49,15 @@ impl System {
 #[cfg(windows)]
 impl KeyStore for System {
     fn get(&self, provider: &str) -> Option<String> {
-        Self::entry(provider).ok()?.get_password().ok()
+        self.entry(provider).ok()?.get_password().ok()
     }
     fn set(&self, provider: &str, key: &str) -> AppResult<()> {
-        Self::entry(provider)?
+        self.entry(provider)?
             .set_password(key)
             .map_err(|e| AppError::Internal(format!("Impossible d'enregistrer la clé : {e}")))
     }
     fn delete(&self, provider: &str) -> AppResult<()> {
-        match Self::entry(provider)?.delete_credential() {
+        match self.entry(provider)?.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(e) => Err(AppError::Internal(format!(
                 "Impossible de supprimer la clé : {e}"
@@ -66,14 +66,20 @@ impl KeyStore for System {
     }
 }
 
-/// The key store used by the running app.
+/// The key store used by the running app for AI providers.
 pub fn system() -> Box<dyn KeyStore> {
+    system_in("ai")
+}
+
+/// A key store whose entries are named `<namespace>:<name>` in the OS vault.
+pub fn system_in(namespace: &'static str) -> Box<dyn KeyStore> {
     #[cfg(windows)]
     {
-        Box::new(System)
+        Box::new(System(namespace))
     }
     #[cfg(not(windows))]
     {
+        let _ = namespace;
         Box::new(Memory::default())
     }
 }

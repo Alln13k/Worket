@@ -27,7 +27,10 @@ export function TasksTab({ project }: { project: Project }) {
   const [view, setView] = useState<View>(savedView);
   const [showDone, setShowDone] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const { data: tasks = [], isLoading } = useTasks({ projectId: project.id, includeDone: view === "board" || showDone });
+  const { data: tasks = [], isLoading } = useTasks({
+    projectId: project.id,
+    includeDone: view === "board" || showDone,
+  });
   const actions = useTaskActions();
   const menu = useMenu();
 
@@ -45,9 +48,18 @@ export function TasksTab({ project }: { project: Project }) {
       "separator",
       ...(["todo", "doing", "done"] as TaskStatus[])
         .filter((s) => s !== t.status)
-        .map((s) => ({ label: `Vers « ${TASK_STATUS_LABELS[s]} »`, icon: <ArrowRight />, onSelect: () => actions.setStatus(t, s) })),
+        .map((s) => ({
+          label: `Vers « ${TASK_STATUS_LABELS[s]} »`,
+          icon: <ArrowRight />,
+          onSelect: () => actions.setStatus(t, s),
+        })),
       "separator",
-      { label: "Supprimer", icon: <Trash2 />, danger: true, onSelect: () => actions.remove(t) },
+      {
+        label: "Supprimer",
+        icon: <Trash2 />,
+        danger: true,
+        onSelect: () => actions.remove(t),
+      },
     ]);
 
   const pct = progressPct(project.tasksDone, project.tasksTotal);
@@ -56,15 +68,30 @@ export function TasksTab({ project }: { project: Project }) {
     <div className="tasks-tab">
       <div className="tasks-tab__bar">
         <div className="segmented" role="radiogroup" aria-label="Affichage">
-          <button type="button" role="radio" aria-checked={view === "list"} className={view === "list" ? "on" : ""} onClick={() => setView("list")}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={view === "list"}
+            className={view === "list" ? "on" : ""}
+            onClick={() => setView("list")}
+          >
             Liste
           </button>
-          <button type="button" role="radio" aria-checked={view === "board"} className={view === "board" ? "on" : ""} onClick={() => setView("board")}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={view === "board"}
+            className={view === "board" ? "on" : ""}
+            onClick={() => setView("board")}
+          >
             Tableau
           </button>
         </div>
         {project.tasksTotal > 0 && (
-          <div className="tasks-progress" title={`${project.tasksDone} terminées sur ${project.tasksTotal}`}>
+          <div
+            className="tasks-progress"
+            title={`${project.tasksDone} terminées sur ${project.tasksTotal}`}
+          >
             <div className="progress">
               <span style={{ width: `${pct}%` }} />
             </div>
@@ -73,24 +100,38 @@ export function TasksTab({ project }: { project: Project }) {
         )}
         {view === "list" && (
           <label className="toggle-inline">
-            <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showDone}
+              onChange={(e) => setShowDone(e.target.checked)}
+            />
             Afficher les terminées
           </label>
         )}
       </div>
 
-      <QuickAdd projectId={project.id} placeholder="Ajouter une tâche à ce projet" />
+      <QuickAdd
+        projectId={project.id}
+        placeholder="Ajouter une tâche à ce projet"
+      />
 
       {isLoading ? (
         <div className="spinner" />
       ) : tasks.length === 0 && view === "list" ? (
         <EmptyState icon={<CheckSquare />} title="Aucune tâche ouverte">
-          Écrivez une tâche ci-dessus. Ajoutez « demain » ou « !haute » à la fin pour fixer l'échéance ou la priorité.
+          Écrivez une tâche ci-dessus. Ajoutez « demain » ou « !haute » à la fin
+          pour fixer l'échéance ou la priorité.
         </EmptyState>
       ) : view === "list" ? (
         <div className="task-list glass glass--thin">
           {tasks.map((t) => (
-            <TaskRow key={t.id} task={t} onToggle={actions.toggleDone} onOpen={(x) => setOpen(x.id)} onMenu={rowMenu} />
+            <TaskRow
+              key={t.id}
+              task={t}
+              onToggle={actions.toggleDone}
+              onOpen={(x) => setOpen(x.id)}
+              onMenu={rowMenu}
+            />
           ))}
         </div>
       ) : (

@@ -1,6 +1,13 @@
 // Task helpers: labels, due dates, "Mon travail" groups, quick-add parsing,
 // project health. Pure functions (tested in tasks.test.ts).
-import type { Priority, Project, Recurrence, Task, TaskInput, TaskStatus } from "./types";
+import type {
+  Priority,
+  Project,
+  Recurrence,
+  Task,
+  TaskInput,
+  TaskStatus,
+} from "./types";
 
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   todo: "À faire",
@@ -21,10 +28,28 @@ export const RECURRENCE_LABELS: Record<Recurrence, string> = {
   monthly: "Tous les mois",
 };
 
-export const PRIORITY_RANK: Record<Priority, number> = { critical: 0, high: 1, normal: 2, low: 3 };
+export const PRIORITY_RANK: Record<Priority, number> = {
+  critical: 0,
+  high: 1,
+  normal: 2,
+  low: 3,
+};
 
 const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const MONTHS = [
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc.",
+];
 
 /** Local calendar day as YYYY-MM-DD. */
 export function isoDay(d: Date): string {
@@ -48,7 +73,10 @@ export function daysUntil(day: string, now: Date = new Date()): number {
 
 export type DueState = "overdue" | "today" | "soon" | "later";
 
-export function dueState(day: string | null, now: Date = new Date()): DueState | null {
+export function dueState(
+  day: string | null,
+  now: Date = new Date(),
+): DueState | null {
   if (!day) return null;
   const n = daysUntil(day, now);
   if (n < 0) return "overdue";
@@ -64,7 +92,8 @@ export function dueLabel(day: string, now: Date = new Date()): string {
   if (n === -1) return "Hier";
   if (n < 0) return `En retard de ${-n} j`;
   const d = parseDay(day);
-  const year = d.getFullYear() === now.getFullYear() ? "" : ` ${d.getFullYear()}`;
+  const year =
+    d.getFullYear() === now.getFullYear() ? "" : ` ${d.getFullYear()}`;
   return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${year}`;
 }
 
@@ -78,7 +107,10 @@ export const WORK_GROUP_LABELS: Record<WorkGroupKey, string> = {
 };
 
 /** Open tasks by due date, in progress first, then by priority. Empty groups are left out. */
-export function groupMyWork(tasks: Task[], now: Date = new Date()): { key: WorkGroupKey; tasks: Task[] }[] {
+export function groupMyWork(
+  tasks: Task[],
+  now: Date = new Date(),
+): { key: WorkGroupKey; tasks: Task[] }[] {
   const order: WorkGroupKey[] = ["overdue", "today", "week", "later", "none"];
   const buckets = new Map<WorkGroupKey, Task[]>(order.map((k) => [k, []]));
   for (const t of tasks) {
@@ -115,13 +147,22 @@ const PRIORITY_WORDS: Record<string, Priority> = {
   "!": "high",
   "!!": "critical",
 };
-const WEEKDAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const WEEKDAYS = [
+  "dimanche",
+  "lundi",
+  "mardi",
+  "mercredi",
+  "jeudi",
+  "vendredi",
+  "samedi",
+];
 
 function dateWord(word: string, now: Date): string | null {
   const w = word.toLowerCase().replace("’", "'");
   if (w === "aujourd'hui" || w === "auj") return isoDay(now);
   if (w === "demain") return isoDay(addDays(now, 1));
-  if (w === "après-demain" || w === "apres-demain") return isoDay(addDays(now, 2));
+  if (w === "après-demain" || w === "apres-demain")
+    return isoDay(addDays(now, 2));
   const wd = WEEKDAYS.indexOf(w);
   if (wd >= 0) {
     const ahead = (wd - now.getDay() + 7) % 7 || 7;
@@ -134,7 +175,8 @@ function dateWord(word: string, now: Date): string | null {
     if (month < 0 || month > 11 || day < 1 || day > 31) return null;
     let d = new Date(now.getFullYear(), month, day);
     if (d.getMonth() !== month) return null;
-    if (daysUntil(isoDay(d), now) < 0) d = new Date(now.getFullYear() + 1, month, day);
+    if (daysUntil(isoDay(d), now) < 0)
+      d = new Date(now.getFullYear() + 1, month, day);
     return isoDay(d);
   }
   return null;
@@ -151,7 +193,10 @@ export interface QuickTask {
  * "Écrire la doc !haute demain #doc" → title, priority, due date, tags.
  * Only words at the end are read, so a date in the middle of a sentence stays text.
  */
-export function parseQuickTask(text: string, now: Date = new Date()): QuickTask {
+export function parseQuickTask(
+  text: string,
+  now: Date = new Date(),
+): QuickTask {
   const words = text.trim().split(/\s+/).filter(Boolean);
   let priority: Priority | null = null;
   let dueDate: string | null = null;
@@ -173,9 +218,19 @@ export function parseQuickTask(text: string, now: Date = new Date()): QuickTask 
   return { title: words.join(" ") || text.trim(), priority, dueDate, tags };
 }
 
-export function quickTaskInput(text: string, projectId: string | null, now: Date = new Date()): TaskInput {
+export function quickTaskInput(
+  text: string,
+  projectId: string | null,
+  now: Date = new Date(),
+): TaskInput {
   const q = parseQuickTask(text, now);
-  return { projectId, title: q.title, priority: q.priority, dueDate: q.dueDate, tags: q.tags };
+  return {
+    projectId,
+    title: q.title,
+    priority: q.priority,
+    dueDate: q.dueDate,
+    tags: q.tags,
+  };
 }
 
 export function taskToInput(t: Task): TaskInput {
@@ -199,19 +254,43 @@ export type HealthLevel = "good" | "warn" | "risk" | "idle";
 
 /** A short, honest reading of the project's state from recorded data only. */
 export function projectHealth(
-  p: Pick<Project, "tasksTotal" | "tasksDone" | "tasksOverdue" | "deadline" | "status" | "lastOpenedAt" | "createdAt">,
+  p: Pick<
+    Project,
+    | "tasksTotal"
+    | "tasksDone"
+    | "tasksOverdue"
+    | "deadline"
+    | "status"
+    | "lastOpenedAt"
+    | "createdAt"
+  >,
   now: Date = new Date(),
 ): { level: HealthLevel; label: string } {
   if (p.status === "done") return { level: "good", label: "Terminé" };
-  if (p.deadline && daysUntil(p.deadline, now) < 0) return { level: "risk", label: "Échéance dépassée" };
+  if (p.deadline && daysUntil(p.deadline, now) < 0)
+    return { level: "risk", label: "Échéance dépassée" };
   if (p.tasksOverdue > 0) {
-    return { level: "warn", label: p.tasksOverdue === 1 ? "1 tâche en retard" : `${p.tasksOverdue} tâches en retard` };
+    return {
+      level: "warn",
+      label:
+        p.tasksOverdue === 1
+          ? "1 tâche en retard"
+          : `${p.tasksOverdue} tâches en retard`,
+    };
   }
-  if (p.deadline && daysUntil(p.deadline, now) <= 7 && p.tasksTotal > 0 && p.tasksDone / p.tasksTotal < 0.7) {
+  if (
+    p.deadline &&
+    daysUntil(p.deadline, now) <= 7 &&
+    p.tasksTotal > 0 &&
+    p.tasksDone / p.tasksTotal < 0.7
+  ) {
     return { level: "warn", label: "Échéance proche" };
   }
   const last = new Date(p.lastOpenedAt ?? p.createdAt);
-  if (p.status === "active" && now.getTime() - last.getTime() > 30 * 86_400_000) {
+  if (
+    p.status === "active" &&
+    now.getTime() - last.getTime() > 30 * 86_400_000
+  ) {
     return { level: "idle", label: "Pas ouvert depuis un mois" };
   }
   return { level: "good", label: "Sur la bonne voie" };

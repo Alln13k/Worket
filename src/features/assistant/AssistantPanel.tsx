@@ -1,8 +1,23 @@
 // The assistant, docked on the right of the stage. Opened by the robot buttons or Ctrl+J.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useMatch, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Bot, Check, History, Square, SquarePen, Trash2, X } from "lucide-react";
+import {
+  ArrowUp,
+  Bot,
+  Check,
+  History,
+  Square,
+  SquarePen,
+  Trash2,
+  X,
+} from "lucide-react";
 import { ipc } from "@/lib/ipc";
 import { qk, useProject, useSettings } from "@/lib/queries";
 import { relativeTime } from "@/lib/format";
@@ -16,7 +31,11 @@ import { useAssistant } from "./useAssistant";
 export const aiProvidersKey = ["ai-providers"] as const;
 
 export function useAiProviders() {
-  return useQuery({ queryKey: aiProvidersKey, queryFn: ipc.aiProviders, staleTime: 60_000 });
+  return useQuery({
+    queryKey: aiProvidersKey,
+    queryFn: ipc.aiProviders,
+    staleTime: 60_000,
+  });
 }
 
 /** True when a provider, a model and (if needed) a key are set. */
@@ -24,24 +43,59 @@ export function useAiReady() {
   const { data: s } = useSettings();
   const { data: providers = [] } = useAiProviders();
   const p = providers.find((x) => x.id === s?.aiProvider);
-  const ready = !!(s?.aiProvider && s.aiModel && p && (!p.needsKey || p.hasKey));
+  const ready = !!(
+    s?.aiProvider &&
+    s.aiModel &&
+    p &&
+    (!p.needsKey || p.hasKey)
+  );
   return { ready, provider: p, model: s?.aiModel ?? null };
 }
 
 const PROJECT_ACTIONS: [string, string][] = [
-  ["Résume ce projet", "Résume ce projet : ce que c'est, où il en est, ce qui a changé récemment."],
-  ["Que faire ensuite ?", "D'après l'état du projet (prochaine étape, objectifs, notes, activité récente), que devrais-je faire ensuite ? Donne 3 actions concrètes, la plus importante d'abord."],
-  ["Travail inachevé", "Trouve le travail inachevé et les idées oubliées dans ce projet : objectifs ouverts, notes qui annoncent quelque chose, TODO dans le code."],
-  ["Fais le point", "Fais le point sur mes progrès dans ce projet depuis les dernières sessions."],
-  ["Feuille de route", "Propose une feuille de route réaliste pour ce projet, en étapes courtes, à partir de ses objectifs et de son DNA."],
-  ["Architecture", "Explique l'architecture de ce projet à partir de ses fichiers (structure, rôles des dossiers principaux, technologies)."],
-  ["Problèmes potentiels", "Cherche les problèmes potentiels de ce projet : risques, blocages, incohérences entre le DNA, les objectifs et le code."],
+  [
+    "Résume ce projet",
+    "Résume ce projet : ce que c'est, où il en est, ce qui a changé récemment.",
+  ],
+  [
+    "Que faire ensuite ?",
+    "D'après l'état du projet (prochaine étape, objectifs, notes, activité récente), que devrais-je faire ensuite ? Donne 3 actions concrètes, la plus importante d'abord.",
+  ],
+  [
+    "Travail inachevé",
+    "Trouve le travail inachevé et les idées oubliées dans ce projet : objectifs ouverts, notes qui annoncent quelque chose, TODO dans le code.",
+  ],
+  [
+    "Fais le point",
+    "Fais le point sur mes progrès dans ce projet depuis les dernières sessions.",
+  ],
+  [
+    "Feuille de route",
+    "Propose une feuille de route réaliste pour ce projet, en étapes courtes, à partir de ses objectifs et de son DNA.",
+  ],
+  [
+    "Architecture",
+    "Explique l'architecture de ce projet à partir de ses fichiers (structure, rôles des dossiers principaux, technologies).",
+  ],
+  [
+    "Problèmes potentiels",
+    "Cherche les problèmes potentiels de ce projet : risques, blocages, incohérences entre le DNA, les objectifs et le code.",
+  ],
 ];
 
 const GLOBAL_ACTIONS: [string, string][] = [
-  ["Quel projet mérite mon attention ?", "Parmi mes projets, lequel mérite mon attention en ce moment, et pourquoi ?"],
-  ["Projets en pause", "Liste mes projets en pause ou oubliés, avec la dernière chose faite sur chacun."],
-  ["Organise ma semaine", "Aide-moi à organiser ma semaine à partir de mes projets actifs et de leurs prochaines étapes."],
+  [
+    "Quel projet mérite mon attention ?",
+    "Parmi mes projets, lequel mérite mon attention en ce moment, et pourquoi ?",
+  ],
+  [
+    "Projets en pause",
+    "Liste mes projets en pause ou oubliés, avec la dernière chose faite sur chacun.",
+  ],
+  [
+    "Organise ma semaine",
+    "Aide-moi à organiser ma semaine à partir de mes projets actifs et de leurs prochaines étapes.",
+  ],
 ];
 
 export function AssistantPanel() {
@@ -80,7 +134,9 @@ export function AssistantPanel() {
   }, [open, ready, queued, a.running, a.pending]);
 
   const actions = projectId ? PROJECT_ACTIONS : GLOBAL_ACTIONS;
-  const scopeLabel = projectId ? (project?.name ?? "Projet") : "Tous les projets";
+  const scopeLabel = projectId
+    ? (project?.name ?? "Projet")
+    : "Tous les projets";
 
   async function submit(text: string) {
     const err = await a.send(text);
@@ -106,7 +162,13 @@ export function AssistantPanel() {
             icon: c.id === a.conv?.id ? <Check /> : undefined,
             onSelect: () => a.open(c.id),
           }))
-        : [{ label: "Aucune pour l'instant", disabled: true, onSelect: () => {} }]),
+        : [
+            {
+              label: "Aucune pour l'instant",
+              disabled: true,
+              onSelect: () => {},
+            },
+          ]),
       "separator",
       {
         label: "Supprimer cette conversation",
@@ -114,7 +176,15 @@ export function AssistantPanel() {
         danger: true,
         disabled: !a.conv,
         onSelect: async () => {
-          if (await confirm({ title: "Supprimer la conversation ?", message: "Les messages seront effacés. Les actions déjà appliquées restent.", confirmLabel: "Supprimer", danger: true })) {
+          if (
+            await confirm({
+              title: "Supprimer la conversation ?",
+              message:
+                "Les messages seront effacés. Les actions déjà appliquées restent.",
+              confirmLabel: "Supprimer",
+              danger: true,
+            })
+          ) {
             a.remove().catch((e) => toast.error(e as AppError));
           }
         },
@@ -124,7 +194,10 @@ export function AssistantPanel() {
   const noticeSeen = settings?.aiNoticeSeen ?? true;
   const acceptNotice = async () => {
     try {
-      qc.setQueryData<Settings>(qk.settings, await ipc.settingsSet("aiNoticeSeen", "true"));
+      qc.setQueryData<Settings>(
+        qk.settings,
+        await ipc.settingsSet("aiNoticeSeen", "true"),
+      );
     } catch (e) {
       toast.error(e as AppError);
     }
@@ -151,15 +224,31 @@ export function AssistantPanel() {
         </div>
         {ready && (
           <>
-            <IconButton size="sm" label="Historique" onClick={(e) => { a.loadHistory(); showHistory(e.currentTarget); }}>
+            <IconButton
+              size="sm"
+              label="Historique"
+              onClick={(e) => {
+                a.loadHistory();
+                showHistory(e.currentTarget);
+              }}
+            >
               <History />
             </IconButton>
-            <IconButton size="sm" label="Nouvelle conversation" onClick={() => a.open(null)} disabled={a.running}>
+            <IconButton
+              size="sm"
+              label="Nouvelle conversation"
+              onClick={() => a.open(null)}
+              disabled={a.running}
+            >
               <SquarePen />
             </IconButton>
           </>
         )}
-        <IconButton size="sm" label="Fermer (Ctrl+J)" onClick={() => setOpen(false)}>
+        <IconButton
+          size="sm"
+          label="Fermer (Ctrl+J)"
+          onClick={() => setOpen(false)}
+        >
           <X />
         </IconButton>
       </header>
@@ -169,9 +258,13 @@ export function AssistantPanel() {
           <Bot />
           <h3>Choisissez une IA</h3>
           <p>
-            Groq, OpenAI, Claude, Gemini, Mistral, OpenRouter ou Ollama sur votre PC. Vous utilisez votre propre clé ; elle reste dans Windows.
+            Groq, OpenAI, Claude, Gemini, Mistral, OpenRouter ou Ollama sur
+            votre PC. Vous utilisez votre propre clé ; elle reste dans Windows.
           </p>
-          <Button variant="primary" onClick={() => navigate("/settings#assistant")}>
+          <Button
+            variant="primary"
+            onClick={() => navigate("/settings#assistant")}
+          >
             Configurer l'assistant
           </Button>
         </div>
@@ -187,7 +280,11 @@ export function AssistantPanel() {
                 </p>
                 <div className="assistant__chips">
                   {actions.map(([label, prompt]) => (
-                    <button key={label} className="chip-btn" onClick={() => submit(prompt)}>
+                    <button
+                      key={label}
+                      className="chip-btn"
+                      onClick={() => submit(prompt)}
+                    >
                       {label}
                     </button>
                   ))}
@@ -196,7 +293,10 @@ export function AssistantPanel() {
             )}
             {a.messages.map((m, i) =>
               m.role === "tool" ? (
-                <div key={i} className={`msg-tool ${m.error ? "msg-tool--error" : ""}`}>
+                <div
+                  key={i}
+                  className={`msg-tool ${m.error ? "msg-tool--error" : ""}`}
+                >
                   {m.text}
                 </div>
               ) : m.role === "user" ? (
@@ -204,7 +304,10 @@ export function AssistantPanel() {
                   {m.text}
                 </div>
               ) : (
-                <div key={i} className={`msg msg--ai ${m.error ? "msg--error" : ""}`}>
+                <div
+                  key={i}
+                  className={`msg msg--ai ${m.error ? "msg--error" : ""}`}
+                >
                   {m.error ? m.text : <Markdown text={m.text} />}
                 </div>
               ),
@@ -216,7 +319,15 @@ export function AssistantPanel() {
                 <span />
               </div>
             )}
-            {a.pending && <ActionCard action={a.pending} onResolve={async (ok) => { const e = await a.resolve(ok); if (e) toast.error(e); }} />}
+            {a.pending && (
+              <ActionCard
+                action={a.pending}
+                onResolve={async (ok) => {
+                  const e = await a.resolve(ok);
+                  if (e) toast.error(e);
+                }}
+              />
+            )}
           </div>
 
           {!noticeSeen && (
@@ -237,24 +348,41 @@ export function AssistantPanel() {
               ref={input}
               rows={1}
               value={draft}
-              placeholder={a.pending ? "Répondez d'abord à l'action proposée" : projectId ? "Demandez quelque chose sur ce projet…" : "Demandez quelque chose…"}
+              placeholder={
+                a.pending
+                  ? "Répondez d'abord à l'action proposée"
+                  : projectId
+                    ? "Demandez quelque chose sur ce projet…"
+                    : "Demandez quelque chose…"
+              }
               disabled={!!a.pending}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKey}
               aria-label="Message pour l'assistant"
             />
             {a.running ? (
-              <IconButton label="Arrêter" className="assistant__send" onClick={a.stop}>
+              <IconButton
+                label="Arrêter"
+                className="assistant__send"
+                onClick={a.stop}
+              >
                 <Square />
               </IconButton>
             ) : (
-              <IconButton label="Envoyer (Entrée)" className="assistant__send" disabled={!draft.trim() || !!a.pending} onClick={() => submit(draft)}>
+              <IconButton
+                label="Envoyer (Entrée)"
+                className="assistant__send"
+                disabled={!draft.trim() || !!a.pending}
+                onClick={() => submit(draft)}
+              >
                 <ArrowUp />
               </IconButton>
             )}
           </div>
           <div className="assistant__foot faint">
-            {a.conv ? `${a.conv.model}` : `${provider?.label ?? ""} · ${model ?? ""}`}
+            {a.conv
+              ? `${a.conv.model}`
+              : `${provider?.label ?? ""} · ${model ?? ""}`}
           </div>
         </>
       )}
@@ -263,7 +391,13 @@ export function AssistantPanel() {
   );
 }
 
-function ActionCard({ action, onResolve }: { action: PendingAction; onResolve: (approve: boolean) => void }) {
+function ActionCard({
+  action,
+  onResolve,
+}: {
+  action: PendingAction;
+  onResolve: (approve: boolean) => void;
+}) {
   const [busy, setBusy] = useState(false);
   const act = (ok: boolean) => {
     setBusy(true);
@@ -271,7 +405,11 @@ function ActionCard({ action, onResolve }: { action: PendingAction; onResolve: (
   };
   const danger = action.name === "delete_path";
   return (
-    <div className={`action-card glass glass--thick ${danger ? "action-card--danger" : ""}`} role="group" aria-label="Action proposée">
+    <div
+      className={`action-card glass glass--thick ${danger ? "action-card--danger" : ""}`}
+      role="group"
+      aria-label="Action proposée"
+    >
       <div className="action-card__label">L'assistant propose</div>
       <strong>{action.title}</strong>
       {action.details.length > 0 && (
@@ -284,10 +422,20 @@ function ActionCard({ action, onResolve }: { action: PendingAction; onResolve: (
         </div>
       )}
       <div className="action-card__buttons">
-        <Button size="sm" variant={danger ? "danger" : "primary"} disabled={busy} onClick={() => act(true)}>
+        <Button
+          size="sm"
+          variant={danger ? "danger" : "primary"}
+          disabled={busy}
+          onClick={() => act(true)}
+        >
           Appliquer
         </Button>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={() => act(false)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => act(false)}
+        >
           Refuser
         </Button>
       </div>
@@ -300,7 +448,12 @@ export function AssistantToggle() {
   const open = useUi((s) => s.assistantOpen);
   const setOpen = useUi((s) => s.setAssistantOpen);
   return (
-    <IconButton label="Assistant IA (Ctrl+J)" className={open ? "icon-btn--on" : ""} aria-pressed={open} onClick={() => setOpen(!open)}>
+    <IconButton
+      label="Assistant IA (Ctrl+J)"
+      className={open ? "icon-btn--on" : ""}
+      aria-pressed={open}
+      onClick={() => setOpen(!open)}
+    >
       <Bot />
     </IconButton>
   );

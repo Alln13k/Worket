@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
-import type { AgentEvent, AppError, ChatMessage, Conversation, PendingAction } from "@/lib/types";
+import type {
+  AgentEvent,
+  AppError,
+  ChatMessage,
+  Conversation,
+  PendingAction,
+} from "@/lib/types";
 
 /** Last conversation shown per scope ("global" or a project id), for this app run. */
 const lastByScope = new Map<string, string | null>();
@@ -24,26 +30,29 @@ export function useAssistant(projectId: string | null, enabled: boolean) {
     qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "settings" });
   }, [qc]);
 
-  const open = useCallback(async (id: string | null) => {
-    lastByScope.set(scope, id);
-    if (!id) {
-      setConv(null);
-      setMessages([]);
-      setPending(null);
-      return;
-    }
-    try {
-      const v = await ipc.aiConversation(id);
-      setConv(v.conversation);
-      setMessages(v.messages);
-      setPending(v.conversation.pending?.action ?? null);
-    } catch {
-      lastByScope.set(scope, null);
-      setConv(null);
-      setMessages([]);
-      setPending(null);
-    }
-  }, [scope]);
+  const open = useCallback(
+    async (id: string | null) => {
+      lastByScope.set(scope, id);
+      if (!id) {
+        setConv(null);
+        setMessages([]);
+        setPending(null);
+        return;
+      }
+      try {
+        const v = await ipc.aiConversation(id);
+        setConv(v.conversation);
+        setMessages(v.messages);
+        setPending(v.conversation.pending?.action ?? null);
+      } catch {
+        lastByScope.set(scope, null);
+        setConv(null);
+        setMessages([]);
+        setPending(null);
+      }
+    },
+    [scope],
+  );
 
   const loadHistory = useCallback(async () => {
     try {
@@ -79,13 +88,19 @@ export function useAssistant(projectId: string | null, enabled: boolean) {
           setMessages((m) => {
             const last = m[m.length - 1];
             if (last && last.role === "assistant" && !last.error) {
-              return [...m.slice(0, -1), { ...last, text: last.text + e.delta }];
+              return [
+                ...m.slice(0, -1),
+                { ...last, text: last.text + e.delta },
+              ];
             }
             return [...m, { role: "assistant", text: e.delta, error: false }];
           });
           break;
         case "tool":
-          setMessages((m) => [...m, { role: "tool", text: e.label, error: false }]);
+          setMessages((m) => [
+            ...m,
+            { role: "tool", text: e.label, error: false },
+          ]);
           refreshData();
           break;
         case "pending":
@@ -100,7 +115,10 @@ export function useAssistant(projectId: string | null, enabled: boolean) {
           break;
         case "error":
           setRunning(false);
-          setMessages((m) => [...m, { role: "assistant", text: e.message, error: true }]);
+          setMessages((m) => [
+            ...m,
+            { role: "assistant", text: e.message, error: true },
+          ]);
           break;
       }
     },
@@ -162,5 +180,17 @@ export function useAssistant(projectId: string | null, enabled: boolean) {
     loadHistory();
   }, [open, loadHistory]);
 
-  return { conv, messages, pending, running, history, send, resolve, stop, open, remove, loadHistory };
+  return {
+    conv,
+    messages,
+    pending,
+    running,
+    history,
+    send,
+    resolve,
+    stop,
+    open,
+    remove,
+    loadHistory,
+  };
 }

@@ -7,7 +7,11 @@ import { useInvalidateProject } from "./queries";
 const HEARTBEAT_MS = 60_000;
 
 /** Ends every active session (used before switching project, updating or quitting). */
-export async function endAllSessions(except?: string, summary?: string | null, nextAction?: string | null) {
+export async function endAllSessions(
+  except?: string,
+  summary?: string | null,
+  nextAction?: string | null,
+) {
   const { sessions, setSession } = useUi.getState();
   for (const [projectId, s] of Object.entries(sessions)) {
     if (projectId === except) continue;
@@ -40,7 +44,8 @@ export function useWorkSession(projectId: string | undefined) {
   useEffect(() => {
     if (!session) return;
     const beat = () => {
-      if (document.visibilityState === "visible") ipc.sessionHeartbeat(session.id).catch(() => {});
+      if (document.visibilityState === "visible")
+        ipc.sessionHeartbeat(session.id).catch(() => {});
     };
     const t = setInterval(beat, HEARTBEAT_MS);
     return () => clearInterval(t);

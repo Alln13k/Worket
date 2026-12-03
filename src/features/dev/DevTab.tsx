@@ -10,16 +10,24 @@ import { ProfilesPanel } from "./ProfilesPanel";
 import { HistoryPanel } from "./HistoryPanel";
 import { StackPanel } from "./StackPanel";
 import { GitPanel } from "./GitPanel";
+import { DeploymentsPanel } from "./DeploymentsPanel";
 import { Console, RunStatus } from "./Console";
 import { RunDialog, type RunRequest } from "./RunDialog";
 
-type Section = "commands" | "profiles" | "history" | "stack" | "git";
+type Section =
+  | "commands"
+  | "profiles"
+  | "history"
+  | "stack"
+  | "git"
+  | "deploys";
 const SECTIONS: { key: Section; label: string }[] = [
   { key: "commands", label: "Commandes" },
   { key: "profiles", label: "Profils" },
   { key: "history", label: "Historique" },
   { key: "stack", label: "Stack" },
   { key: "git", label: "Git" },
+  { key: "deploys", label: "Déploiements" },
 ];
 
 /** Project control panel for developers: what the project is, how it runs, what is running. */
@@ -107,6 +115,9 @@ export function DevTab({ project }: { project: Project }) {
               />
             )}
             {section === "git" && <GitPanel projectId={project.id} />}
+            {section === "deploys" && (
+              <DeploymentsPanel projectId={project.id} />
+            )}
             {section === "stack" && (
               <StackPanel projectId={project.id} env={env} />
             )}

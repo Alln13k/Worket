@@ -37,7 +37,11 @@ export function QuickTaskDialog() {
         />
         <label className="field">
           <span>Projet</span>
-          <select className="select" value={projectId ?? ""} onChange={(e) => setProjectId(e.target.value || null)}>
+          <select
+            className="select"
+            value={projectId ?? ""}
+            onChange={(e) => setProjectId(e.target.value || null)}
+          >
             <option value="">Aucun (tâche personnelle)</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>

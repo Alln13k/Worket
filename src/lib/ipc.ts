@@ -267,6 +267,25 @@ export const ipc = {
   snippetDelete: (id: string) => call<void>("snippet_delete", { id }),
   snippetUsed: (id: string) => call<void>("snippet_used", { id }),
 
+  // services (tokens go in, never come back)
+  serviceList: () => call<T.ServiceInfo[]>("service_list"),
+  serviceConnect: (provider: T.ServiceProvider, token: string) =>
+    call<T.ServiceInfo>("service_connect", { provider, token }),
+  serviceDisconnect: (provider: T.ServiceProvider) =>
+    call<void>("service_disconnect", { provider }),
+  serviceTargets: (provider: T.ServiceProvider) =>
+    call<T.ServiceTarget[]>("service_targets", { provider }),
+  serviceLinks: (projectId: string) =>
+    call<T.ServiceLink[]>("service_links", { projectId }),
+  serviceLink: (
+    projectId: string,
+    provider: T.ServiceProvider,
+    target: T.ServiceTarget,
+  ) => call<T.ServiceLink>("service_link", { projectId, provider, target }),
+  serviceUnlink: (id: string) => call<void>("service_unlink", { id }),
+  serviceDeployments: (projectId: string) =>
+    call<T.LinkDeployments[]>("service_deployments", { projectId }),
+
   // assistant (API keys go in, never come back)
   aiProviders: () => call<T.ProviderInfo[]>("assistant_providers"),
   aiKeySet: (provider: T.ProviderId, key: string) =>

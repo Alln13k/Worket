@@ -10,11 +10,20 @@ import { useTaskActions } from "./useTaskActions";
 const COLUMNS: TaskStatus[] = ["todo", "doing", "done"];
 const MIME = "application/x-worket-task";
 
-export function TaskBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) => void }) {
+export function TaskBoard({
+  tasks,
+  onOpen,
+}: {
+  tasks: Task[];
+  onOpen: (t: Task) => void;
+}) {
   const actions = useTaskActions();
   const menu = useMenu();
   const [dragging, setDragging] = useState<string | null>(null);
-  const [over, setOver] = useState<{ col: TaskStatus; before: string | null } | null>(null);
+  const [over, setOver] = useState<{
+    col: TaskStatus;
+    before: string | null;
+  } | null>(null);
 
   const drop = (e: DragEvent, col: TaskStatus, before: string | null) => {
     e.preventDefault();
@@ -36,7 +45,12 @@ export function TaskBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) 
         onSelect: () => actions.move(t, c, null),
       })),
       "separator",
-      { label: "Supprimer", icon: <Trash2 />, danger: true, onSelect: () => actions.remove(t) },
+      {
+        label: "Supprimer",
+        icon: <Trash2 />,
+        danger: true,
+        onSelect: () => actions.remove(t),
+      },
     ]);
 
   return (
@@ -54,7 +68,8 @@ export function TaskBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) 
               setOver({ col, before: null });
             }}
             onDragLeave={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null);
+              if (!e.currentTarget.contains(e.relatedTarget as Node))
+                setOver(null);
             }}
             onDrop={(e) => drop(e, col, null)}
           >
@@ -93,7 +108,10 @@ export function TaskBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) 
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") onOpen(t);
-                    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+                    if (
+                      e.key === "ContextMenu" ||
+                      (e.shiftKey && e.key === "F10")
+                    ) {
                       e.preventDefault();
                       openMenu(e.currentTarget, t);
                     }
@@ -106,7 +124,9 @@ export function TaskBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) 
                   <TaskMeta task={t} />
                 </article>
               ))}
-              {items.length === 0 && <div className="board__empty faint">Déposez une tâche ici</div>}
+              {items.length === 0 && (
+                <div className="board__empty faint">Déposez une tâche ici</div>
+              )}
             </div>
           </section>
         );

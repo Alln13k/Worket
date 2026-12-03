@@ -44,17 +44,25 @@ export function MyWorkPage() {
         <div className="spinner" />
       ) : groups.length === 0 ? (
         <EmptyState icon={<CheckSquare />} title="Tout est fait">
-          Les tâches que vous créez ici ou dans un projet apparaissent sur cette page, rangées par échéance.
+          Les tâches que vous créez ici ou dans un projet apparaissent sur cette
+          page, rangées par échéance.
         </EmptyState>
       ) : (
         groups.map((g) => (
           <section key={g.key} className={`work-group work-group--${g.key}`}>
             <h2>
-              {WORK_GROUP_LABELS[g.key]} <span className="faint">{g.tasks.length}</span>
+              {WORK_GROUP_LABELS[g.key]}{" "}
+              <span className="faint">{g.tasks.length}</span>
             </h2>
             <div className="task-list glass glass--thin">
               {g.tasks.map((t) => (
-                <TaskRow key={t.id} task={t} showProject onToggle={actions.toggleDone} onOpen={(x) => setOpen(x.id)} />
+                <TaskRow
+                  key={t.id}
+                  task={t}
+                  showProject
+                  onToggle={actions.toggleDone}
+                  onOpen={(x) => setOpen(x.id)}
+                />
               ))}
             </div>
           </section>

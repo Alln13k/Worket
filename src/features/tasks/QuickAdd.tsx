@@ -1,7 +1,12 @@
 // One-line task entry. Understands "!haute", "demain", "lundi", "15/01" and "#tag" at the end.
 import { useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { dueLabel, parseQuickTask, PRIORITY_LABELS, quickTaskInput } from "@/lib/tasks";
+import {
+  dueLabel,
+  parseQuickTask,
+  PRIORITY_LABELS,
+  quickTaskInput,
+} from "@/lib/tasks";
 import type { Task } from "@/lib/types";
 import { useTaskActions } from "./useTaskActions";
 
@@ -20,10 +25,15 @@ export function QuickAdd({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const parsed = useMemo(() => (text.trim() ? parseQuickTask(text) : null), [text]);
+  const parsed = useMemo(
+    () => (text.trim() ? parseQuickTask(text) : null),
+    [text],
+  );
   const hints = parsed
     ? [
-        parsed.priority && parsed.priority !== "normal" ? PRIORITY_LABELS[parsed.priority] : null,
+        parsed.priority && parsed.priority !== "normal"
+          ? PRIORITY_LABELS[parsed.priority]
+          : null,
         parsed.dueDate ? dueLabel(parsed.dueDate) : null,
         ...parsed.tags.map((t) => `#${t}`),
       ].filter(Boolean)

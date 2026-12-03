@@ -2,7 +2,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { Archive, ArchiveRestore, Copy, FolderSearch, Pencil, Pin, PinOff, Star, StarOff, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  Copy,
+  FolderSearch,
+  Pencil,
+  Pin,
+  PinOff,
+  Star,
+  StarOff,
+  Trash2,
+} from "lucide-react";
 import { ipc } from "@/lib/ipc";
 import { useInvalidateProject } from "@/lib/queries";
 import type { MenuEntry } from "@/components/Menu";
@@ -27,12 +38,20 @@ export function useProjectMenu() {
     {
       label: p.pinned ? "Retirer des épinglés" : "Épingler",
       icon: p.pinned ? <PinOff /> : <Pin />,
-      onSelect: () => run(() => ipc.projectSetPinned(p.id, !p.pinned).then(() => invalidate(p.id))),
+      onSelect: () =>
+        run(() =>
+          ipc.projectSetPinned(p.id, !p.pinned).then(() => invalidate(p.id)),
+        ),
     },
     {
       label: p.favorite ? "Retirer des favoris" : "Ajouter aux favoris",
       icon: p.favorite ? <StarOff /> : <Star />,
-      onSelect: () => run(() => ipc.projectSetFavorite(p.id, !p.favorite).then(() => invalidate(p.id))),
+      onSelect: () =>
+        run(() =>
+          ipc
+            .projectSetFavorite(p.id, !p.favorite)
+            .then(() => invalidate(p.id)),
+        ),
     },
     { label: "Modifier", icon: <Pencil />, onSelect: () => setEditing(p) },
     {
@@ -45,7 +64,10 @@ export function useProjectMenu() {
       label: "Dupliquer…",
       icon: <Copy />,
       onSelect: async () => {
-        const dir = await openDialog({ directory: true, title: "Dossier de la copie" });
+        const dir = await openDialog({
+          directory: true,
+          title: "Dossier de la copie",
+        });
         if (typeof dir !== "string") return;
         run(async () => {
           const copy = await ipc.projectDuplicate(p.id, dir);
@@ -59,7 +81,11 @@ export function useProjectMenu() {
       ? {
           label: "Restaurer",
           icon: <ArchiveRestore />,
-          onSelect: () => run(() => ipc.projectRestore(p.id).then(() => invalidate(p.id)), "Projet restauré"),
+          onSelect: () =>
+            run(
+              () => ipc.projectRestore(p.id).then(() => invalidate(p.id)),
+              "Projet restauré",
+            ),
         }
       : {
           label: "Archiver",
@@ -75,7 +101,8 @@ export function useProjectMenu() {
               invalidate(p.id);
               toast.info(`« ${p.name} » est archivé`, {
                 label: "Annuler",
-                run: () => ipc.projectRestore(p.id).then(() => invalidate(p.id)),
+                run: () =>
+                  ipc.projectRestore(p.id).then(() => invalidate(p.id)),
               });
             }),
         },

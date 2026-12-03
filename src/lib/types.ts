@@ -634,3 +634,51 @@ export interface SnippetInput {
   description: string;
   projectId: string | null;
 }
+
+export type ServiceProvider = "vercel" | "netlify" | "github";
+export interface ServiceInfo {
+  provider: ServiceProvider;
+  label: string;
+  connected: boolean;
+  account: string | null;
+}
+export interface ServiceTarget {
+  id: string;
+  name: string;
+  url: string | null;
+}
+export interface ServiceLink {
+  id: string;
+  projectId: string;
+  provider: ServiceProvider;
+  targetId: string;
+  targetName: string;
+  targetUrl: string | null;
+  createdAt: string;
+}
+export type DeployState =
+  | "ready"
+  | "error"
+  | "building"
+  | "queued"
+  | "canceled"
+  | "unknown";
+export interface Deployment {
+  provider: ServiceProvider;
+  linkId: string;
+  id: string;
+  state: DeployState;
+  rawState: string;
+  url: string | null;
+  dashboardUrl: string | null;
+  createdAt: string;
+  message: string | null;
+  branch: string | null;
+  environment: string | null;
+  error: string | null;
+}
+export interface LinkDeployments {
+  link: ServiceLink;
+  deployments: Deployment[];
+  error: string | null;
+}

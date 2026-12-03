@@ -10,8 +10,30 @@ import { fileName, STATUS_LABELS } from "@/lib/format";
 import type { AppError, Project, ProjectStatus } from "@/lib/types";
 import { toast } from "@/app/store";
 
-const COLORS = ["#2b7786", "#e2802a", "#7a68d8", "#3d8a5f", "#c2413a", "#4a6fd1", "#b0803a", "#5d6b7e"];
-const ICONS = ["🌅", "🚀", "🎨", "🎧", "📚", "🧪", "🛠️", "🎮", "📝", "🌱", "💡", "🎬"];
+const COLORS = [
+  "#2b7786",
+  "#e2802a",
+  "#7a68d8",
+  "#3d8a5f",
+  "#c2413a",
+  "#4a6fd1",
+  "#b0803a",
+  "#5d6b7e",
+];
+const ICONS = [
+  "🌅",
+  "🚀",
+  "🎨",
+  "🎧",
+  "📚",
+  "🧪",
+  "🛠️",
+  "🎮",
+  "📝",
+  "🌱",
+  "💡",
+  "🎬",
+];
 
 interface Props {
   open: boolean;
@@ -23,7 +45,11 @@ interface Props {
 export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
   const editing = !!project;
   const invalidate = useInvalidateProject();
-  const { data: categories = [] } = useQuery({ queryKey: qk.categories, queryFn: ipc.projectCategories, enabled: open });
+  const { data: categories = [] } = useQuery({
+    queryKey: qk.categories,
+    queryFn: ipc.projectCategories,
+    enabled: open,
+  });
   const [rootPath, setRootPath] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -42,7 +68,9 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
     setName(project?.name ?? "");
     setDescription(project?.description ?? "");
     setIcon(project?.icon ?? "");
-    setColor(project?.color ?? COLORS[Math.floor(Math.random() * COLORS.length)]);
+    setColor(
+      project?.color ?? COLORS[Math.floor(Math.random() * COLORS.length)],
+    );
     setCategory(project?.category ?? "");
     setStatus(project?.status ?? "active");
     setTags(project?.tags.join(", ") ?? "");
@@ -51,7 +79,11 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
   }, [open, project]);
 
   async function pickFolder() {
-    const dir = await openDialog({ directory: true, title: "Dossier du projet", defaultPath: rootPath || undefined });
+    const dir = await openDialog({
+      directory: true,
+      title: "Dossier du projet",
+      defaultPath: rootPath || undefined,
+    });
     if (typeof dir === "string") {
       setRootPath(dir);
       if (!name.trim()) setName(fileName(dir));
@@ -76,14 +108,21 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
         .filter(Boolean),
     };
     try {
-      const saved = editing ? await ipc.projectUpdate(project!.id, input) : await ipc.projectCreate(input);
+      const saved = editing
+        ? await ipc.projectUpdate(project!.id, input)
+        : await ipc.projectCreate(input);
       if (!editing) {
-        for (const line of objectives.split("\n").map((l) => l.trim()).filter(Boolean)) {
+        for (const line of objectives
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)) {
           await ipc.objectiveAdd(saved.id, line);
         }
       }
       invalidate(saved.id);
-      toast.success(editing ? "Projet enregistré" : `« ${saved.name} » est prêt`);
+      toast.success(
+        editing ? "Projet enregistré" : `« ${saved.name} » est prêt`,
+      );
       onClose();
       onSaved?.(saved);
     } catch (err) {
@@ -99,7 +138,11 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
       onClose={onClose}
       wide
       title={editing ? "Modifier le projet" : "Nouveau projet"}
-      description={editing ? undefined : "Reliez un dossier existant. Vos fichiers restent où ils sont."}
+      description={
+        editing
+          ? undefined
+          : "Reliez un dossier existant. Vos fichiers restent où ils sont."
+      }
     >
       <form className="project-form" onSubmit={submit}>
         <label className="field">
@@ -121,7 +164,13 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
         <div className="project-form__identity">
           <label className="field">
             <span>Nom</span>
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus />
+            <input
+              className="input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+              autoFocus
+            />
           </label>
           <label className="field">
             <span>Catégorie</span>
@@ -158,12 +207,19 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
               <input
                 className="input emoji-input"
                 value={icon}
-                onChange={(e) => setIcon([...e.target.value].slice(-2).join(""))}
+                onChange={(e) =>
+                  setIcon([...e.target.value].slice(-2).join(""))
+                }
                 aria-label="Emoji du projet"
                 placeholder="Aa"
               />
               {ICONS.map((i) => (
-                <button type="button" key={i} className={`swatch-emoji ${icon === i ? "on" : ""}`} onClick={() => setIcon(i)}>
+                <button
+                  type="button"
+                  key={i}
+                  className={`swatch-emoji ${icon === i ? "on" : ""}`}
+                  onClick={() => setIcon(i)}
+                >
                   {i}
                 </button>
               ))}
@@ -207,7 +263,12 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
           </div>
           <label className="field">
             <span>Étiquettes</span>
-            <input className="input" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="rust, design, client" />
+            <input
+              className="input"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="rust, design, client"
+            />
             <small>Séparées par des virgules</small>
           </label>
         </div>
@@ -220,7 +281,9 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
               rows={3}
               value={objectives}
               onChange={(e) => setObjectives(e.target.value)}
-              placeholder={"Un objectif par ligne\nPar exemple : Publier une première version"}
+              placeholder={
+                "Un objectif par ligne\nPar exemple : Publier une première version"
+              }
             />
           </label>
         )}
@@ -231,7 +294,11 @@ export function ProjectDialog({ open, onClose, project, onSaved }: Props) {
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button variant="primary" type="submit" disabled={busy || !name.trim() || !rootPath.trim()}>
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={busy || !name.trim() || !rootPath.trim()}
+          >
             {editing ? "Enregistrer" : "Créer le projet"}
           </Button>
         </div>

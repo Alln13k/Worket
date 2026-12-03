@@ -1,5 +1,10 @@
 // Server-state hooks (TanStack Query). Query keys are centralised in `qk`.
-import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
 import { ipc } from "./ipc";
 import type { AppError, IdeaFilter, ProjectFilter, TaskFilter } from "./types";
 import { toast } from "@/app/store";
@@ -28,7 +33,10 @@ export const qk = {
 };
 
 export function useIdeas(filter?: IdeaFilter) {
-  return useQuery({ queryKey: qk.ideas(filter), queryFn: () => ipc.ideaList(filter) });
+  return useQuery({
+    queryKey: qk.ideas(filter),
+    queryFn: () => ipc.ideaList(filter),
+  });
 }
 export function useInvalidateIdeas() {
   const qc = useQueryClient();
@@ -40,10 +48,18 @@ export function useInvalidateIdeas() {
 }
 
 export function useTasks(filter?: TaskFilter, enabled = true) {
-  return useQuery({ queryKey: qk.tasks(filter), queryFn: () => ipc.taskList(filter), enabled });
+  return useQuery({
+    queryKey: qk.tasks(filter),
+    queryFn: () => ipc.taskList(filter),
+    enabled,
+  });
 }
 export function useTaskCounts() {
-  return useQuery({ queryKey: qk.taskCounts, queryFn: ipc.taskCounts, refetchInterval: 60_000 });
+  return useQuery({
+    queryKey: qk.taskCounts,
+    queryFn: ipc.taskCounts,
+    refetchInterval: 60_000,
+  });
 }
 
 /** Tasks feed projects (progress, health) and activity: refresh all of them. */
@@ -61,13 +77,24 @@ export function useInvalidateTasks() {
 }
 
 export function useProjects(filter?: ProjectFilter) {
-  return useQuery({ queryKey: qk.projects(filter), queryFn: () => ipc.projectList(filter) });
+  return useQuery({
+    queryKey: qk.projects(filter),
+    queryFn: () => ipc.projectList(filter),
+  });
 }
 export function useProject(id: string | undefined) {
-  return useQuery({ queryKey: qk.project(id ?? ""), queryFn: () => ipc.projectGet(id!), enabled: !!id });
+  return useQuery({
+    queryKey: qk.project(id ?? ""),
+    queryFn: () => ipc.projectGet(id!),
+    enabled: !!id,
+  });
 }
 export function useSettings() {
-  return useQuery({ queryKey: qk.settings, queryFn: ipc.settingsGet, staleTime: Infinity });
+  return useQuery({
+    queryKey: qk.settings,
+    queryFn: ipc.settingsGet,
+    staleTime: Infinity,
+  });
 }
 export function useApps() {
   return useQuery({ queryKey: qk.apps, queryFn: ipc.appsList });
@@ -77,7 +104,12 @@ export function useApps() {
 export function useInvalidateProject() {
   const qc = useQueryClient();
   return (projectId?: string) => {
-    const keys: QueryKey[] = [["projects"], qk.recentSessions, ["recent-files"], qk.categories];
+    const keys: QueryKey[] = [
+      ["projects"],
+      qk.recentSessions,
+      ["recent-files"],
+      qk.categories,
+    ];
     if (projectId) {
       keys.push(
         qk.project(projectId),
@@ -93,7 +125,10 @@ export function useInvalidateProject() {
 }
 
 /** Mutation wrapper that reports errors as toasts. */
-export function useAction<A, R>(fn: (args: A) => Promise<R>, opts?: { onSuccess?: (r: R, a: A) => void }) {
+export function useAction<A, R>(
+  fn: (args: A) => Promise<R>,
+  opts?: { onSuccess?: (r: R, a: A) => void },
+) {
   return useMutation<R, AppError, A>({
     mutationFn: fn,
     onSuccess: opts?.onSuccess,

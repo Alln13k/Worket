@@ -186,3 +186,31 @@ describe("runs", () => {
     expect(p).toMatch(/hypoth/i);
   });
 });
+
+import { deployFailurePrompt, deployStateLabel } from "./devenv";
+
+describe("deployments", () => {
+  it("only claims success on a confirmed ready state", () => {
+    expect(deployStateLabel("ready", "vercel", "READY")).toBe(
+      "En ligne (confirmé par Vercel)",
+    );
+    expect(deployStateLabel("building", "vercel", "BUILDING")).toBe("En cours");
+    expect(deployStateLabel("unknown", "netlify", "weird")).toBe(
+      "État « weird » non reconnu",
+    );
+  });
+  it("gives the assistant only what the provider reported", () => {
+    const p = deployFailurePrompt({
+      provider: "netlify",
+      rawState: "error",
+      error: "exit code 2",
+      message: null,
+      branch: "main",
+      environment: "production",
+      dashboardUrl: null,
+    });
+    expect(p).toContain("Netlify signale l'état « error »");
+    expect(p).toContain("exit code 2");
+    expect(p).toContain("hypothèses");
+  });
+});

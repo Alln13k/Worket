@@ -26,7 +26,8 @@ export function parseMarkdown(src: string): Block[] {
   const out: Block[] = [];
   let para: string[] = [];
   const flush = () => {
-    if (para.length) out.push({ type: "p", inlines: parseInline(para.join("\n")) });
+    if (para.length)
+      out.push({ type: "p", inlines: parseInline(para.join("\n")) });
     para = [];
   };
   let i = 0;
@@ -50,7 +51,11 @@ export function parseMarkdown(src: string): Block[] {
     const h = H.exec(line);
     if (h) {
       flush();
-      out.push({ type: "h", level: h[1].length, inlines: parseInline(h[2].trim()) });
+      out.push({
+        type: "h",
+        level: h[1].length,
+        inlines: parseInline(h[2].trim()),
+      });
       i++;
       continue;
     }
@@ -58,14 +63,16 @@ export function parseMarkdown(src: string): Block[] {
       flush();
       const re = UL.test(line) ? UL : OL;
       const items: Inline[][] = [];
-      while (i < lines.length && re.test(lines[i])) items.push(parseInline(re.exec(lines[i++])![1]));
+      while (i < lines.length && re.test(lines[i]))
+        items.push(parseInline(re.exec(lines[i++])![1]));
       out.push({ type: re === UL ? "ul" : "ol", items });
       continue;
     }
     if (line.startsWith(">")) {
       flush();
       const q: string[] = [];
-      while (i < lines.length && lines[i].startsWith(">")) q.push(lines[i++].replace(/^>\s?/, ""));
+      while (i < lines.length && lines[i].startsWith(">"))
+        q.push(lines[i++].replace(/^>\s?/, ""));
       out.push({ type: "quote", inlines: parseInline(q.join("\n")) });
       continue;
     }
@@ -104,7 +111,12 @@ export function parseInline(s: string): Inline[] {
         continue;
       }
     }
-    if ((ch === "*" || ch === "_") && s[i + 1] && s[i + 1] !== " " && s[i + 1] !== ch) {
+    if (
+      (ch === "*" || ch === "_") &&
+      s[i + 1] &&
+      s[i + 1] !== " " &&
+      s[i + 1] !== ch
+    ) {
       const end = s.indexOf(ch, i + 1);
       if (end > i + 1 && s[end - 1] !== " ") {
         out.push({ t: "i", c: parseInline(s.slice(i + 1, end)) });
@@ -116,8 +128,12 @@ export function parseInline(s: string): Inline[] {
       const m = /^\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/.exec(s.slice(i));
       if (m) {
         const label = parseInline(m[1]);
-        if (/^https?:\/\//i.test(m[2])) out.push({ t: "link", href: m[2], c: label });
-        else label.forEach((n) => (n.t === "text" ? pushText(out, n.v) : out.push(n)));
+        if (/^https?:\/\//i.test(m[2]))
+          out.push({ t: "link", href: m[2], c: label });
+        else
+          label.forEach((n) =>
+            n.t === "text" ? pushText(out, n.v) : out.push(n),
+          );
         i += m[0].length;
         continue;
       }

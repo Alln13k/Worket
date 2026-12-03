@@ -18,7 +18,14 @@ interface Props {
 }
 
 /** Asks what was done and what comes next — the two lines the resume screen will show. */
-export function EndSessionDialog({ open, session, projectName, closing, onClose, onEnd }: Props) {
+export function EndSessionDialog({
+  open,
+  session,
+  projectName,
+  closing,
+  onClose,
+  onEnd,
+}: Props) {
   const [summary, setSummary] = useState("");
   const [next, setNext] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,11 +43,16 @@ export function EndSessionDialog({ open, session, projectName, closing, onClose,
     }
   }, [open]);
 
-  const elapsed = session ? Math.max(0, (Date.now() - new Date(session.startedAt).getTime()) / 1000) : 0;
+  const elapsed = session
+    ? Math.max(0, (Date.now() - new Date(session.startedAt).getTime()) / 1000)
+    : 0;
   const finish = async (withNotes: boolean) => {
     setBusy(true);
     try {
-      await onEnd(withNotes ? summary.trim() || null : null, withNotes ? next.trim() || null : null);
+      await onEnd(
+        withNotes ? summary.trim() || null : null,
+        withNotes ? next.trim() || null : null,
+      );
     } finally {
       setBusy(false);
     }
@@ -50,14 +62,20 @@ export function EndSessionDialog({ open, session, projectName, closing, onClose,
     <Dialog
       open={open}
       onClose={onClose}
-      title={closing ? `Avant de fermer : ${projectName}` : "Terminer la session"}
+      title={
+        closing ? `Avant de fermer : ${projectName}` : "Terminer la session"
+      }
       description={`Durée : ${formatDuration(elapsed)}. Deux lignes suffisent pour retrouver le fil la prochaine fois.`}
       footer={
         <>
           <Button variant="ghost" disabled={busy} onClick={() => finish(false)}>
             {closing ? "Fermer sans noter" : "Terminer sans noter"}
           </Button>
-          <Button variant="primary" disabled={busy} onClick={() => finish(true)}>
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() => finish(true)}
+          >
             {closing ? "Enregistrer et fermer" : "Terminer la session"}
           </Button>
         </>
@@ -90,14 +108,21 @@ export function EndSessionDialog({ open, session, projectName, closing, onClose,
             <span>Objectifs atteints pendant cette session</span>
             <div className="check-list">
               {objectives
-                .filter((o) => !o.done || o.completedAt! >= (session?.startedAt ?? ""))
+                .filter(
+                  (o) =>
+                    !o.done || o.completedAt! >= (session?.startedAt ?? ""),
+                )
                 .map((o) => (
                   <label key={o.id} className="check-row">
                     <input
                       type="checkbox"
                       className="check"
                       checked={o.done}
-                      onChange={(e) => ipc.objectiveToggle(o.id, e.target.checked).then(() => refetch())}
+                      onChange={(e) =>
+                        ipc
+                          .objectiveToggle(o.id, e.target.checked)
+                          .then(() => refetch())
+                      }
                     />
                     <span>{o.title}</span>
                   </label>

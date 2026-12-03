@@ -5,14 +5,31 @@ import { Pause, Play, Plus, Trash2, X } from "lucide-react";
 import { ipc } from "@/lib/ipc";
 import { useProjects, useTasks } from "@/lib/queries";
 import { formatDuration } from "@/lib/format";
-import { PRIORITY_LABELS, RECURRENCE_LABELS, TASK_STATUS_LABELS, taskToInput } from "@/lib/tasks";
-import type { Priority, Recurrence, Task, TaskInput, TaskStatus } from "@/lib/types";
+import {
+  PRIORITY_LABELS,
+  RECURRENCE_LABELS,
+  TASK_STATUS_LABELS,
+  taskToInput,
+} from "@/lib/tasks";
+import type {
+  Priority,
+  Recurrence,
+  Task,
+  TaskInput,
+  TaskStatus,
+} from "@/lib/types";
 import { Dialog } from "@/components/Dialog";
 import { Button, IconButton } from "@/components/Button";
 import { TaskCheck } from "./TaskRow";
 import { useTaskActions } from "./useTaskActions";
 
-export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
+export function TaskDetail({
+  taskId,
+  onClose,
+}: {
+  taskId: string | null;
+  onClose: () => void;
+}) {
   const { data: task } = useQuery({
     queryKey: ["tasks", "one", taskId],
     queryFn: () => ipc.taskGet(taskId!),
@@ -28,12 +45,22 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
   const [tags, setTags] = useState(task.tags.join(", "));
   const [saving, setSaving] = useState(false);
   const { data: projects = [] } = useProjects();
-  const { data: subtasks = [] } = useTasks({ parentId: task.id, includeDone: true });
-  const { data: siblings = [] } = useTasks({ projectId: task.projectId ?? undefined }, !task.parentId);
+  const { data: subtasks = [] } = useTasks({
+    parentId: task.id,
+    includeDone: true,
+  });
+  const { data: siblings = [] } = useTasks(
+    { projectId: task.projectId ?? undefined },
+    !task.parentId,
+  );
 
-  const set = <K extends keyof TaskInput>(k: K, v: TaskInput[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof TaskInput>(k: K, v: TaskInput[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
   const dirty = useMemo(() => {
-    const a = JSON.stringify({ ...taskToInput(task), tags: task.tags.join(", ") });
+    const a = JSON.stringify({
+      ...taskToInput(task),
+      tags: task.tags.join(", "),
+    });
     const b = JSON.stringify({ ...form, tags });
     return a !== b;
   }, [form, tags, task]);
@@ -45,7 +72,14 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
     const t = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(t);
   }, [task.timerStartedAt]);
-  const spent = task.spentSecs + (task.timerStartedAt ? Math.max(0, (Date.now() - new Date(task.timerStartedAt).getTime()) / 1000) : 0);
+  const spent =
+    task.spentSecs +
+    (task.timerStartedAt
+      ? Math.max(
+          0,
+          (Date.now() - new Date(task.timerStartedAt).getTime()) / 1000,
+        )
+      : 0);
 
   const save = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -62,7 +96,9 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
     if (r) onClose();
   };
 
-  const dependencyChoices = siblings.filter((t) => t.id !== task.id && t.dependsOn !== task.id);
+  const dependencyChoices = siblings.filter(
+    (t) => t.id !== task.id && t.dependsOn !== task.id,
+  );
 
   return (
     <Dialog
@@ -84,7 +120,11 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
             Supprimer
           </Button>
           <Button onClick={onClose}>Fermer</Button>
-          <Button variant="primary" disabled={!dirty || saving || !form.title.trim()} onClick={() => save()}>
+          <Button
+            variant="primary"
+            disabled={!dirty || saving || !form.title.trim()}
+            onClick={() => save()}
+          >
             Enregistrer
           </Button>
         </>
@@ -105,7 +145,14 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
             <span>Colonne</span>
             <div className="segmented" role="radiogroup" aria-label="Colonne">
               {(Object.keys(TASK_STATUS_LABELS) as TaskStatus[]).map((s) => (
-                <button type="button" key={s} role="radio" aria-checked={form.status === s} className={form.status === s ? "on" : ""} onClick={() => set("status", s)}>
+                <button
+                  type="button"
+                  key={s}
+                  role="radio"
+                  aria-checked={form.status === s}
+                  className={form.status === s ? "on" : ""}
+                  onClick={() => set("status", s)}
+                >
                   {TASK_STATUS_LABELS[s]}
                 </button>
               ))}
@@ -115,7 +162,14 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
             <span>Priorité</span>
             <div className="segmented" role="radiogroup" aria-label="Priorité">
               {(Object.keys(PRIORITY_LABELS) as Priority[]).map((p) => (
-                <button type="button" key={p} role="radio" aria-checked={form.priority === p} className={form.priority === p ? "on" : ""} onClick={() => set("priority", p)}>
+                <button
+                  type="button"
+                  key={p}
+                  role="radio"
+                  aria-checked={form.priority === p}
+                  className={form.priority === p ? "on" : ""}
+                  onClick={() => set("priority", p)}
+                >
                   {PRIORITY_LABELS[p]}
                 </button>
               ))}
@@ -123,16 +177,35 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
           </div>
           <label className="field">
             <span>Échéance</span>
-            <input className="input" type="date" value={form.dueDate ?? ""} onChange={(e) => set("dueDate", e.target.value || null)} />
+            <input
+              className="input"
+              type="date"
+              value={form.dueDate ?? ""}
+              onChange={(e) => set("dueDate", e.target.value || null)}
+            />
           </label>
           <label className="field">
             <span>Début</span>
-            <input className="input" type="date" value={form.startDate ?? ""} onChange={(e) => set("startDate", e.target.value || null)} />
+            <input
+              className="input"
+              type="date"
+              value={form.startDate ?? ""}
+              onChange={(e) => set("startDate", e.target.value || null)}
+            />
           </label>
           {!task.parentId && (
             <label className="field">
               <span>Répétition</span>
-              <select className="select" value={form.recurrence ?? ""} onChange={(e) => set("recurrence", (e.target.value || null) as Recurrence | null)}>
+              <select
+                className="select"
+                value={form.recurrence ?? ""}
+                onChange={(e) =>
+                  set(
+                    "recurrence",
+                    (e.target.value || null) as Recurrence | null,
+                  )
+                }
+              >
                 <option value="">Aucune</option>
                 {(Object.keys(RECURRENCE_LABELS) as Recurrence[]).map((r) => (
                   <option key={r} value={r}>
@@ -140,7 +213,11 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
                   </option>
                 ))}
               </select>
-              {form.recurrence && !form.dueDate && <small className="faint">Sans échéance, la suivante part du jour où vous terminez.</small>}
+              {form.recurrence && !form.dueDate && (
+                <small className="faint">
+                  Sans échéance, la suivante part du jour où vous terminez.
+                </small>
+              )}
             </label>
           )}
           <label className="field">
@@ -151,13 +228,24 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
               min={0}
               step={5}
               value={form.estimateMin ?? ""}
-              onChange={(e) => set("estimateMin", e.target.value === "" ? null : Math.max(0, Number(e.target.value)))}
+              onChange={(e) =>
+                set(
+                  "estimateMin",
+                  e.target.value === ""
+                    ? null
+                    : Math.max(0, Number(e.target.value)),
+                )
+              }
             />
           </label>
           {!task.parentId && (
             <label className="field">
               <span>Projet</span>
-              <select className="select" value={form.projectId ?? ""} onChange={(e) => set("projectId", e.target.value || null)}>
+              <select
+                className="select"
+                value={form.projectId ?? ""}
+                onChange={(e) => set("projectId", e.target.value || null)}
+              >
                 <option value="">Aucun (tâche personnelle)</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -170,7 +258,11 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
           {!task.parentId && (
             <label className="field">
               <span>Attend</span>
-              <select className="select" value={form.dependsOn ?? ""} onChange={(e) => set("dependsOn", e.target.value || null)}>
+              <select
+                className="select"
+                value={form.dependsOn ?? ""}
+                onChange={(e) => set("dependsOn", e.target.value || null)}
+              >
                 <option value="">Ne dépend d'aucune tâche</option>
                 {dependencyChoices.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -182,21 +274,43 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
           )}
           <label className="field task-detail__wide">
             <span>Étiquettes</span>
-            <input className="input" placeholder="design, client, v2" value={tags} onChange={(e) => setTags(e.target.value)} />
+            <input
+              className="input"
+              placeholder="design, client, v2"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+            />
           </label>
         </div>
 
         <label className="field">
           <span>Notes</span>
-          <textarea className="textarea" rows={4} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value || null)} placeholder="Détails, liens, contexte…" />
+          <textarea
+            className="textarea"
+            rows={4}
+            value={form.notes ?? ""}
+            onChange={(e) => set("notes", e.target.value || null)}
+            placeholder="Détails, liens, contexte…"
+          />
         </label>
 
         <div className="task-timer">
           <div>
-            <strong>{spent < 60 ? "Aucun temps noté" : formatDuration(spent)}</strong>
-            {task.estimateMin ? <span className="faint"> sur {formatDuration(task.estimateMin * 60)} prévues</span> : null}
+            <strong>
+              {spent < 60 ? "Aucun temps noté" : formatDuration(spent)}
+            </strong>
+            {task.estimateMin ? (
+              <span className="faint">
+                {" "}
+                sur {formatDuration(task.estimateMin * 60)} prévues
+              </span>
+            ) : null}
           </div>
-          <Button size="sm" icon={task.timerStartedAt ? <Pause /> : <Play />} onClick={() => actions.timer(task)}>
+          <Button
+            size="sm"
+            icon={task.timerStartedAt ? <Pause /> : <Play />}
+            onClick={() => actions.timer(task)}
+          >
             {task.timerStartedAt ? "Arrêter le chrono" : "Lancer le chrono"}
           </Button>
         </div>
@@ -213,7 +327,12 @@ function Checklist({ task, subtasks }: { task: Task; subtasks: Task[] }) {
   const add = async () => {
     const title = draft.trim();
     if (!title) return;
-    const r = await actions.create({ projectId: task.projectId, parentId: task.id, title, tags: [] });
+    const r = await actions.create({
+      projectId: task.projectId,
+      parentId: task.id,
+      title,
+      tags: [],
+    });
     if (r) setDraft("");
   };
   const done = subtasks.filter((s) => s.status === "done").length;
@@ -233,10 +352,17 @@ function Checklist({ task, subtasks }: { task: Task; subtasks: Task[] }) {
         </div>
       )}
       {subtasks.map((s) => (
-        <div key={s.id} className={`checklist__item ${s.status === "done" ? "checklist__item--done" : ""}`}>
+        <div
+          key={s.id}
+          className={`checklist__item ${s.status === "done" ? "checklist__item--done" : ""}`}
+        >
           <TaskCheck task={s} onToggle={actions.toggleDone} />
           <span>{s.title}</span>
-          <IconButton size="sm" label={`Supprimer « ${s.title} »`} onClick={() => actions.remove(s)}>
+          <IconButton
+            size="sm"
+            label={`Supprimer « ${s.title} »`}
+            onClick={() => actions.remove(s)}
+          >
             <X />
           </IconButton>
         </div>

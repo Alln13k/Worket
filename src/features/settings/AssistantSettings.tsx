@@ -7,7 +7,10 @@ import { qk, useSettings } from "@/lib/queries";
 import { Button } from "@/components/Button";
 import type { AppError, ProviderId, Settings } from "@/lib/types";
 import { confirm, toast } from "@/app/store";
-import { aiProvidersKey, useAiProviders } from "@/features/assistant/AssistantPanel";
+import {
+  aiProvidersKey,
+  useAiProviders,
+} from "@/features/assistant/AssistantPanel";
 
 export function AssistantSettings() {
   const { data: s } = useSettings();
@@ -63,7 +66,16 @@ export function AssistantSettings() {
 
   const deleteKey = async () => {
     if (!p) return;
-    if (!(await confirm({ title: `Supprimer la clé ${p.label} ?`, message: "Elle sera retirée du Gestionnaire d'identification de Windows.", confirmLabel: "Supprimer", danger: true }))) return;
+    if (
+      !(await confirm({
+        title: `Supprimer la clé ${p.label} ?`,
+        message:
+          "Elle sera retirée du Gestionnaire d'identification de Windows.",
+        confirmLabel: "Supprimer",
+        danger: true,
+      }))
+    )
+      return;
     try {
       await ipc.aiKeyDelete(p.id);
       await qc.invalidateQueries({ queryKey: aiProvidersKey });
@@ -90,7 +102,9 @@ export function AssistantSettings() {
     setTesting(true);
     try {
       const answer = await ipc.aiTest(p.id, model);
-      toast.success(`Connexion réussie. Réponse : « ${answer.trim().slice(0, 40)} »`);
+      toast.success(
+        `Connexion réussie. Réponse : « ${answer.trim().slice(0, 40)} »`,
+      );
     } catch (e) {
       toast.error(e as AppError);
     } finally {
@@ -105,9 +119,16 @@ export function AssistantSettings() {
       <div className="setting-row">
         <span>
           Fournisseur
-          <small className="faint">Vous utilisez votre propre compte. Worket ne revend rien.</small>
+          <small className="faint">
+            Vous utilisez votre propre compte. Worket ne revend rien.
+          </small>
         </span>
-        <select className="select input--sm" value={s.aiProvider ?? ""} onChange={(e) => chooseProvider(e.target.value)} aria-label="Fournisseur d'IA">
+        <select
+          className="select input--sm"
+          value={s.aiProvider ?? ""}
+          onChange={(e) => chooseProvider(e.target.value)}
+          aria-label="Fournisseur d'IA"
+        >
           <option value="" disabled>
             Choisir…
           </option>
@@ -130,7 +151,11 @@ export function AssistantSettings() {
               <span className="ai-key__ok">
                 <KeyRound /> Clé enregistrée
               </span>
-              <Button size="sm" variant="ghost" onClick={() => setReplacing(true)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setReplacing(true)}
+              >
                 Remplacer
               </Button>
               <Button size="sm" variant="ghost" onClick={deleteKey}>
@@ -155,7 +180,12 @@ export function AssistantSettings() {
                 onChange={(e) => setKey(e.target.value)}
                 aria-label={`Clé ${p.label}`}
               />
-              <Button size="sm" variant="primary" type="submit" disabled={!key.trim()}>
+              <Button
+                size="sm"
+                variant="primary"
+                type="submit"
+                disabled={!key.trim()}
+              >
                 Enregistrer
               </Button>
             </form>
@@ -167,14 +197,21 @@ export function AssistantSettings() {
         <div className="setting-row">
           <span>
             Adresse du service
-            <small className="faint">{p.id === "ollama" ? "Laissez vide pour Ollama sur ce PC." : "Adresse compatible OpenAI, se terminant souvent par /v1."}</small>
+            <small className="faint">
+              {p.id === "ollama"
+                ? "Laissez vide pour Ollama sur ce PC."
+                : "Adresse compatible OpenAI, se terminant souvent par /v1."}
+            </small>
           </span>
           <input
             className="input input--sm mono"
             placeholder={p.baseUrl || "https://…/v1"}
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
-            onBlur={() => baseUrl !== (s.aiBaseUrl ?? "") && set("aiBaseUrl", baseUrl.trim())}
+            onBlur={() =>
+              baseUrl !== (s.aiBaseUrl ?? "") &&
+              set("aiBaseUrl", baseUrl.trim())
+            }
             aria-label="Adresse du service"
           />
         </div>
@@ -184,7 +221,9 @@ export function AssistantSettings() {
         <div className="setting-row">
           <span>
             Modèle
-            <small className="faint">Choisissez dans la liste du fournisseur ou saisissez un nom.</small>
+            <small className="faint">
+              Choisissez dans la liste du fournisseur ou saisissez un nom.
+            </small>
           </span>
           <div className="ai-key">
             <input
@@ -193,7 +232,9 @@ export function AssistantSettings() {
               placeholder="nom du modèle"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              onBlur={() => model !== (s.aiModel ?? "") && set("aiModel", model.trim())}
+              onBlur={() =>
+                model !== (s.aiModel ?? "") && set("aiModel", model.trim())
+              }
               aria-label="Modèle"
             />
             <datalist id="ai-models">
@@ -201,7 +242,13 @@ export function AssistantSettings() {
                 <option key={m} value={m} />
               ))}
             </datalist>
-            <Button size="sm" variant="ghost" icon={<RefreshCw />} disabled={!keyOk || loadingModels} onClick={() => loadModels(p.id)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw />}
+              disabled={!keyOk || loadingModels}
+              onClick={() => loadModels(p.id)}
+            >
               {loadingModels ? "Chargement…" : "Liste"}
             </Button>
           </div>
@@ -214,16 +261,23 @@ export function AssistantSettings() {
             Vérifier
             <small className="faint">Envoie un court message de test.</small>
           </span>
-          <Button size="sm" icon={<PlugZap />} disabled={!keyOk || !model.trim() || testing} onClick={test}>
+          <Button
+            size="sm"
+            icon={<PlugZap />}
+            disabled={!keyOk || !model.trim() || testing}
+            onClick={test}
+          >
             {testing ? "Test en cours…" : "Tester la connexion"}
           </Button>
         </div>
       )}
 
       <p className="ai-settings__privacy faint">
-        Ce qui est envoyé : vos messages et ce que l'assistant lit dans le projet ouvert (fichiers, notes, DNA). Les clés restent dans le
-        Gestionnaire d'identification de Windows et ne sont jamais dans les sauvegardes. L'assistant ne modifie ni ne supprime rien sans
-        que vous cliquiez sur « Appliquer ».
+        Ce qui est envoyé : vos messages et ce que l'assistant lit dans le
+        projet ouvert (fichiers, notes, DNA). Les clés restent dans le
+        Gestionnaire d'identification de Windows et ne sont jamais dans les
+        sauvegardes. L'assistant ne modifie ni ne supprime rien sans que vous
+        cliquiez sur « Appliquer ».
       </p>
     </div>
   );

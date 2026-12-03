@@ -3,7 +3,9 @@ import { parseMarkdown } from "./markdown";
 
 describe("parseMarkdown", () => {
   test("paragraphs and inline styles", () => {
-    expect(parseMarkdown("Bonjour **toi**, *ça* va `ok` ?\nSuite.\n\nAutre")).toEqual([
+    expect(
+      parseMarkdown("Bonjour **toi**, *ça* va `ok` ?\nSuite.\n\nAutre"),
+    ).toEqual([
       {
         type: "p",
         inlines: [
@@ -21,7 +23,9 @@ describe("parseMarkdown", () => {
   });
 
   test("fenced code keeps its content raw", () => {
-    expect(parseMarkdown("Avant\n```rust\nfn main() { **x** }\n```\nAprès")).toEqual([
+    expect(
+      parseMarkdown("Avant\n```rust\nfn main() { **x** }\n```\nAprès"),
+    ).toEqual([
       { type: "p", inlines: [{ t: "text", v: "Avant" }] },
       { type: "code", lang: "rust", text: "fn main() { **x** }" },
       { type: "p", inlines: [{ t: "text", v: "Après" }] },
@@ -29,7 +33,9 @@ describe("parseMarkdown", () => {
   });
 
   test("unclosed fence runs to the end (streaming)", () => {
-    expect(parseMarkdown("```\nlet a = 1;")).toEqual([{ type: "code", lang: "", text: "let a = 1;" }]);
+    expect(parseMarkdown("```\nlet a = 1;")).toEqual([
+      { type: "code", lang: "", text: "let a = 1;" },
+    ]);
   });
 
   test("lists and headings", () => {
@@ -37,14 +43,19 @@ describe("parseMarkdown", () => {
       { type: "h", level: 2, inlines: [{ t: "text", v: "Plan" }] },
       {
         type: "ul",
-        items: [[{ t: "text", v: "un" }], [{ t: "b", c: [{ t: "text", v: "deux" }] }]],
+        items: [
+          [{ t: "text", v: "un" }],
+          [{ t: "b", c: [{ t: "text", v: "deux" }] }],
+        ],
       },
       { type: "ol", items: [[{ t: "text", v: "a" }], [{ t: "text", v: "b" }]] },
     ]);
   });
 
   test("only http(s) links become links", () => {
-    expect(parseMarkdown("[site](https://a.fr) [x](javascript:alert(1))")).toEqual([
+    expect(
+      parseMarkdown("[site](https://a.fr) [x](javascript:alert(1))"),
+    ).toEqual([
       {
         type: "p",
         inlines: [
@@ -57,11 +68,16 @@ describe("parseMarkdown", () => {
 
   test("html is plain text, unmatched markers stay literal", () => {
     expect(parseMarkdown("<img src=x onerror=alert(1)> 2 * 3 **a")).toEqual([
-      { type: "p", inlines: [{ t: "text", v: "<img src=x onerror=alert(1)> 2 * 3 **a" }] },
+      {
+        type: "p",
+        inlines: [{ t: "text", v: "<img src=x onerror=alert(1)> 2 * 3 **a" }],
+      },
     ]);
   });
 
   test("blockquote", () => {
-    expect(parseMarkdown("> note\n> suite")).toEqual([{ type: "quote", inlines: [{ t: "text", v: "note\nsuite" }] }]);
+    expect(parseMarkdown("> note\n> suite")).toEqual([
+      { type: "quote", inlines: [{ t: "text", v: "note\nsuite" }] },
+    ]);
   });
 });

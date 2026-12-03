@@ -323,6 +323,20 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX snippets_project ON snippets(project_id, updated_at);
     "#,
+    // v7: links between a project and its hosting / CI targets. No secrets here:
+    // tokens live in the OS credential vault.
+    r#"
+    CREATE TABLE project_services (
+        id          TEXT PRIMARY KEY,
+        project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        provider    TEXT NOT NULL,
+        target_id   TEXT NOT NULL,
+        target_name TEXT NOT NULL,
+        target_url  TEXT,
+        created_at  TEXT NOT NULL,
+        UNIQUE(project_id, provider, target_id)
+    );
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

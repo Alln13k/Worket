@@ -6,6 +6,7 @@ use crate::assistant::commands::AssistantState;
 use crate::database::Db;
 use crate::runner::profiles::Profiles;
 use crate::runner::Runner;
+use crate::services::commands::ServicesState;
 use crate::workspace::watcher::WatcherRegistry;
 
 pub struct AppState {
@@ -15,6 +16,7 @@ pub struct AppState {
     pub assistant: AssistantState,
     pub runner: Runner,
     pub profiles: Profiles,
+    pub services: ServicesState,
 }
 
 impl AppState {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { dueLabel, dueState, groupMyWork, isoDay, parseQuickTask, projectHealth } from "./tasks";
+import {
+  dueLabel,
+  dueState,
+  groupMyWork,
+  isoDay,
+  parseQuickTask,
+  projectHealth,
+} from "./tasks";
 import type { Task } from "./types";
 
 // Thursday 3 December 2026, 10:00 local time.
@@ -74,42 +81,72 @@ describe("My Work groups", () => {
       ["later", ["far"]],
       ["none", ["free"]],
     ]);
-    expect(groupMyWork([task({ title: "free" })], NOW).map((g) => g.key)).toEqual(["none"]);
+    expect(
+      groupMyWork([task({ title: "free" })], NOW).map((g) => g.key),
+    ).toEqual(["none"]);
   });
   it("puts what is in progress first in its group", () => {
-    const [g] = groupMyWork([task({ title: "a" }), task({ title: "b", status: "doing" })], NOW);
+    const [g] = groupMyWork(
+      [task({ title: "a" }), task({ title: "b", status: "doing" })],
+      NOW,
+    );
     expect(g.tasks.map((t) => t.title)).toEqual(["b", "a"]);
   });
 });
 
 describe("quick add", () => {
   it("reads priority, date and tags out of the title", () => {
-    expect(parseQuickTask("Écrire la doc !haute demain #doc #v1", NOW)).toEqual({
-      title: "Écrire la doc",
-      priority: "high",
-      dueDate: "2026-12-04",
-      tags: ["doc", "v1"],
-    });
+    expect(parseQuickTask("Écrire la doc !haute demain #doc #v1", NOW)).toEqual(
+      {
+        title: "Écrire la doc",
+        priority: "high",
+        dueDate: "2026-12-04",
+        tags: ["doc", "v1"],
+      },
+    );
   });
   it("understands weekdays, day/month and today", () => {
     expect(parseQuickTask("Appel lundi", NOW).dueDate).toBe("2026-12-07");
     expect(parseQuickTask("Appel jeudi", NOW).dueDate).toBe("2026-12-10");
     expect(parseQuickTask("Payer 15/01", NOW).dueDate).toBe("2027-01-15");
     expect(parseQuickTask("Payer 24/12", NOW).dueDate).toBe("2026-12-24");
-    expect(parseQuickTask("Ranger aujourd'hui !!", NOW)).toMatchObject({ title: "Ranger", dueDate: "2026-12-03", priority: "critical" });
+    expect(parseQuickTask("Ranger aujourd'hui !!", NOW)).toMatchObject({
+      title: "Ranger",
+      dueDate: "2026-12-03",
+      priority: "critical",
+    });
   });
   it("leaves ordinary text alone", () => {
-    expect(parseQuickTask("Lire le chapitre 3/4 du livre", NOW)).toEqual({ title: "Lire le chapitre 3/4 du livre", priority: null, dueDate: null, tags: [] });
+    expect(parseQuickTask("Lire le chapitre 3/4 du livre", NOW)).toEqual({
+      title: "Lire le chapitre 3/4 du livre",
+      priority: null,
+      dueDate: null,
+      tags: [],
+    });
     expect(parseQuickTask("#tag", NOW).title).toBe("#tag");
   });
 });
 
 describe("project health", () => {
   it("is calm without signals and warns on overdue work or a passed deadline", () => {
-    const base = { tasksTotal: 4, tasksDone: 1, tasksOverdue: 0, deadline: null, status: "active", lastOpenedAt: "2026-12-02T10:00:00Z", createdAt: "2026-11-01T10:00:00Z" } as const;
+    const base = {
+      tasksTotal: 4,
+      tasksDone: 1,
+      tasksOverdue: 0,
+      deadline: null,
+      status: "active",
+      lastOpenedAt: "2026-12-02T10:00:00Z",
+      createdAt: "2026-11-01T10:00:00Z",
+    } as const;
     expect(projectHealth(base, NOW).level).toBe("good");
-    expect(projectHealth({ ...base, tasksOverdue: 2 }, NOW)).toMatchObject({ level: "warn" });
-    expect(projectHealth({ ...base, deadline: "2026-12-01" }, NOW)).toMatchObject({ level: "risk" });
-    expect(projectHealth({ ...base, lastOpenedAt: "2026-10-01T10:00:00Z" }, NOW)).toMatchObject({ level: "idle" });
+    expect(projectHealth({ ...base, tasksOverdue: 2 }, NOW)).toMatchObject({
+      level: "warn",
+    });
+    expect(
+      projectHealth({ ...base, deadline: "2026-12-01" }, NOW),
+    ).toMatchObject({ level: "risk" });
+    expect(
+      projectHealth({ ...base, lastOpenedAt: "2026-10-01T10:00:00Z" }, NOW),
+    ).toMatchObject({ level: "idle" });
   });
 });

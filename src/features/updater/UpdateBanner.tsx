@@ -20,22 +20,33 @@ export function UpdateBanner() {
     };
   }, [settings?.checkUpdates, checkNow]);
 
-  if (phase !== "available" && phase !== "downloading" && phase !== "ready") return null;
+  if (phase !== "available" && phase !== "downloading" && phase !== "ready")
+    return null;
   return (
     <div className="update-banner" role="status">
       <div>
         <strong>Worket {version}</strong> est disponible.
       </div>
       {phase === "available" ? (
-        <Button size="sm" variant="primary" icon={<Download />} onClick={install}>
+        <Button
+          size="sm"
+          variant="primary"
+          icon={<Download />}
+          onClick={install}
+        >
           Mettre à jour et redémarrer
         </Button>
       ) : (
         <>
-          <div className="progress" aria-label="Téléchargement de la mise à jour">
+          <div
+            className="progress"
+            aria-label="Téléchargement de la mise à jour"
+          >
             <span style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
-          <span className="faint">{phase === "ready" ? "Redémarrage…" : "Téléchargement…"}</span>
+          <span className="faint">
+            {phase === "ready" ? "Redémarrage…" : "Téléchargement…"}
+          </span>
         </>
       )}
     </div>

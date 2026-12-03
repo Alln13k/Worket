@@ -195,13 +195,11 @@ export function ResumeScreen({
                   type="checkbox"
                   className="check"
                   onChange={(e) =>
-                    ipc
-                      .objectiveToggle(o.id, e.target.checked)
-                      .then(() =>
-                        qc.invalidateQueries({
-                          queryKey: qk.resume(project.id),
-                        }),
-                      )
+                    ipc.objectiveToggle(o.id, e.target.checked).then(() =>
+                      qc.invalidateQueries({
+                        queryKey: qk.resume(project.id),
+                      }),
+                    )
                   }
                 />
                 <span>{o.title}</span>

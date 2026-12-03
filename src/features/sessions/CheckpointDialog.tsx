@@ -58,11 +58,22 @@ export function CheckpointDialog({
       <div className="stack">
         <label className="field">
           <span>Titre</span>
-          <input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Prototype jouable" />
+          <input
+            className="input"
+            autoFocus
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Prototype jouable"
+          />
         </label>
         <label className="field">
           <span>Détails (facultatif)</span>
-          <textarea className="textarea" rows={3} value={body} onChange={(e) => setBody(e.target.value)} />
+          <textarea
+            className="textarea"
+            rows={3}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+          />
         </label>
       </div>
     </Dialog>

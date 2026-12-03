@@ -65,13 +65,11 @@ export function SessionsTab({ projectId }: { projectId: string }) {
               size="sm"
               label="Supprimer le point d'étape"
               onClick={() =>
-                ipc
-                  .checkpointDelete(c.id)
-                  .then(() =>
-                    qc.invalidateQueries({
-                      queryKey: qk.checkpoints(projectId),
-                    }),
-                  )
+                ipc.checkpointDelete(c.id).then(() =>
+                  qc.invalidateQueries({
+                    queryKey: qk.checkpoints(projectId),
+                  }),
+                )
               }
             >
               <Trash2 />

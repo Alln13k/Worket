@@ -913,3 +913,120 @@
 .git-kind--renamed {
   color: var(--ember);
 }
+
+/* ---- Deployments ---- */
+.deploys {
+  display: grid;
+  gap: var(--s-4);
+}
+.deploys__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.deploys__link {
+  display: grid;
+  gap: var(--s-2);
+}
+.deploys__link > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deploys__link > header .icon-btn,
+.deploys__link > header button:last-child {
+  margin-left: auto;
+}
+.deploys__error {
+  font-size: 13px;
+}
+.deploys__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.deploy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 10px;
+}
+.deploy:hover {
+  background: var(--hover);
+}
+.deploy__dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ink-3);
+}
+.deploy--ready .deploy__dot {
+  background: var(--success);
+}
+.deploy--error .deploy__dot {
+  background: var(--danger);
+}
+.deploy--building .deploy__dot,
+.deploy--queued .deploy__dot {
+  background: var(--lagoon);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.deploy__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.deploy__state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.deploy__err {
+  font-size: 12px;
+}
+.services-intro {
+  margin-bottom: var(--s-3);
+  font-size: 13px;
+}
+.link-dialog {
+  display: grid;
+  gap: var(--s-3);
+}
+.link-dialog__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+  display: grid;
+  gap: 2px;
+}
+.link-dialog__list button {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.link-dialog__list button:hover {
+  background: var(--hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .deploy--building .deploy__dot,
+  .deploy--queued .deploy__dot {
+    animation: none;
+  }
+}

@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CUSTOM, PRESETS, mix, parseCustomTheme, themeVars, toRgba } from "./themes";
+import {
+  DEFAULT_CUSTOM,
+  PRESETS,
+  mix,
+  parseCustomTheme,
+  themeVars,
+  toRgba,
+} from "./themes";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 describe("presets", () => {
   it("offers eight named themes, each with light and dark palettes of valid colours", () => {
-    expect(PRESETS.map((p) => p.id)).toEqual(["graphite", "horizon", "ocean", "foret", "aurore", "sable", "minuit", "cerise"]);
+    expect(PRESETS.map((p) => p.id)).toEqual([
+      "graphite",
+      "horizon",
+      "ocean",
+      "foret",
+      "aurore",
+      "sable",
+      "minuit",
+      "cerise",
+    ]);
     for (const p of PRESETS) {
       expect(p.name.length).toBeGreaterThan(0);
       for (const pal of [p.light, p.dark]) {
@@ -37,7 +53,9 @@ describe("themeVars", () => {
 
   it("uses the dark palette in dark mode", () => {
     const ocean = PRESETS.find((p) => p.id === "ocean")!;
-    expect(themeVars("ocean", "dark", null)["--ember"]).toBe(ocean.dark.primary);
+    expect(themeVars("ocean", "dark", null)["--ember"]).toBe(
+      ocean.dark.primary,
+    );
   });
 
   it("does not touch glass, radii or type for presets", () => {
@@ -72,7 +90,9 @@ describe("themeVars", () => {
   });
 
   it("falls back to the default custom theme when none is saved", () => {
-    expect(themeVars("custom", "light", null)["--ember"]).toBe(DEFAULT_CUSTOM.primary);
+    expect(themeVars("custom", "light", null)["--ember"]).toBe(
+      DEFAULT_CUSTOM.primary,
+    );
   });
 });
 
@@ -82,7 +102,15 @@ describe("parseCustomTheme", () => {
     expect(parseCustomTheme("{oops")).toEqual(DEFAULT_CUSTOM);
   });
   it("keeps valid fields, drops invalid ones and clamps numbers", () => {
-    const t = parseCustomTheme(JSON.stringify({ primary: "#112233", secondary: "red", glass: 250, radius: -4, textSize: "huge" }));
+    const t = parseCustomTheme(
+      JSON.stringify({
+        primary: "#112233",
+        secondary: "red",
+        glass: 250,
+        radius: -4,
+        textSize: "huge",
+      }),
+    );
     expect(t.primary).toBe("#112233");
     expect(t.secondary).toBe(DEFAULT_CUSTOM.secondary);
     expect(t.glass).toBe(100);
