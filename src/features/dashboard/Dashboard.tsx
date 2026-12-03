@@ -1,29 +1,48 @@
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, FolderPlus, History } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowRight,
+  Check,
+  EyeOff,
+  FolderPlus,
+  GripVertical,
+  LayoutGrid,
+  Maximize2,
+  Minimize2,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
 import { ipc } from "@/lib/ipc";
-import { qk, useProjects } from "@/lib/queries";
-import { dayPhrase, dirName, fileName, formatDuration, greeting, relativeTime, timeOfDay } from "@/lib/format";
+import { qk, useProjects, useSettings } from "@/lib/queries";
+import { dayPhrase, formatDuration, greeting, timeOfDay } from "@/lib/format";
+import {
+  DEFAULT_LAYOUT,
+  moveWidget,
+  parseLayout,
+  WIDGET_LABELS,
+  type WidgetId,
+  type WidgetSlot,
+} from "@/lib/dashboard";
 import { Button } from "@/components/Button";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
-import { StatusPill } from "@/components/StatusPill";
-
-import { useUi } from "@/app/store";
-import type { Project, RecentSession } from "@/lib/types";
-import { QuickNotes } from "./QuickNotes";
+import { toast, useUi } from "@/app/store";
+import type { AppError, Project, RecentSession, Settings } from "@/lib/types";
+import { WIDGETS } from "./widgets";
 
 export function Dashboard() {
   const navigate = useNavigate();
   const { data: projects = [], isLoading } = useProjects();
-  const { data: recentSessions = [] } = useQuery({ queryKey: qk.recentSessions, queryFn: () => ipc.sessionsRecent(6) });
-  const { data: recentFiles = [] } = useQuery({ queryKey: qk.recentFiles(null), queryFn: () => ipc.recentFiles(null, 8) });
+  const { data: recentSessions = [] } = useQuery({
+    queryKey: qk.recentSessions,
+    queryFn: () => ipc.sessionsRecent(6),
+  });
   const setCreateOpen = useUi((s) => s.setCreateOpen);
   const liveSessions = useUi((s) => s.sessions);
 
-  const pinned = projects.filter((p) => p.pinned);
-  const active = projects.filter((p) => !p.pinned && p.status === "active").slice(0, 6);
   const last = recentSessions[0];
-  const lastProject = last && projects.find((p) => p.id === last.session.projectId);
+  const lastProject =
+    last && projects.find((p) => p.id === last.session.projectId);
   const liveProject = projects.find((p) => liveSessions[p.id]);
 
   if (!isLoading && projects.length === 0) {
@@ -34,10 +53,16 @@ export function Dashboard() {
             <p className="hero__greeting">{greeting()}.</p>
             <h1 className="hero__title">Tout commence ici.</h1>
             <p className="hero__lede">
-              Reliez le dossier d'un projet. Worket garde ses notes, ses objectifs et le fil de vos sessions, pour que
-              vous sachiez toujours où vous en étiez.
+              Reliez le dossier d'un projet. Worket garde ses notes, ses
+              objectifs et le fil de vos sessions, pour que vous sachiez
+              toujours où vous en étiez.
             </p>
-            <Button variant="primary" size="lg" icon={<FolderPlus />} onClick={() => setCreateOpen(true)}>
+            <Button
+              variant="primary"
+              size="lg"
+              icon={<FolderPlus />}
+              onClick={() => setCreateOpen(true)}
+            >
               Relier un premier dossier
             </Button>
           </div>
@@ -55,115 +80,142 @@ export function Dashboard() {
         lastProject={lastProject}
         onOpen={(id) => navigate(`/projects/${id}`)}
       />
-
-      {pinned.length > 0 && (
-        <section className="dash-section">
-          <div className="section-title">
-            <h2>Épinglés</h2>
-          </div>
-          <div className="pinned-strip">
-            {pinned.map((p) => (
-              <button key={p.id} className="pinned-tile glass glass--sheen" onClick={() => navigate(`/projects/${p.id}`)}>
-                <ProjectGlyph project={p} />
-                <span className="pinned-tile__name truncate">{p.name}</span>
-                <span className="pinned-tile__meta">
-                  <StatusPill status={p.status} />
-                  <span className="faint">{p.lastOpenedAt ? relativeTime(p.lastOpenedAt) : "nouveau"}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="dash-grid">
-        <section className="panel glass">
-          <div className="section-title">
-            <h2>Projets en cours</h2>
-            <Button variant="ghost" size="sm" onClick={() => navigate("/projects")}>
-              Tous les projets
-            </Button>
-          </div>
-          {active.length === 0 ? (
-            <p className="faint">Aucun autre projet marqué « En cours ».</p>
-          ) : (
-            <div className="row-list">
-              {active.map((p) => (
-                <div key={p.id} className="row" onClick={() => navigate(`/projects/${p.id}`)}>
-                  <ProjectGlyph project={p} size="sm" />
-                  <div className="row__main">
-                    <div className="row__title">{p.name}</div>
-                    <div className="row__sub">
-                      {p.openObjectives > 0
-                        ? `${p.openObjectives} objectif${p.openObjectives > 1 ? "s" : ""} ouvert${p.openObjectives > 1 ? "s" : ""}`
-                        : p.description || "Pas d'objectif ouvert"}
-                    </div>
-                  </div>
-                  <span className="faint">{p.lastOpenedAt ? relativeTime(p.lastOpenedAt) : ""}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="panel glass">
-          <div className="section-title">
-            <h2>Sessions récentes</h2>
-          </div>
-          {recentSessions.length === 0 ? (
-            <p className="faint">
-              <History className="inline-icon" /> Vos sessions apparaîtront ici dès que vous travaillerez sur un projet.
-            </p>
-          ) : (
-            <div className="row-list">
-              {recentSessions.map((r) => (
-                <div key={r.session.id} className="row" onClick={() => navigate(`/projects/${r.session.projectId}`)}>
-                  <ProjectGlyph project={{ id: r.session.projectId, name: r.projectName, icon: r.projectIcon, color: r.projectColor }} size="sm" />
-                  <div className="row__main">
-                    <div className="row__title">{r.projectName}</div>
-                    <div className="row__sub">
-                      {r.session.summary || r.session.nextAction || `${formatDuration(r.session.durationSecs)} de travail`}
-                    </div>
-                  </div>
-                  <span className="faint">{relativeTime(r.session.endedAt ?? r.session.startedAt)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="panel glass">
-          <div className="section-title">
-            <h2>Fichiers récents</h2>
-          </div>
-          {recentFiles.length === 0 ? (
-            <p className="faint">Les fichiers que vous ouvrez depuis Worket apparaîtront ici.</p>
-          ) : (
-            <div className="row-list">
-              {recentFiles.map((f) => (
-                <div
-                  key={f.projectId + f.path}
-                  className="row"
-                  onClick={() => navigate(`/projects/${f.projectId}?tab=files&file=${encodeURIComponent(f.path)}`)}
-                >
-                  <FileText className="row-icon" />
-                  <div className="row__main">
-                    <div className="row__title">{fileName(f.path)}</div>
-                    <div className="row__sub">
-                      {f.projectName}
-                      {dirName(f.path) && <span className="mono"> · {dirName(f.path)}</span>}
-                    </div>
-                  </div>
-                  <span className="faint">{relativeTime(f.openedAt)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <QuickNotes />
-      </div>
+      <WidgetGrid />
     </div>
+  );
+}
+
+function WidgetGrid() {
+  const qc = useQueryClient();
+  const { data: settings } = useSettings();
+  const [editing, setEditing] = useState(false);
+  const [dragging, setDragging] = useState<WidgetId | null>(null);
+  const layout = useMemo(
+    () => parseLayout(settings?.dashboardLayout),
+    [settings?.dashboardLayout],
+  );
+
+  const save = async (next: WidgetSlot[]) => {
+    // Optimistic: the grid follows at once, the setting is written behind.
+    qc.setQueryData<Settings>(qk.settings, (s) =>
+      s ? { ...s, dashboardLayout: JSON.stringify(next) } : s,
+    );
+    try {
+      qc.setQueryData<Settings>(
+        qk.settings,
+        await ipc.settingsSet("dashboardLayout", JSON.stringify(next)),
+      );
+    } catch (e) {
+      toast.error(e as AppError);
+      qc.invalidateQueries({ queryKey: qk.settings });
+    }
+  };
+  const patch = (id: WidgetId, p: Partial<WidgetSlot>) =>
+    save(layout.map((w) => (w.id === id ? { ...w, ...p } : w)));
+  const hidden = layout.filter((w) => !w.visible);
+
+  return (
+    <>
+      <div className="dash-toolbar">
+        {editing && (
+          <span className="faint">
+            Glissez les blocs pour les réordonner. Les blocs masqués restent
+            disponibles ci-dessous.
+          </span>
+        )}
+        {editing && (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<RotateCcw />}
+            onClick={() => save(DEFAULT_LAYOUT)}
+          >
+            Disposition d'origine
+          </Button>
+        )}
+        <Button
+          size="sm"
+          variant={editing ? "primary" : "ghost"}
+          icon={editing ? <Check /> : <LayoutGrid />}
+          onClick={() => setEditing(!editing)}
+        >
+          {editing ? "Terminé" : "Personnaliser"}
+        </Button>
+      </div>
+      <div className={`dash-grid ${editing ? "dash-grid--editing" : ""}`}>
+        {layout
+          .filter((w) => w.visible)
+          .map((w) => {
+            const Widget = WIDGETS[w.id];
+            return (
+              <div
+                key={w.id}
+                className={`widget ${w.wide ? "widget--wide" : ""} ${dragging === w.id ? "widget--dragging" : ""}`}
+                draggable={editing}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData("application/x-worket-widget", w.id);
+                  e.dataTransfer.effectAllowed = "move";
+                  setDragging(w.id);
+                }}
+                onDragEnd={() => setDragging(null)}
+                onDragOver={(e) => editing && dragging && e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const id = e.dataTransfer.getData(
+                    "application/x-worket-widget",
+                  ) as WidgetId;
+                  if (id) save(moveWidget(layout, id, w.id));
+                  setDragging(null);
+                }}
+              >
+                {editing && (
+                  <div className="widget__bar">
+                    <GripVertical className="widget__grip" />
+                    <span>{WIDGET_LABELS[w.id]}</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={w.wide ? <Minimize2 /> : <Maximize2 />}
+                      onClick={() => patch(w.id, { wide: !w.wide })}
+                    >
+                      {w.wide ? "Normal" : "Large"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<EyeOff />}
+                      onClick={() => patch(w.id, { visible: false })}
+                    >
+                      Masquer
+                    </Button>
+                  </div>
+                )}
+                <div
+                  className="widget__body"
+                  inert={editing ? true : undefined}
+                >
+                  <Widget />
+                </div>
+              </div>
+            );
+          })}
+      </div>
+      {editing && hidden.length > 0 && (
+        <div className="dash-hidden">
+          <span className="faint">Blocs masqués :</span>
+          {hidden.map((w) => (
+            <Button
+              key={w.id}
+              size="sm"
+              icon={<Plus />}
+              onClick={() => patch(w.id, { visible: true })}
+            >
+              {WIDGET_LABELS[w.id]}
+            </Button>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -185,8 +237,15 @@ function Hero({
       <section className="hero glass glass--sheen">
         <div className="hero__text">
           <p className="hero__greeting">{greetingText}.</p>
-          <h1 className="hero__title">Vous êtes en pleine session sur {live.name}.</h1>
-          <Button variant="primary" size="lg" icon={<ArrowRight />} onClick={() => onOpen(live.id)}>
+          <h1 className="hero__title">
+            Vous êtes en pleine session sur {live.name}.
+          </h1>
+          <Button
+            variant="primary"
+            size="lg"
+            icon={<ArrowRight />}
+            onClick={() => onOpen(live.id)}
+          >
             Revenir à {live.name}
           </Button>
         </div>
@@ -199,8 +258,13 @@ function Hero({
       <section className="hero glass glass--sheen">
         <div className="hero__text">
           <p className="hero__greeting">{greetingText}.</p>
-          <h1 className="hero__title">Sur quoi travaillez-vous aujourd'hui ?</h1>
-          <p className="hero__lede">Ouvrez un projet pour commencer une session. Worket s'en souviendra la prochaine fois.</p>
+          <h1 className="hero__title">
+            Sur quoi travaillez-vous aujourd'hui ?
+          </h1>
+          <p className="hero__lede">
+            Ouvrez un projet pour commencer une session. Worket s'en souviendra
+            la prochaine fois.
+          </p>
         </div>
       </section>
     );
@@ -224,10 +288,18 @@ function Hero({
         ) : (
           <p className="hero__lede">
             {formatDuration(last.session.durationSecs)} de travail
-            {last.session.filesCount > 0 ? `, ${last.session.filesCount} fichier${last.session.filesCount > 1 ? "s" : ""} ouvert${last.session.filesCount > 1 ? "s" : ""}` : ""}.
+            {last.session.filesCount > 0
+              ? `, ${last.session.filesCount} fichier${last.session.filesCount > 1 ? "s" : ""} ouvert${last.session.filesCount > 1 ? "s" : ""}`
+              : ""}
+            .
           </p>
         )}
-        <Button variant="primary" size="lg" icon={<ArrowRight />} onClick={() => onOpen(lastProject.id)}>
+        <Button
+          variant="primary"
+          size="lg"
+          icon={<ArrowRight />}
+          onClick={() => onOpen(lastProject.id)}
+        >
           Reprendre {lastProject.name}
         </Button>
       </div>
@@ -235,4 +307,3 @@ function Hero({
     </section>
   );
 }
-

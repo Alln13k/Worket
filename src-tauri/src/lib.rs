@@ -17,6 +17,7 @@ pub mod search;
 pub mod sessions;
 pub mod settings;
 pub mod state;
+pub mod stats;
 pub mod system;
 pub mod tasks;
 #[cfg(test)]
@@ -152,6 +153,7 @@ pub fn run() {
             ideas::commands::idea_delete,
             ideas::commands::idea_to_project,
             ideas::commands::idea_to_task,
+            stats::commands::stats_week,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,

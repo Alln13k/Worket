@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderInput, MoreHorizontal, Pin, PinOff, StickyNote, Trash2 } from "lucide-react";
+import {
+  FolderInput,
+  MoreHorizontal,
+  Pin,
+  PinOff,
+  StickyNote,
+  Trash2,
+} from "lucide-react";
 import { ipc } from "@/lib/ipc";
 import { qk, useProjects } from "@/lib/queries";
 import { relativeTime } from "@/lib/format";
@@ -12,7 +19,10 @@ import { toast } from "@/app/store";
 /** Notes not tied to a project yet: a place to catch ideas quickly. */
 export function QuickNotes() {
   const qc = useQueryClient();
-  const { data: notes = [] } = useQuery({ queryKey: qk.notes(null), queryFn: () => ipc.noteList(null, 20) });
+  const { data: notes = [] } = useQuery({
+    queryKey: qk.notes(null),
+    queryFn: () => ipc.noteList(null, 20),
+  });
   const { data: projects = [] } = useProjects();
   const [draft, setDraft] = useState("");
   const menu = useMenu();
@@ -22,7 +32,12 @@ export function QuickNotes() {
     const body = draft.trim();
     if (!body) return;
     try {
-      await ipc.noteCreate({ projectId: null, sessionId: null, title: "", body });
+      await ipc.noteCreate({
+        projectId: null,
+        sessionId: null,
+        title: "",
+        body,
+      });
       setDraft("");
       refresh();
     } catch (e) {
@@ -61,7 +76,15 @@ export function QuickNotes() {
           refresh();
           toast.info("Note supprimée", {
             label: "Annuler",
-            run: () => ipc.noteCreate({ projectId: null, sessionId: null, title: n.title, body: n.body }).then(refresh),
+            run: () =>
+              ipc
+                .noteCreate({
+                  projectId: null,
+                  sessionId: null,
+                  title: n.title,
+                  body: n.body,
+                })
+                .then(refresh),
           });
         }),
     },
@@ -87,12 +110,19 @@ export function QuickNotes() {
       />
       {notes.length === 0 ? (
         <p className="faint quick-notes__empty">
-          <StickyNote /> Rien pour l'instant. Ce que vous notez ici peut ensuite rejoindre un projet.
+          <StickyNote /> Rien pour l'instant. Ce que vous notez ici peut ensuite
+          rejoindre un projet.
         </p>
       ) : (
         <ul className="quick-notes__list">
           {notes.map((n) => (
-            <li key={n.id} onContextMenu={(e) => (e.preventDefault(), menu.open(e, items(n)))}>
+            <li
+              key={n.id}
+              onContextMenu={(e) => (
+                e.preventDefault(),
+                menu.open(e, items(n))
+              )}
+            >
               <div className="quick-notes__body">
                 {n.pinned && <Pin className="quick-notes__pin" />}
                 {n.title && <strong>{n.title} </strong>}
@@ -100,7 +130,11 @@ export function QuickNotes() {
               </div>
               <div className="quick-notes__meta">
                 <span className="faint">{relativeTime(n.updatedAt)}</span>
-                <IconButton size="sm" label="Actions" onClick={(e) => menu.open(e.currentTarget, items(n))}>
+                <IconButton
+                  size="sm"
+                  label="Actions"
+                  onClick={(e) => menu.open(e.currentTarget, items(n))}
+                >
                   <MoreHorizontal />
                 </IconButton>
               </div>

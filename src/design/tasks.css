@@ -580,3 +580,15 @@
   outline: none;
   box-shadow: none;
 }
+
+/* The title wins over the metadata in narrow rows: metadata clips first. */
+.task-row__title {
+  flex: 1 0 min(45%, 220px);
+}
+.task-row .task-meta {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-end;
+}

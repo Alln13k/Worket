@@ -43,6 +43,7 @@ export const ipc = {
   taskTimerStart: (id: string) => call<T.Task>("task_timer_start", { id }),
   taskTimerStop: (id: string) => call<T.Task>("task_timer_stop", { id }),
   taskCounts: () => call<T.TaskCounts>("task_counts"),
+  statsWeek: () => call<T.WeekStats>("stats_week"),
   // ideas
   ideaList: (filter?: T.IdeaFilter) => call<T.Idea[]>("idea_list", { filter }),
   ideaGet: (id: string) => call<T.Idea>("idea_get", { id }),

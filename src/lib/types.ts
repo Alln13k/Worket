@@ -223,6 +223,16 @@ export interface Settings {
   aiModel: string | null;
   aiBaseUrl: string | null;
   aiNoticeSeen: boolean;
+  /** JSON layout of the dashboard widgets, null for the default. */
+  dashboardLayout: string | null;
+}
+
+export interface WeekStats {
+  sessions: number;
+  sessionSecs: number;
+  tasksDone: number;
+  ideasAdded: number;
+  days: { day: string; secs: number }[];
 }
 
 export interface BackupInfo {

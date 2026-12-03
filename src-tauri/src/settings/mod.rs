@@ -41,6 +41,8 @@ pub struct Settings {
     pub ai_model: Option<String>,
     pub ai_base_url: Option<String>,
     pub ai_notice_seen: bool,
+    /// JSON array describing the dashboard widgets (order, visibility, width).
+    pub dashboard_layout: Option<String>,
 }
 
 fn raw(c: &Connection, key: &str) -> AppResult<Option<String>> {
@@ -80,6 +82,7 @@ pub fn get_all(c: &Connection) -> AppResult<Settings> {
         ai_notice_seen: raw(c, "aiNoticeSeen")?
             .map(|v| v == "true")
             .unwrap_or(false),
+        dashboard_layout: raw(c, "dashboardLayout")?.filter(|v| !v.is_empty()),
     })
 }
 
@@ -115,6 +118,15 @@ pub fn set(c: &Connection, key: &str, value: &str) -> AppResult<()> {
                 .unwrap_or(false);
             if !is_object || value.len() > MAX_CUSTOM_THEME_LEN {
                 return Err(AppError::invalid("Thème personnalisé invalide"));
+            }
+            value.to_string()
+        }
+        "dashboardLayout" => {
+            let is_array = serde_json::from_str::<serde_json::Value>(value)
+                .map(|v| v.is_array())
+                .unwrap_or(false);
+            if !is_array || value.len() > 4000 {
+                return Err(AppError::invalid("Disposition du tableau de bord invalide"));
             }
             value.to_string()
         }

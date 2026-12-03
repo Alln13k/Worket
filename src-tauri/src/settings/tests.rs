@@ -137,3 +137,19 @@ fn assistant_settings_defaults_and_validation() {
         "invalidInput"
     );
 }
+
+#[test]
+fn dashboard_layout_is_a_json_array() {
+    let db = Db::open_in_memory().unwrap();
+    assert_eq!(db.with(get_all).unwrap().dashboard_layout, None);
+    let layout = r#"[{"id":"today","visible":true,"wide":false}]"#;
+    db.with(|c| set(c, "dashboardLayout", layout)).unwrap();
+    assert_eq!(
+        db.with(get_all).unwrap().dashboard_layout.as_deref(),
+        Some(layout)
+    );
+    assert!(db.with(|c| set(c, "dashboardLayout", "{}")).is_err());
+    assert!(db.with(|c| set(c, "dashboardLayout", "nope")).is_err());
+    let huge = format!("[{}]", "1,".repeat(5000) + "1");
+    assert!(db.with(|c| set(c, "dashboardLayout", &huge)).is_err());
+}

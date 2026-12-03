@@ -1,0 +1,145 @@
+/* Dashboard widgets and the customise mode. */
+
+.dash-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin: calc(var(--s-2) * -1) 0 var(--s-3);
+  min-height: 30px;
+}
+.dash-toolbar .faint {
+  margin-right: auto;
+  font-size: var(--fs-sm);
+}
+
+.dash-grid {
+  align-items: start;
+}
+.widget {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--r-panel);
+  transition:
+    opacity var(--dur-1),
+    transform var(--dur-2) var(--ease-out, ease);
+}
+.widget--wide {
+  grid-column: 1 / -1;
+}
+.widget .quick-notes {
+  grid-column: auto;
+}
+.widget__body > .panel {
+  height: 100%;
+}
+.dash-grid--editing .widget {
+  outline: 1.5px dashed var(--line-strong);
+  outline-offset: 4px;
+  cursor: grab;
+}
+.dash-grid--editing .widget__body {
+  opacity: 0.72;
+  pointer-events: none;
+}
+.widget--dragging {
+  opacity: 0.4;
+}
+.widget__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.widget__bar span {
+  margin-right: auto;
+}
+.widget__grip {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+}
+.dash-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+/* Pinned tiles inside their widget */
+.widget .pinned-strip {
+  margin: 0;
+}
+.widget .pinned-tile {
+  background: var(--glass-thin);
+  border: 1px solid var(--line);
+}
+
+/* Week */
+.week-widget__figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+.week-widget__figures div {
+  display: grid;
+  gap: 2px;
+}
+.week-widget__figures strong {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.week-widget__figures span {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-2);
+  height: 84px;
+}
+.week-bars__day {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 4px;
+}
+.week-bars__bar {
+  align-self: end;
+  width: min(26px, 100%);
+  border-radius: 5px 5px 3px 3px;
+  background: color-mix(in srgb, var(--lagoon) 45%, var(--line-strong));
+  transition: height var(--dur-2) var(--ease-out, ease);
+}
+.week-bars__day.is-today .week-bars__bar {
+  background: var(--ember);
+}
+.week-bars__label {
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: capitalize;
+}
+.week-bars__day.is-today .week-bars__label {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.deadline-chip {
+  flex: none;
+  min-width: 74px;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget,
+  .week-bars__bar {
+    transition: none;
+  }
+}
