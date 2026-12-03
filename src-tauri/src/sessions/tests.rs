@@ -116,3 +116,24 @@ fn recent_sessions_for_dashboard() {
     assert_eq!(list.len(), 1);
     assert_eq!(list[0].project_name, "Alpha");
 }
+
+#[test]
+fn set_next_action_targets_the_session_the_resume_card_reads() {
+    let db = Db::open_in_memory().unwrap();
+    let dir = tempdir().unwrap();
+    let p = project(&db, dir.path(), "A");
+    assert!(db.with(|c| set_next_action(c, &p.id, "x")).is_err());
+    let s = db.with(|c| start(c, &p.id)).unwrap();
+    db.with(|c| end(c, &s.id, None, None)).unwrap();
+    db.with(|c| set_next_action(c, &p.id, "  Écrire les tests  "))
+        .unwrap();
+    let r = db.with(|c| resume_summary(c, &p.id)).unwrap();
+    assert_eq!(r.next_action.as_deref(), Some("Écrire les tests"));
+    // With a session running, it goes to that session and survives its end.
+    let s2 = db.with(|c| start(c, &p.id)).unwrap();
+    db.with(|c| set_next_action(c, &p.id, "Publier")).unwrap();
+    db.with(|c| end(c, &s2.id, Some("fini"), None)).unwrap();
+    let r = db.with(|c| resume_summary(c, &p.id)).unwrap();
+    assert_eq!(r.next_action.as_deref(), Some("Publier"));
+    assert!(db.with(|c| set_next_action(c, &p.id, "   ")).is_err());
+}

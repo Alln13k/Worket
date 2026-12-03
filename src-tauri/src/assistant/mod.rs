@@ -5,6 +5,7 @@
 
 pub mod keys;
 pub mod store;
+pub mod tools;
 
 #[cfg(test)]
 mod tests;

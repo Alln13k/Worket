@@ -191,6 +191,23 @@ pub fn end(
     get(c, session_id)
 }
 
+/// Records the project's next step on the running session, or else on the
+/// last ended one (the one the resume card reads).
+pub fn set_next_action(c: &Connection, project_id: &str, text: &str) -> AppResult<()> {
+    let text = clean(Some(text)).ok_or_else(|| AppError::invalid("La prochaine étape est vide"))?;
+    let target = match active(c, project_id)? {
+        Some(s) => s,
+        None => last_ended(c, project_id)?.ok_or_else(|| {
+            AppError::invalid("Aucune session pour ce projet : démarrez-en une d'abord")
+        })?,
+    };
+    c.execute(
+        "UPDATE sessions SET next_action=?2 WHERE id=?1",
+        params![target.id, text],
+    )?;
+    Ok(())
+}
+
 /// Closes sessions left open by a crash at their last recorded activity.
 pub fn close_dangling(c: &Connection) -> AppResult<usize> {
     Ok(c.execute(

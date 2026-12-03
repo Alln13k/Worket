@@ -76,7 +76,10 @@ pub fn get(c: &Connection, id: &str) -> AppResult<Conversation> {
 }
 
 /// Conversations of one project, or the global ones when `project_id` is None.
-pub fn list_conversations(c: &Connection, project_id: Option<&str>) -> AppResult<Vec<Conversation>> {
+pub fn list_conversations(
+    c: &Connection,
+    project_id: Option<&str>,
+) -> AppResult<Vec<Conversation>> {
     let sql = format!(
         "SELECT {COLS} FROM assistant_conversations WHERE project_id IS ?1 ORDER BY updated_at DESC LIMIT 50"
     );
