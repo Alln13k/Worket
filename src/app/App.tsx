@@ -10,6 +10,8 @@ import { SettingsPage } from "@/features/settings/SettingsPage";
 import { CommandPalette } from "@/features/search/CommandPalette";
 import { CloseGuard } from "@/features/sessions/CloseGuard";
 import { AssistantPanel } from "@/features/assistant/AssistantPanel";
+import { MyWorkPage } from "@/features/tasks/MyWorkPage";
+import { QuickTaskDialog } from "@/features/tasks/QuickTaskDialog";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
 import { useAppearance } from "./useAppearance";
@@ -25,7 +27,11 @@ function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const ui = useUi.getState();
-      if (e.ctrlKey && e.key.toLowerCase() === "k") {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        const m = /^#\/projects\/([^/?]+)/.exec(window.location.hash);
+        ui.setQuickTask({ projectId: m ? decodeURIComponent(m[1]) : null });
+      } else if (e.ctrlKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         ui.setPaletteOpen(!ui.paletteOpen);
       } else if (e.ctrlKey && e.key.toLowerCase() === "n") {
@@ -70,6 +76,7 @@ function Shell() {
         onSaved={(p) => navigate(`/projects/${p.id}`)}
       />
       <CommandPalette />
+      <QuickTaskDialog />
       <CloseGuard />
       <ToastHost />
       <ConfirmHost />
@@ -82,6 +89,7 @@ const router = createHashRouter([
     element: <Shell />,
     children: [
       { path: "/", element: <Dashboard /> },
+      { path: "/work", element: <MyWorkPage /> },
       { path: "/projects", element: <ProjectsPage /> },
       { path: "/projects/:id", element: <WorkspacePage /> },
       { path: "/settings", element: <SettingsPage /> },

@@ -1,6 +1,6 @@
 import { NavLink, useMatch } from "react-router-dom";
-import { Bot, FolderKanban, Home, Plus, Search, Settings as SettingsIcon } from "lucide-react";
-import { useProjects, useSettings } from "@/lib/queries";
+import { Bot, CheckSquare, FolderKanban, Home, Plus, Search, Settings as SettingsIcon } from "lucide-react";
+import { useProjects, useSettings, useTaskCounts } from "@/lib/queries";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
 import { Button } from "@/components/Button";
 import { UpdateBanner } from "@/features/updater/UpdateBanner";
@@ -19,6 +19,8 @@ export function Sidebar() {
   const match = useMatch("/projects/:id");
   const live = all.filter((p) => sessions[p.id] && !p.pinned);
   const { data: settings } = useSettings();
+  const { data: counts } = useTaskCounts();
+  const urgent = (counts?.overdue ?? 0) + (counts?.today ?? 0);
   const mac = (settings?.windowControls ?? "mac") === "mac";
 
   return (
@@ -41,6 +43,14 @@ export function Sidebar() {
       <nav className="nav" aria-label="Navigation principale">
         <NavLink to="/" end>
           <Home /> Accueil
+        </NavLink>
+        <NavLink to="/work" end>
+          <CheckSquare /> Mon travail
+          {urgent > 0 && (
+            <span className={`nav-count ${counts?.overdue ? "nav-count--late" : ""}`} title={`${counts?.overdue ?? 0} en retard, ${counts?.today ?? 0} pour aujourd'hui`}>
+              {urgent}
+            </span>
+          )}
         </NavLink>
         <NavLink to="/projects" end>
           <FolderKanban /> Projets

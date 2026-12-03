@@ -1,7 +1,7 @@
 // Server-state hooks (TanStack Query). Query keys are centralised in `qk`.
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { ipc } from "./ipc";
-import type { AppError, ProjectFilter } from "./types";
+import type { AppError, ProjectFilter, TaskFilter } from "./types";
 import { toast } from "@/app/store";
 
 export const qk = {
@@ -22,7 +22,30 @@ export const qk = {
   settings: ["settings"] as const,
   backups: ["backups"] as const,
   categories: ["categories"] as const,
+  tasks: (f?: TaskFilter) => ["tasks", f ?? {}] as const,
+  taskCounts: ["tasks", "counts"] as const,
 };
+
+export function useTasks(filter?: TaskFilter, enabled = true) {
+  return useQuery({ queryKey: qk.tasks(filter), queryFn: () => ipc.taskList(filter), enabled });
+}
+export function useTaskCounts() {
+  return useQuery({ queryKey: qk.taskCounts, queryFn: ipc.taskCounts, refetchInterval: 60_000 });
+}
+
+/** Tasks feed projects (progress, health) and activity: refresh all of them. */
+export function useInvalidateTasks() {
+  const qc = useQueryClient();
+  return (projectId?: string | null) => {
+    qc.invalidateQueries({ queryKey: ["tasks"] });
+    qc.invalidateQueries({ queryKey: ["projects"] });
+    if (projectId) {
+      qc.invalidateQueries({ queryKey: qk.project(projectId) });
+      qc.invalidateQueries({ queryKey: qk.activity(projectId) });
+      qc.invalidateQueries({ queryKey: qk.resume(projectId) });
+    }
+  };
+}
 
 export function useProjects(filter?: ProjectFilter) {
   return useQuery({ queryKey: qk.projects(filter), queryFn: () => ipc.projectList(filter) });

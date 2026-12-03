@@ -20,6 +20,13 @@ export interface Project {
   tags: string[];
   rootExists: boolean;
   openObjectives: number;
+  priority: Priority;
+  deadline: string | null;
+  favorite: boolean;
+  /** Top-level tasks only. */
+  tasksTotal: number;
+  tasksDone: number;
+  tasksOverdue: number;
 }
 
 export interface ProjectInput {
@@ -291,3 +298,67 @@ export type AgentEvent =
   | { type: "pending"; action: PendingAction }
   | { type: "done" }
   | { type: "error"; message: string };
+
+// ---------- tasks ----------
+
+export type TaskStatus = "todo" | "doing" | "done";
+export type Priority = "low" | "normal" | "high" | "critical";
+export type Recurrence = "daily" | "weekly" | "monthly";
+
+export interface Task {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  parentId: string | null;
+  title: string;
+  notes: string | null;
+  status: TaskStatus;
+  priority: Priority;
+  /** YYYY-MM-DD */
+  dueDate: string | null;
+  startDate: string | null;
+  recurrence: Recurrence | null;
+  estimateMin: number | null;
+  spentSecs: number;
+  timerStartedAt: string | null;
+  dependsOn: string | null;
+  blocked: boolean;
+  tags: string[];
+  position: number;
+  subtasksTotal: number;
+  subtasksDone: number;
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string | null;
+}
+
+export interface TaskInput {
+  projectId?: string | null;
+  parentId?: string | null;
+  title: string;
+  notes?: string | null;
+  status?: TaskStatus | null;
+  priority?: Priority | null;
+  dueDate?: string | null;
+  startDate?: string | null;
+  recurrence?: Recurrence | null;
+  estimateMin?: number | null;
+  dependsOn?: string | null;
+  tags: string[];
+}
+
+export interface TaskFilter {
+  projectId?: string | null;
+  parentId?: string | null;
+  includeDone?: boolean;
+  dueBefore?: string | null;
+  query?: string | null;
+  limit?: number;
+}
+
+export interface TaskCounts {
+  overdue: number;
+  today: number;
+  doing: number;
+  open: number;
+}

@@ -5,6 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import {
   Activity,
   Bookmark,
+  CheckSquare,
   ChevronDown,
   Dna,
   FolderTree,
@@ -41,10 +42,12 @@ import { ActivityTab } from "./ActivityTab";
 import { DnaTab } from "./DnaTab";
 import { AssistantToggle } from "@/features/assistant/AssistantPanel";
 import { SessionsTab } from "./SessionsTab";
+import { TasksTab } from "@/features/tasks/TasksTab";
 
-type TabKey = "overview" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
+type TabKey = "overview" | "tasks" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
 const TABS: TabDef<TabKey>[] = [
   { key: "overview", label: "Vue d'ensemble", icon: <LayoutGrid /> },
+  { key: "tasks", label: "Tâches", icon: <CheckSquare /> },
   { key: "files", label: "Fichiers", icon: <FolderTree /> },
   { key: "notes", label: "Notes", icon: <StickyNote /> },
   { key: "resources", label: "Ressources", icon: <Link2 /> },
@@ -205,6 +208,7 @@ export function WorkspacePage() {
 
       <div className="ws-body" key={tab}>
         {tab === "overview" && <OverviewTab project={project} onOpenFile={openFile} onTab={setTab} />}
+        {tab === "tasks" && <TasksTab project={project} />}
         {tab === "files" &&
           (project.rootExists ? (
             <FilesTab project={project} initialFile={file} />

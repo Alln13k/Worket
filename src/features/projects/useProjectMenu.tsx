@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { Archive, ArchiveRestore, Copy, FolderSearch, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, FolderSearch, Pencil, Pin, PinOff, Star, StarOff, Trash2 } from "lucide-react";
 import { ipc } from "@/lib/ipc";
 import { useInvalidateProject } from "@/lib/queries";
 import type { MenuEntry } from "@/components/Menu";
@@ -28,6 +28,11 @@ export function useProjectMenu() {
       label: p.pinned ? "Retirer des épinglés" : "Épingler",
       icon: p.pinned ? <PinOff /> : <Pin />,
       onSelect: () => run(() => ipc.projectSetPinned(p.id, !p.pinned).then(() => invalidate(p.id))),
+    },
+    {
+      label: p.favorite ? "Retirer des favoris" : "Ajouter aux favoris",
+      icon: p.favorite ? <StarOff /> : <Star />,
+      onSelect: () => run(() => ipc.projectSetFavorite(p.id, !p.favorite).then(() => invalidate(p.id))),
     },
     { label: "Modifier", icon: <Pencil />, onSelect: () => setEditing(p) },
     {
@@ -82,7 +87,7 @@ export function useProjectMenu() {
         const ok = await confirm({
           title: `Retirer « ${p.name} » ?`,
           message:
-            "Les notes, objectifs, sessions et le DNA de ce projet seront supprimés de Worket. Le dossier et ses fichiers ne sont pas touchés. Une sauvegarde quotidienne permet de revenir en arrière depuis les réglages.",
+            "Les notes, tâches, objectifs, sessions et le DNA de ce projet seront supprimés de Worket. Le dossier et ses fichiers ne sont pas touchés. Une sauvegarde quotidienne permet de revenir en arrière depuis les réglages.",
           confirmLabel: "Retirer le projet",
           danger: true,
         });

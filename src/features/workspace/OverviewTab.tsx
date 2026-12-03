@@ -7,8 +7,9 @@ import { activityLabel, dirName, fileName, relativeTime } from "@/lib/format";
 import { IconButton } from "@/components/Button";
 import type { AppError, Objective, Project } from "@/lib/types";
 import { toast } from "@/app/store";
+import { ProjectSteer } from "./ProjectSteer";
 
-type Tab = "overview" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
+type Tab = "overview" | "tasks" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
 
 export function OverviewTab({
   project,
@@ -34,6 +35,7 @@ export function OverviewTab({
             ))}
           </div>
         )}
+        <ProjectSteer project={project} onAllTasks={() => onTab("tasks")} />
         <Objectives projectId={project.id} />
         {r?.nextAction && (
           <section className="panel glass">

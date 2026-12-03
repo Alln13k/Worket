@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, FolderKanban, MoreHorizontal, Plus, Search } from "lucide-react";
+import { AlertTriangle, FolderKanban, MoreHorizontal, Plus, Search, Star } from "lucide-react";
 import { useProjects } from "@/lib/queries";
 import { relativeTime, STATUS_LABELS } from "@/lib/format";
 import type { ProjectStatus } from "@/lib/types";
@@ -13,8 +13,9 @@ import { useMenu } from "@/components/Menu";
 import { useUi } from "@/app/store";
 import { useProjectMenu } from "./useProjectMenu";
 import { ProjectDialog } from "./ProjectDialog";
+import { ProjectHealth } from "./ProjectHealth";
 
-type View = "all" | ProjectStatus | "archived";
+type View = "all" | "favorites" | ProjectStatus | "archived";
 
 export function ProjectsPage() {
   const [view, setView] = useState<View>("all");
@@ -28,7 +29,12 @@ export function ProjectsPage() {
   const setCreateOpen = useUi((s) => s.setCreateOpen);
 
   const shown = useMemo(
-    () => (view === "all" || view === "archived" ? projects : projects.filter((p) => p.status === view)),
+    () =>
+      view === "all" || view === "archived"
+        ? projects
+        : view === "favorites"
+          ? projects.filter((p) => p.favorite)
+          : projects.filter((p) => p.status === view),
     [projects, view],
   );
 
@@ -51,6 +57,7 @@ export function ProjectsPage() {
           onChange={setView}
           tabs={[
             { key: "all", label: "Tous" },
+            { key: "favorites", label: "Favoris" },
             ...(["active", "idea", "paused", "done"] as ProjectStatus[]).map((s) => ({ key: s, label: STATUS_LABELS[s] })),
             { key: "archived", label: "Archivés" },
           ]}
@@ -102,6 +109,7 @@ export function ProjectsPage() {
                 <div className="project-row__main">
                   <div className="project-row__name">
                     <span className="truncate">{p.name}</span>
+                    {p.favorite && <Star className="fav-star" aria-label="Favori" />}
                     {sessions[p.id] && <span className="live-dot" title="Session en cours" />}
                   </div>
                   <div className="project-row__sub truncate">
@@ -122,6 +130,7 @@ export function ProjectsPage() {
                     </span>
                   ))}
                 </div>
+                <ProjectHealth project={p} />
                 <StatusPill status={p.status} />
                 <span className="project-row__when faint">
                   {p.lastOpenedAt ? relativeTime(p.lastOpenedAt) : "jamais ouvert"}
