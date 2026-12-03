@@ -45,6 +45,7 @@ fn init_state(app: &tauri::App) -> Result<AppState, Box<dyn std::error::Error>> 
         db,
         data_dir,
         watchers: WatcherRegistry::default(),
+        assistant: assistant::commands::AssistantState::new(),
     };
     daily_backup(&state);
     Ok(state)
@@ -71,6 +72,8 @@ fn daily_backup(state: &AppState) {
 }
 
 pub fn run() {
+    // reqwest is built without a bundled crypto provider: use ring for TLS.
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let mut builder = tauri::Builder::default();
 
     #[cfg(desktop)]
@@ -141,6 +144,18 @@ pub fn run() {
             filesystem::commands::fs_write_text,
             filesystem::commands::fs_search,
             filesystem::commands::fs_mark_opened,
+            assistant::commands::assistant_providers,
+            assistant::commands::assistant_key_set,
+            assistant::commands::assistant_key_delete,
+            assistant::commands::assistant_models,
+            assistant::commands::assistant_test,
+            assistant::commands::assistant_conversations,
+            assistant::commands::assistant_conversation,
+            assistant::commands::assistant_new,
+            assistant::commands::assistant_delete,
+            assistant::commands::assistant_send,
+            assistant::commands::assistant_resolve,
+            assistant::commands::assistant_cancel,
             applications::commands::apps_list,
             applications::commands::apps_detect,
             applications::commands::apps_save,

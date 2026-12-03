@@ -5,7 +5,7 @@ pub mod anthropic;
 pub mod openai;
 pub mod sse;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::assistant::tools::ToolDef;
@@ -150,7 +150,7 @@ pub enum StreamEvent {
     Error(String),
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ToolCall {
     pub id: String,
     pub name: String,

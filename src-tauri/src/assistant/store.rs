@@ -49,6 +49,8 @@ fn row(r: &Row) -> rusqlite::Result<Conversation> {
     })
 }
 
+pub const DEFAULT_TITLE: &str = "Nouvelle conversation";
+
 pub fn create_conversation(
     c: &Connection,
     project_id: Option<&str>,
@@ -59,8 +61,8 @@ pub fn create_conversation(
     let t = now();
     c.execute(
         "INSERT INTO assistant_conversations(id, project_id, provider, model, title, created_at, updated_at)
-         VALUES(?1, ?2, ?3, ?4, 'Nouvelle conversation', ?5, ?5)",
-        params![id, project_id, provider, model, t],
+         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?6)",
+        params![id, project_id, provider, model, DEFAULT_TITLE, t],
     )?;
     get(c, &id)
 }

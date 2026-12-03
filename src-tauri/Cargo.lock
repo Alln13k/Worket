@@ -5548,6 +5548,7 @@ dependencies = [
  "tauri-plugin-window-state",
  "tempfile",
  "thiserror 2.0.21",
+ "tokio",
  "trash",
  "uuid",
  "walkdir",
