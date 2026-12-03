@@ -19,6 +19,7 @@ pub mod runner;
 pub mod search;
 pub mod sessions;
 pub mod settings;
+pub mod snippets;
 pub mod state;
 pub mod stats;
 pub mod system;
@@ -183,6 +184,10 @@ pub fn run() {
             runner::commands::profile_stop,
             runner::commands::profile_active,
             git::git_info,
+            snippets::snippet_list,
+            snippets::snippet_save,
+            snippets::snippet_delete,
+            snippets::snippet_used,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,

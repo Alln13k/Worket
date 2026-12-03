@@ -260,6 +260,12 @@ export const ipc = {
   profileStop: (id: string) => call<number>("profile_stop", { id }),
   profileActive: () => call<T.ProfileRun[]>("profile_active"),
   gitInfo: (projectId: string) => call<T.GitInfo>("git_info", { projectId }),
+  snippetList: (projectId: string | null, query?: string) =>
+    call<T.Snippet[]>("snippet_list", { projectId, query: query ?? null }),
+  snippetSave: (id: string | null, input: T.SnippetInput) =>
+    call<T.Snippet>("snippet_save", { id, input }),
+  snippetDelete: (id: string) => call<void>("snippet_delete", { id }),
+  snippetUsed: (id: string) => call<void>("snippet_used", { id }),
 
   // assistant (API keys go in, never come back)
   aiProviders: () => call<T.ProviderInfo[]>("assistant_providers"),

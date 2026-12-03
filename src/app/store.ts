@@ -100,13 +100,11 @@ export const toast = {
   success: (message: string) =>
     useUi.getState().pushToast({ kind: "success", message }),
   error: (e: AppError | string, action?: Toast["action"]) =>
-    useUi
-      .getState()
-      .pushToast({
-        kind: "error",
-        message: typeof e === "string" ? e : e.message,
-        action,
-      }),
+    useUi.getState().pushToast({
+      kind: "error",
+      message: typeof e === "string" ? e : e.message,
+      action,
+    }),
 };
 
 export function confirm(

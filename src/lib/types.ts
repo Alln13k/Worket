@@ -614,3 +614,23 @@ export interface GitInfo {
   commits: GitCommit[];
   remote: string | null;
 }
+
+export interface Snippet {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  title: string;
+  language: string;
+  body: string;
+  description: string;
+  uses: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface SnippetInput {
+  title: string;
+  language: string;
+  body: string;
+  description: string;
+  projectId: string | null;
+}

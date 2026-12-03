@@ -308,6 +308,21 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX launch_profiles_project ON launch_profiles(project_id);
     "#,
+    // v6: snippet library (global when project_id is NULL).
+    r#"
+    CREATE TABLE snippets (
+        id          TEXT PRIMARY KEY,
+        project_id  TEXT REFERENCES projects(id) ON DELETE CASCADE,
+        title       TEXT NOT NULL,
+        language    TEXT NOT NULL DEFAULT '',
+        body        TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        uses        INTEGER NOT NULL DEFAULT 0,
+        created_at  TEXT NOT NULL,
+        updated_at  TEXT NOT NULL
+    );
+    CREATE INDEX snippets_project ON snippets(project_id, updated_at);
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

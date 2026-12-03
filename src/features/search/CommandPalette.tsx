@@ -213,6 +213,14 @@ export function CommandPalette() {
         run: () => go("/projects"),
       },
       {
+        id: "snippets",
+        group: "Aller à",
+        icon: <Code2 />,
+        title: "Snippets",
+        keywords: "code commandes bouts reutilisables",
+        run: () => go("/snippets"),
+      },
+      {
         id: "processes",
         group: "Aller à",
         icon: <Activity />,
