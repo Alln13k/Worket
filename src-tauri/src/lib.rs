@@ -11,6 +11,7 @@ pub mod devenv;
 pub mod error;
 pub mod filesystem;
 pub mod git;
+pub mod graph;
 pub mod ideas;
 pub mod notes;
 pub mod project_dna;
@@ -186,6 +187,9 @@ pub fn run() {
             runner::commands::profile_stop,
             runner::commands::profile_active,
             git::git_info,
+            graph::graph_data,
+            graph::graph_link_add,
+            graph::graph_link_delete,
             snippets::snippet_list,
             snippets::snippet_save,
             snippets::snippet_delete,

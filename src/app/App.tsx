@@ -21,6 +21,7 @@ import { TaskDetail } from "@/features/tasks/TaskDetail";
 import { IdeasPage } from "@/features/ideas/IdeasPage";
 import { ProcessesPage } from "@/features/dev/ProcessesPage";
 import { SnippetsPage } from "@/features/snippets/SnippetsPage";
+import { GraphPage } from "@/features/graph/GraphPage";
 import { QuickIdeaDialog } from "@/features/ideas/QuickIdea";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
@@ -127,6 +128,7 @@ const router = createHashRouter([
       { path: "/ideas", element: <IdeasPage /> },
       { path: "/processes", element: <ProcessesPage /> },
       { path: "/snippets", element: <SnippetsPage /> },
+      { path: "/graph", element: <GraphPage /> },
       { path: "/projects/:id", element: <WorkspacePage /> },
       { path: "/settings", element: <SettingsPage /> },
     ],

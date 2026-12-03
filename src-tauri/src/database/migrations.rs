@@ -337,6 +337,16 @@ const MIGRATIONS: &[&str] = &[
         UNIQUE(project_id, provider, target_id)
     );
     "#,
+    // v8: links the user draws between graph elements (ids like "p:<project>").
+    r#"
+    CREATE TABLE graph_links (
+        id         TEXT PRIMARY KEY,
+        source     TEXT NOT NULL,
+        target     TEXT NOT NULL,
+        label      TEXT,
+        created_at TEXT NOT NULL
+    );
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

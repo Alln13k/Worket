@@ -12,6 +12,7 @@ import "./design/tasks.css";
 import "./design/ideas.css";
 import "./design/dashboard.css";
 import "./design/dev.css";
+import "./design/graph.css";
 import { App } from "./app/App";
 
 // The native context menu (reload, inspect) is not part of the product.

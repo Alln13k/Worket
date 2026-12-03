@@ -260,6 +260,10 @@ export const ipc = {
   profileStop: (id: string) => call<number>("profile_stop", { id }),
   profileActive: () => call<T.ProfileRun[]>("profile_active"),
   gitInfo: (projectId: string) => call<T.GitInfo>("git_info", { projectId }),
+  graphData: () => call<T.GraphData>("graph_data"),
+  graphLinkAdd: (source: string, target: string, label: string | null) =>
+    call<string>("graph_link_add", { source, target, label }),
+  graphLinkDelete: (id: string) => call<void>("graph_link_delete", { id }),
   snippetList: (projectId: string | null, query?: string) =>
     call<T.Snippet[]>("snippet_list", { projectId, query: query ?? null }),
   snippetSave: (id: string | null, input: T.SnippetInput) =>

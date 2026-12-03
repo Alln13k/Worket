@@ -682,3 +682,46 @@ export interface LinkDeployments {
   deployments: Deployment[];
   error: string | null;
 }
+
+export type GraphNodeKind =
+  | "project"
+  | "idea"
+  | "task"
+  | "note"
+  | "resource"
+  | "snippet"
+  | "tech"
+  | "tag"
+  | "service"
+  | "repo";
+export type GraphEdgeKind =
+  | "tech"
+  | "tag"
+  | "service"
+  | "repo"
+  | "item"
+  | "depends"
+  | "manual";
+
+export interface GraphNode {
+  id: string;
+  kind: GraphNodeKind;
+  label: string;
+  detail: string | null;
+  projectId: string | null;
+  color: string | null;
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  kind: GraphEdgeKind;
+  label: string | null;
+  manual: boolean;
+}
+
+export interface GraphData {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}

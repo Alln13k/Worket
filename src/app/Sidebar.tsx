@@ -2,6 +2,7 @@ import { NavLink, useMatch } from "react-router-dom";
 import {
   Activity,
   Code2,
+  Network,
   Bot,
   CheckSquare,
   FolderKanban,
@@ -91,6 +92,9 @@ export function Sidebar() {
         </NavLink>
         <NavLink to="/snippets" end>
           <Code2 /> Snippets
+        </NavLink>
+        <NavLink to="/graph" end>
+          <Network /> Graphe
         </NavLink>
         {running.length > 0 && (
           <NavLink to="/processes" end>

@@ -74,7 +74,7 @@ State at 1.0.0 (release notes: `docs/releases/1.0.0.md`).
 | 9 | History + snapshots | Not done (activity timeline only) |
 | 10 | Services hub | Partial: provider accounts with tokens in the OS keychain; no per-project environments or reachability test |
 | 11 | Deployments | Partial: live status and history for Vercel, Netlify, GitHub Actions; no logs, no redeploy (read-only on purpose) |
-| 12 | Graph | Not done |
+| 12 | Graph | Done after 1.0.0: views, discoveries, expand, search, manual links (`graph_links`, migration v8) |
 | 13 | AI developer tools + approved `run_command` | Done |
 | 14 | UI pass | Partial: project list alignment, scrollable sub-nav, process indicators |
 | 15 | 1.0.0 | Versions bumped, release notes written |

@@ -1,0 +1,340 @@
+/* Ecosystem graph. Kind colours are local: they encode data, not brand. */
+.graph-page {
+  --g-project: #6d5dfc;
+  --g-tech: #0e9f8a;
+  --g-tag: #c27c0e;
+  --g-service: #d64f8a;
+  --g-repo: #3a4150;
+  --g-idea: #e0a100;
+  --g-task: #7a8494;
+  --g-note: #2f80ed;
+  --g-resource: #5b9bd5;
+  --g-snippet: #8b5cf6;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 20px 24px 24px;
+  gap: 12px;
+}
+.graph-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--r-panel);
+}
+.graph-search {
+  margin-left: auto;
+}
+.graph-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 /
+      22px 22px,
+    var(--glass-thin, transparent);
+  border: 1px solid var(--line);
+}
+.graph-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.graph-svg:active {
+  cursor: grabbing;
+}
+.graph-svg--linking .gnode {
+  cursor: crosshair;
+}
+
+.gedge {
+  stroke-width: 1.4;
+  stroke-opacity: 0.55;
+  transition: stroke-opacity 0.2s;
+}
+.gedge--tech {
+  stroke: var(--g-tech);
+}
+.gedge--tag {
+  stroke: var(--g-tag);
+  stroke-dasharray: 2 3;
+}
+.gedge--service {
+  stroke: var(--g-service);
+}
+.gedge--repo {
+  stroke: var(--g-repo);
+}
+.gedge--item {
+  stroke: var(--lagoon);
+  stroke-opacity: 0.3;
+  stroke-width: 1;
+}
+.gedge--depends {
+  stroke: var(--g-project);
+  stroke-width: 2.2;
+  stroke-opacity: 0.8;
+}
+.gedge--manual {
+  stroke: var(--ember);
+  stroke-width: 3;
+  stroke-dasharray: 7 4;
+  stroke-opacity: 0.9;
+}
+.gedge.is-dim {
+  stroke-opacity: 0.07;
+}
+.gedge-hit {
+  stroke: transparent;
+  stroke-width: 10;
+}
+.gedge-label,
+.gnode-label {
+  font: 500 11px var(--font-text);
+  fill: var(--ink);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.garrow {
+  fill: var(--g-project);
+}
+
+.gnode {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.gnode circle {
+  stroke: var(--canvas);
+  stroke-width: 2;
+}
+.gnode--project circle {
+  fill: var(--g-project);
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.18));
+}
+.gnode--project .gnode-label {
+  font-weight: 650;
+  font-size: 12.5px;
+}
+.gnode .gnode-ring {
+  fill: none;
+  stroke: var(--g-project);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.gnode.is-dim {
+  opacity: 0.18;
+}
+.gnode.is-sel circle:first-child {
+  stroke: var(--ember);
+  stroke-width: 3.5;
+}
+.gnode:hover circle:first-child {
+  stroke: var(--ember);
+}
+.gnode--tech circle,
+.gdot--tech {
+  fill: var(--g-tech);
+  background: var(--g-tech);
+}
+.gnode--tag circle,
+.gdot--tag {
+  fill: var(--g-tag);
+  background: var(--g-tag);
+}
+.gnode--service circle,
+.gdot--service {
+  fill: var(--g-service);
+  background: var(--g-service);
+}
+.gnode--repo circle,
+.gdot--repo {
+  fill: var(--g-repo);
+  background: var(--g-repo);
+}
+.gnode--idea circle,
+.gdot--idea {
+  fill: var(--g-idea);
+  background: var(--g-idea);
+}
+.gnode--task circle,
+.gdot--task {
+  fill: var(--g-task);
+  background: var(--g-task);
+}
+.gnode--note circle,
+.gdot--note {
+  fill: var(--g-note);
+  background: var(--g-note);
+}
+.gnode--resource circle,
+.gdot--resource {
+  fill: var(--g-resource);
+  background: var(--g-resource);
+}
+.gnode--snippet circle,
+.gdot--snippet {
+  fill: var(--g-snippet);
+  background: var(--g-snippet);
+}
+.gdot--project {
+  background: var(--g-project);
+}
+.gdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+
+.graph-zoom {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-control);
+}
+.graph-hint {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+}
+.graph-side {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: 290px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--r-panel);
+  font-size: var(--fs-sm);
+}
+.graph-side h4 {
+  margin: 14px 0 6px;
+  font-size: var(--fs-sm);
+}
+.graph-side h4:first-child {
+  margin-top: 0;
+}
+.graph-side__head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.graph-side__head div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.graph-side__detail {
+  margin: 8px 0 0;
+  word-break: break-word;
+}
+.graph-side__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.graph-side__tip {
+  margin-top: 14px;
+}
+.graph-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.graph-links li {
+  display: flex;
+  align-items: center;
+}
+.graph-links button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  border-radius: var(--r-control);
+  cursor: pointer;
+  font: inherit;
+}
+.graph-links button:hover {
+  background: var(--hover);
+}
+.graph-links button > span:not(.gdot) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.graph-links small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.graph-links button > span small {
+  margin-left: 0;
+}
+.graph-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+.graph-filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.graph-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 1000px) {
+  .graph-side {
+    width: 240px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gnode,
+  .gedge {
+    transition: none;
+  }
+}
