@@ -19,6 +19,7 @@ import { MyWorkPage } from "@/features/tasks/MyWorkPage";
 import { QuickTaskDialog } from "@/features/tasks/QuickTaskDialog";
 import { TaskDetail } from "@/features/tasks/TaskDetail";
 import { IdeasPage } from "@/features/ideas/IdeasPage";
+import { ProcessesPage } from "@/features/dev/ProcessesPage";
 import { QuickIdeaDialog } from "@/features/ideas/QuickIdea";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
@@ -123,6 +124,7 @@ const router = createHashRouter([
       { path: "/work", element: <MyWorkPage /> },
       { path: "/projects", element: <ProjectsPage /> },
       { path: "/ideas", element: <IdeasPage /> },
+      { path: "/processes", element: <ProcessesPage /> },
       { path: "/projects/:id", element: <WorkspacePage /> },
       { path: "/settings", element: <SettingsPage /> },
     ],

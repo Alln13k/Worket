@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Activity,
+  Code2,
   Bot,
   CheckSquare,
   Dna,
@@ -170,6 +172,16 @@ export function CommandPalette() {
         run: () => (close(), ui.setAssistantOpen(true)),
       },
     ];
+    if (hereProject) {
+      actions.push({
+        id: "dev-tab",
+        group: "Actions",
+        icon: <Code2 />,
+        title: `Commandes et profils de ${hereProject.name}`,
+        keywords: "developpement lancer dev build test serveur",
+        run: () => go(`/projects/${hereProject.id}?tab=dev`),
+      });
+    }
     const pages: Item[] = [
       {
         id: "home",
@@ -199,6 +211,14 @@ export function CommandPalette() {
         icon: <FolderKanban />,
         title: "Tous les projets",
         run: () => go("/projects"),
+      },
+      {
+        id: "processes",
+        group: "Aller à",
+        icon: <Activity />,
+        title: "Processus en cours",
+        keywords: "commandes serveurs arreter",
+        run: () => go("/processes"),
       },
       {
         id: "settings",

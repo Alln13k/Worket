@@ -64,9 +64,13 @@ export const useUi = create<UiState>((set, get) => ({
   pushToast: (t) => {
     const id = nextId++;
     set((s) => ({ toasts: [...s.toasts.slice(-3), { ...t, id }] }));
-    setTimeout(() => useUi.getState().dismissToast(id), t.kind === "error" ? 7000 : 4000);
+    setTimeout(
+      () => useUi.getState().dismissToast(id),
+      t.kind === "error" ? 7000 : 4000,
+    );
   },
-  dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  dismissToast: (id) =>
+    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setConfirm: (confirm) => set({ confirm }),
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   setCreateOpen: (createOpen) => set({ createOpen }),
@@ -74,7 +78,8 @@ export const useUi = create<UiState>((set, get) => ({
   setQuickTask: (quickTask) => set({ quickTask }),
   setQuickIdea: (quickIdea) => set({ quickIdea }),
   setOpenTask: (openTask) => set({ openTask }),
-  askAssistant: (assistantPrompt) => set({ assistantOpen: true, assistantPrompt }),
+  askAssistant: (assistantPrompt) =>
+    set({ assistantOpen: true, assistantPrompt }),
   takeAssistantPrompt: () => {
     const p = get().assistantPrompt;
     if (p) set({ assistantPrompt: null });
@@ -90,12 +95,24 @@ export const useUi = create<UiState>((set, get) => ({
 }));
 
 export const toast = {
-  info: (message: string, action?: Toast["action"]) => useUi.getState().pushToast({ kind: "info", message, action }),
-  success: (message: string) => useUi.getState().pushToast({ kind: "success", message }),
+  info: (message: string, action?: Toast["action"]) =>
+    useUi.getState().pushToast({ kind: "info", message, action }),
+  success: (message: string) =>
+    useUi.getState().pushToast({ kind: "success", message }),
   error: (e: AppError | string, action?: Toast["action"]) =>
-    useUi.getState().pushToast({ kind: "error", message: typeof e === "string" ? e : e.message, action }),
+    useUi
+      .getState()
+      .pushToast({
+        kind: "error",
+        message: typeof e === "string" ? e : e.message,
+        action,
+      }),
 };
 
-export function confirm(opts: Omit<ConfirmRequest, "resolve">): Promise<boolean> {
-  return new Promise((resolve) => useUi.getState().setConfirm({ ...opts, resolve }));
+export function confirm(
+  opts: Omit<ConfirmRequest, "resolve">,
+): Promise<boolean> {
+  return new Promise((resolve) =>
+    useUi.getState().setConfirm({ ...opts, resolve }),
+  );
 }

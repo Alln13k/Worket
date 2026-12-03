@@ -1,10 +1,26 @@
 import { NavLink, useMatch } from "react-router-dom";
-import { Bot, CheckSquare, FolderKanban, Home, Lightbulb, Plus, Search, Settings as SettingsIcon } from "lucide-react";
-import { useIdeas, useProjects, useSettings, useTaskCounts } from "@/lib/queries";
+import {
+  Activity,
+  Bot,
+  CheckSquare,
+  FolderKanban,
+  Home,
+  Lightbulb,
+  Plus,
+  Search,
+  Settings as SettingsIcon,
+} from "lucide-react";
+import {
+  useIdeas,
+  useProjects,
+  useSettings,
+  useTaskCounts,
+} from "@/lib/queries";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
 import { Button } from "@/components/Button";
 import { UpdateBanner } from "@/features/updater/UpdateBanner";
 import { useUi } from "./store";
+import { useActiveRuns } from "@/lib/runnerStore";
 import { WindowControls } from "./WindowControls";
 import icon from "../../assets/icon.svg";
 
@@ -22,6 +38,8 @@ export function Sidebar() {
   const { data: counts } = useTaskCounts();
   const urgent = (counts?.overdue ?? 0) + (counts?.today ?? 0);
   const { data: newIdeas = [] } = useIdeas({ status: "new" });
+  const running = useActiveRuns();
+  const runningIn = new Set(running.map((r) => r.projectId));
   const mac = (settings?.windowControls ?? "mac") === "mac";
 
   return (
@@ -48,7 +66,10 @@ export function Sidebar() {
         <NavLink to="/work" end>
           <CheckSquare /> Mon travail
           {urgent > 0 && (
-            <span className={`nav-count ${counts?.overdue ? "nav-count--late" : ""}`} title={`${counts?.overdue ?? 0} en retard, ${counts?.today ?? 0} pour aujourd'hui`}>
+            <span
+              className={`nav-count ${counts?.overdue ? "nav-count--late" : ""}`}
+              title={`${counts?.overdue ?? 0} en retard, ${counts?.today ?? 0} pour aujourd'hui`}
+            >
               {urgent}
             </span>
           )}
@@ -59,11 +80,25 @@ export function Sidebar() {
         <NavLink to="/ideas" end>
           <Lightbulb /> Idées
           {newIdeas.length > 0 && (
-            <span className="nav-count nav-count--quiet" title={`${newIdeas.length} idée(s) à trier`}>
+            <span
+              className="nav-count nav-count--quiet"
+              title={`${newIdeas.length} idée(s) à trier`}
+            >
               {newIdeas.length}
             </span>
           )}
         </NavLink>
+        {running.length > 0 && (
+          <NavLink to="/processes" end>
+            <Activity /> Processus
+            <span
+              className="nav-count nav-count--live"
+              title={`${running.length} processus lancé(s) par Worket`}
+            >
+              {running.length}
+            </span>
+          </NavLink>
+        )}
       </nav>
 
       {(pinned.length > 0 || live.length > 0) && (
@@ -72,7 +107,11 @@ export function Sidebar() {
             <>
               <div className="sidebar__label">En cours</div>
               {live.map((p) => (
-                <NavLink key={p.id} to={`/projects/${p.id}`} className="nav-project">
+                <NavLink
+                  key={p.id}
+                  to={`/projects/${p.id}`}
+                  className="nav-project"
+                >
                   <ProjectGlyph project={p} size="sm" />
                   <span className="truncate">{p.name}</span>
                   <span className="live-dot" title="Session en cours" />
@@ -82,7 +121,10 @@ export function Sidebar() {
           )}
           {pinned.length > 0 && (
             <>
-              <div className="sidebar__label" style={{ marginTop: live.length ? 12 : 0 }}>
+              <div
+                className="sidebar__label"
+                style={{ marginTop: live.length ? 12 : 0 }}
+              >
                 Épinglés
               </div>
               {pinned.map((p) => (
@@ -93,7 +135,13 @@ export function Sidebar() {
                 >
                   <ProjectGlyph project={p} size="sm" />
                   <span className="truncate">{p.name}</span>
-                  {sessions[p.id] && <span className="live-dot" title="Session en cours" />}
+                  {sessions[p.id] ? (
+                    <span className="live-dot" title="Session en cours" />
+                  ) : (
+                    runningIn.has(p.id) && (
+                      <span className="run-dot" title="Une commande tourne" />
+                    )
+                  )}
                 </NavLink>
               ))}
             </>
@@ -103,11 +151,19 @@ export function Sidebar() {
 
       <div className="sidebar__foot">
         <UpdateBanner />
-        <Button variant="primary" icon={<Plus />} onClick={() => setCreateOpen(true)}>
+        <Button
+          variant="primary"
+          icon={<Plus />}
+          onClick={() => setCreateOpen(true)}
+        >
           Nouveau projet
         </Button>
         <nav className="nav">
-          <button className={`nav-btn ${assistantOpen ? "active" : ""}`} aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}>
+          <button
+            className={`nav-btn ${assistantOpen ? "active" : ""}`}
+            aria-pressed={assistantOpen}
+            onClick={() => setAssistantOpen(!assistantOpen)}
+          >
             <Bot /> <span>Assistant</span>
             <span className="kbd">Ctrl</span>
             <span className="kbd">J</span>
