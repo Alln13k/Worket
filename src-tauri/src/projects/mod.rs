@@ -115,10 +115,10 @@ fn set_tags(c: &Connection, project_id: &str, tags: &[String]) -> AppResult<()> 
     prune_tags(c)
 }
 
-/// Removes tags no project and no task uses any more.
+/// Removes tags no project, task or idea uses any more.
 pub fn prune_tags(c: &Connection) -> AppResult<()> {
     c.execute(
-        "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM project_tags UNION SELECT tag_id FROM task_tags)",
+        "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM project_tags UNION SELECT tag_id FROM task_tags UNION SELECT tag_id FROM idea_tags)",
         [],
     )?;
     Ok(())

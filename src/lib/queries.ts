@@ -1,7 +1,7 @@
 // Server-state hooks (TanStack Query). Query keys are centralised in `qk`.
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { ipc } from "./ipc";
-import type { AppError, ProjectFilter, TaskFilter } from "./types";
+import type { AppError, IdeaFilter, ProjectFilter, TaskFilter } from "./types";
 import { toast } from "@/app/store";
 
 export const qk = {
@@ -24,7 +24,20 @@ export const qk = {
   categories: ["categories"] as const,
   tasks: (f?: TaskFilter) => ["tasks", f ?? {}] as const,
   taskCounts: ["tasks", "counts"] as const,
+  ideas: (f?: IdeaFilter) => ["ideas", f ?? {}] as const,
 };
+
+export function useIdeas(filter?: IdeaFilter) {
+  return useQuery({ queryKey: qk.ideas(filter), queryFn: () => ipc.ideaList(filter) });
+}
+export function useInvalidateIdeas() {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: ["ideas"] });
+    qc.invalidateQueries({ queryKey: ["tasks"] });
+    qc.invalidateQueries({ queryKey: ["projects"] });
+  };
+}
 
 export function useTasks(filter?: TaskFilter, enabled = true) {
   return useQuery({ queryKey: qk.tasks(filter), queryFn: () => ipc.taskList(filter), enabled });

@@ -1,6 +1,6 @@
 import { NavLink, useMatch } from "react-router-dom";
-import { Bot, CheckSquare, FolderKanban, Home, Plus, Search, Settings as SettingsIcon } from "lucide-react";
-import { useProjects, useSettings, useTaskCounts } from "@/lib/queries";
+import { Bot, CheckSquare, FolderKanban, Home, Lightbulb, Plus, Search, Settings as SettingsIcon } from "lucide-react";
+import { useIdeas, useProjects, useSettings, useTaskCounts } from "@/lib/queries";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
 import { Button } from "@/components/Button";
 import { UpdateBanner } from "@/features/updater/UpdateBanner";
@@ -21,6 +21,7 @@ export function Sidebar() {
   const { data: settings } = useSettings();
   const { data: counts } = useTaskCounts();
   const urgent = (counts?.overdue ?? 0) + (counts?.today ?? 0);
+  const { data: newIdeas = [] } = useIdeas({ status: "new" });
   const mac = (settings?.windowControls ?? "mac") === "mac";
 
   return (
@@ -54,6 +55,14 @@ export function Sidebar() {
         </NavLink>
         <NavLink to="/projects" end>
           <FolderKanban /> Projets
+        </NavLink>
+        <NavLink to="/ideas" end>
+          <Lightbulb /> Idées
+          {newIdeas.length > 0 && (
+            <span className="nav-count nav-count--quiet" title={`${newIdeas.length} idée(s) à trier`}>
+              {newIdeas.length}
+            </span>
+          )}
         </NavLink>
       </nav>
 

@@ -1,4 +1,5 @@
-//! Global search across projects, notes, Project DNA and recently used files.
+//! Global search across projects, tasks, ideas, notes, Project DNA,
+//! resources, sessions and recently used files.
 
 pub mod commands;
 
@@ -11,7 +12,7 @@ use crate::project_dna::SECTIONS;
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GlobalHit {
-    /// "project", "note", "dna" or "file"
+    /// "project", "task", "idea", "note", "dna", "resource", "session" or "file"
     pub kind: String,
     pub ref_id: String,
     pub project_id: Option<String>,
@@ -51,6 +52,8 @@ pub fn global_search(c: &Connection, q: &str, limit: u32) -> AppResult<Vec<Globa
     }
     let mut hits = vec![];
     let pattern = like(q);
+    // Each kind gets its own cap so one kind cannot crowd out the others.
+    let per = (limit / 3).max(5);
 
     let mut stmt = c.prepare(
         "SELECT id, name, description FROM projects
@@ -58,7 +61,7 @@ pub fn global_search(c: &Connection, q: &str, limit: u32) -> AppResult<Vec<Globa
             OR id IN (SELECT pt.project_id FROM project_tags pt JOIN tags t ON t.id = pt.tag_id WHERE t.name LIKE ?1 ESCAPE '\\')
          ORDER BY archived_at IS NOT NULL, COALESCE(last_opened_at, created_at) DESC LIMIT ?2",
     )?;
-    for row in stmt.query_map(params![pattern, limit], |r| {
+    for row in stmt.query_map(params![pattern, per], |r| {
         Ok((
             r.get::<_, String>(0)?,
             r.get::<_, String>(1)?,
@@ -78,12 +81,51 @@ pub fn global_search(c: &Connection, q: &str, limit: u32) -> AppResult<Vec<Globa
 
     if let Some(fq) = fts_query(q) {
         let mut stmt = c.prepare(
+            "SELECT t.id, t.project_id, p.name, t.title, snippet(tasks_fts, 1, '', '', '…', 12)
+             FROM tasks_fts JOIN tasks t ON t.rowid = tasks_fts.rowid
+             LEFT JOIN projects p ON p.id = t.project_id
+             WHERE tasks_fts MATCH ?1 AND (p.archived_at IS NULL)
+             ORDER BY t.status = 'done', rank LIMIT ?2",
+        )?;
+        for row in stmt.query_map(params![fq, per], |r| {
+            Ok(GlobalHit {
+                kind: "task".into(),
+                ref_id: r.get(0)?,
+                project_id: r.get(1)?,
+                project_name: r.get(2)?,
+                title: r.get(3)?,
+                snippet: r.get::<_, Option<String>>(4)?.filter(|s| !s.is_empty()),
+            })
+        })? {
+            hits.push(row?);
+        }
+
+        let mut stmt = c.prepare(
+            "SELECT i.id, i.project_id, p.name, i.title, snippet(ideas_fts, 1, '', '', '…', 12)
+             FROM ideas_fts JOIN ideas i ON i.rowid = ideas_fts.rowid
+             LEFT JOIN projects p ON p.id = i.project_id
+             WHERE ideas_fts MATCH ?1 ORDER BY i.status IN ('dropped', 'converted'), rank LIMIT ?2",
+        )?;
+        for row in stmt.query_map(params![fq, per], |r| {
+            Ok(GlobalHit {
+                kind: "idea".into(),
+                ref_id: r.get(0)?,
+                project_id: r.get(1)?,
+                project_name: r.get(2)?,
+                title: r.get(3)?,
+                snippet: r.get::<_, Option<String>>(4)?.filter(|s| !s.is_empty()),
+            })
+        })? {
+            hits.push(row?);
+        }
+
+        let mut stmt = c.prepare(
             "SELECT n.id, n.project_id, p.name, n.title, snippet(notes_fts, 1, '', '', '…', 12)
              FROM notes_fts JOIN notes n ON n.rowid = notes_fts.rowid
              LEFT JOIN projects p ON p.id = n.project_id
              WHERE notes_fts MATCH ?1 ORDER BY rank LIMIT ?2",
         )?;
-        for row in stmt.query_map(params![fq, limit], |r| {
+        for row in stmt.query_map(params![fq, per], |r| {
             Ok(GlobalHit {
                 kind: "note".into(),
                 ref_id: r.get(0)?,
@@ -106,7 +148,7 @@ pub fn global_search(c: &Connection, q: &str, limit: u32) -> AppResult<Vec<Globa
              JOIN projects p ON p.id = d.project_id
              WHERE dna_fts MATCH ?1 ORDER BY rank LIMIT ?2",
         )?;
-        for row in stmt.query_map(params![fq, limit], |r| {
+        for row in stmt.query_map(params![fq, per], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,
@@ -132,10 +174,61 @@ pub fn global_search(c: &Connection, q: &str, limit: u32) -> AppResult<Vec<Globa
     }
 
     let mut stmt = c.prepare(
+        "SELECT r.id, r.project_id, p.name, r.title, r.url FROM resources r JOIN projects p ON p.id = r.project_id
+         WHERE (r.title LIKE ?1 ESCAPE '\\' OR r.url LIKE ?1 ESCAPE '\\') AND p.archived_at IS NULL
+         ORDER BY r.created_at DESC LIMIT ?2",
+    )?;
+    for row in stmt.query_map(params![pattern, per], |r| {
+        Ok(GlobalHit {
+            kind: "resource".into(),
+            ref_id: r.get(0)?,
+            project_id: r.get(1)?,
+            project_name: r.get(2)?,
+            title: r.get(3)?,
+            snippet: r.get(4)?,
+        })
+    })? {
+        hits.push(row?);
+    }
+
+    let mut stmt = c.prepare(
+        "SELECT s.id, s.project_id, p.name, s.started_at, s.summary, s.next_action FROM sessions s JOIN projects p ON p.id = s.project_id
+         WHERE (s.summary LIKE ?1 ESCAPE '\\' OR s.next_action LIKE ?1 ESCAPE '\\') AND p.archived_at IS NULL
+         ORDER BY s.started_at DESC LIMIT ?2",
+    )?;
+    for row in stmt.query_map(params![pattern, per], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, String>(3)?,
+            r.get::<_, Option<String>>(4)?,
+            r.get::<_, Option<String>>(5)?,
+        ))
+    })? {
+        let (id, pid, pname, started, summary, next) = row?;
+        let day = started.get(..10).unwrap_or(&started).to_string();
+        hits.push(GlobalHit {
+            kind: "session".into(),
+            ref_id: id,
+            project_id: Some(pid),
+            project_name: Some(pname),
+            title: summary
+                .clone()
+                .map(|s| s.chars().take(80).collect())
+                .unwrap_or_else(|| format!("Session du {day}")),
+            snippet: Some(match next {
+                Some(n) => format!("{day} · Ensuite : {n}"),
+                None => day,
+            }),
+        });
+    }
+
+    let mut stmt = c.prepare(
         "SELECT r.project_id, p.name, r.path FROM recent_files r JOIN projects p ON p.id = r.project_id
          WHERE r.path LIKE ?1 ESCAPE '\\' AND p.archived_at IS NULL ORDER BY r.opened_at DESC LIMIT ?2",
     )?;
-    for row in stmt.query_map(params![pattern, limit], |r| {
+    for row in stmt.query_map(params![pattern, per], |r| {
         Ok((
             r.get::<_, String>(0)?,
             r.get::<_, String>(1)?,

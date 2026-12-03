@@ -12,7 +12,7 @@ use crate::error::AppError;
 use crate::filesystem::{ops, paths::resolve_in_root, search};
 use crate::projects::{self, Project, ProjectFilter, ProjectInput};
 use crate::workspace::recent;
-use crate::{activity, applications, notes, project_dna, sessions, settings, tasks};
+use crate::{activity, applications, ideas, notes, project_dna, sessions, settings, tasks};
 
 /// 200 KB: enough for any source file worth reading in a chat.
 const MAX_READ: usize = 200_000;
@@ -81,6 +81,8 @@ const SPECS: &[Spec] = &[
     Spec { name: "list_tasks", description: "Liste les tâches ouvertes du projet (id, colonne, priorité, échéance, sous-tâches).", props: &[], required: &[], scoped: true, write: false },
     Spec { name: "create_task", description: "Crée une tâche dans le projet. priority parmi low, normal, high, critical ; due_date au format AAAA-MM-JJ ; parent_id pour une sous-tâche.", props: &[("title", "string", "Titre de la tâche"), ("notes", "string", "Détails"), ("priority", "string", "low, normal, high ou critical"), ("due_date", "string", "Échéance AAAA-MM-JJ"), ("parent_id", "string", "Tâche parente pour une sous-tâche")], required: &["title"], scoped: true, write: true },
     Spec { name: "update_task", description: "Modifie une tâche du projet : titre, colonne (status parmi todo, doing, done), priorité ou échéance. Seuls les champs donnés changent.", props: &[("task_id", "string", "Identifiant de la tâche (voir list_tasks)"), ("title", "string", "Nouveau titre"), ("status", "string", "todo, doing ou done"), ("priority", "string", "low, normal, high ou critical"), ("due_date", "string", "Échéance AAAA-MM-JJ, ou vide pour la retirer")], required: &["task_id"], scoped: true, write: true },
+    Spec { name: "list_ideas", description: "Liste les idées de la boîte à idées (id, statut, potentiel, étiquettes, projet). query filtre par mots.", props: &[("query", "string", "Mots à chercher (facultatif)")], required: &[], scoped: false, write: false },
+    Spec { name: "create_idea", description: "Note une idée dans la boîte à idées (rattachée au projet ouvert s'il y en a un).", props: &[("title", "string", "L'idée en une ligne"), ("body", "string", "Développement en markdown"), ("tags", "string", "Étiquettes séparées par des virgules")], required: &["title"], scoped: false, write: true },
     Spec { name: "open_in_editor", description: "Ouvre le projet, ou un fichier du projet, dans l'éditeur par défaut.", props: &[("path", "string", "Chemin relatif (vide = tout le projet)")], required: &[], scoped: true, write: true },
 ];
 
@@ -185,6 +187,24 @@ pub fn run_read(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<String> {
                 .join("\n"))
         }
         "get_project" => get_project(db, scope, args),
+        "list_ideas" => {
+            let list = db
+                .with(|c| {
+                    ideas::list(
+                        c,
+                        &ideas::IdeaFilter {
+                            query: opt_string(args, "query"),
+                            limit: Some(60),
+                            ..Default::default()
+                        },
+                    )
+                })
+                .map_err(e)?;
+            if list.is_empty() {
+                return Ok("Aucune idée ouverte.".into());
+            }
+            Ok(list.iter().map(idea_line).collect::<Vec<_>>().join("\n"))
+        }
         "list_tasks" => {
             let pid = project_id(scope, args)?;
             let list = db
@@ -543,6 +563,22 @@ pub fn describe(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<PendingAc
             }
             _ => return Err(format!("Outil inconnu : {name}")),
         }
+    } else if name == "create_idea" {
+        let input = idea_input(scope, args);
+        ideas::check_input(&input).map_err(e)?;
+        let mut d = vec![];
+        if let Some(pid) = &input.project_id {
+            if let Ok(p) = db.with(|c| projects::get(c, pid)) {
+                d.push(format!("Projet : {}", p.name));
+            }
+        }
+        if !input.tags.is_empty() {
+            d.push(format!("Étiquettes : {}", input.tags.join(", ")));
+        }
+        if !input.body.trim().is_empty() {
+            d.push(preview(&input.body));
+        }
+        (format!("Noter l'idée « {} »", input.title.trim()), d)
     } else {
         // create_project
         let folder = arg(args, "folder")?;
@@ -563,6 +599,50 @@ pub fn describe(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<PendingAc
         title,
         details,
     })
+}
+
+fn idea_input(scope: &Scope, args: &Value) -> ideas::IdeaInput {
+    ideas::IdeaInput {
+        title: opt_arg(args, "title").to_string(),
+        body: opt_arg(args, "body").to_string(),
+        project_id: scope.project_id.clone(),
+        tags: opt_arg(args, "tags")
+            .split(',')
+            .map(|t| t.trim().trim_start_matches('#').to_string())
+            .filter(|t| !t.is_empty())
+            .collect(),
+        ..Default::default()
+    }
+}
+
+fn idea_line(i: &ideas::Idea) -> String {
+    let mut s = format!(
+        "- {} (id {}, {}",
+        i.title,
+        i.id,
+        idea_status_label(&i.status)
+    );
+    if i.potential > 0 {
+        s += &format!(", potentiel {}/3", i.potential);
+    }
+    if !i.tags.is_empty() {
+        s += &format!(", étiquettes {}", i.tags.join(", "));
+    }
+    if let Some(p) = &i.project_name {
+        s += &format!(", projet {p}");
+    }
+    s.push(')');
+    s
+}
+
+fn idea_status_label(s: &str) -> &'static str {
+    match s {
+        "new" => "nouvelle",
+        "exploring" => "à creuser",
+        "promising" => "prometteuse",
+        "dropped" => "écartée",
+        _ => "réalisée",
+    }
 }
 
 fn opt_string(args: &Value, key: &str) -> Option<String> {
@@ -667,6 +747,11 @@ pub fn run_write(db: &Db, scope: &Scope, action: &PendingAction) -> R<String> {
     let s = spec(name)?;
     if !s.write {
         return Err(format!("{name} n'est pas une action"));
+    }
+    if name == "create_idea" {
+        let input = idea_input(scope, args);
+        let i = db.with(|c| ideas::create(c, &input)).map_err(e)?;
+        return Ok(format!("Idée notée : {} (id {})", i.title, i.id));
     }
     if name == "create_project" {
         let p = db

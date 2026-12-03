@@ -231,6 +231,41 @@ const MIGRATIONS: &[&str] = &[
         INSERT INTO tasks_fts(rowid, title, notes) VALUES (new.rowid, new.title, coalesce(new.notes, ''));
     END;
     "#,
+    // v4 — ideas inbox
+    r#"
+    CREATE TABLE ideas (
+        id             TEXT PRIMARY KEY,
+        title          TEXT NOT NULL,
+        body           TEXT NOT NULL DEFAULT '',
+        status         TEXT NOT NULL DEFAULT 'new',
+        potential      INTEGER NOT NULL DEFAULT 0,
+        project_id     TEXT REFERENCES projects(id) ON DELETE SET NULL,
+        converted_kind TEXT,
+        converted_id   TEXT,
+        pinned         INTEGER NOT NULL DEFAULT 0,
+        created_at     TEXT NOT NULL,
+        updated_at     TEXT NOT NULL
+    );
+    CREATE INDEX ideas_status ON ideas(status, updated_at);
+
+    CREATE TABLE idea_tags (
+        idea_id TEXT NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
+        tag_id  INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+        PRIMARY KEY (idea_id, tag_id)
+    );
+
+    CREATE VIRTUAL TABLE ideas_fts USING fts5(title, body, content='ideas', content_rowid='rowid', tokenize='unicode61 remove_diacritics 2');
+    CREATE TRIGGER ideas_ai AFTER INSERT ON ideas BEGIN
+        INSERT INTO ideas_fts(rowid, title, body) VALUES (new.rowid, new.title, new.body);
+    END;
+    CREATE TRIGGER ideas_ad AFTER DELETE ON ideas BEGIN
+        INSERT INTO ideas_fts(ideas_fts, rowid, title, body) VALUES ('delete', old.rowid, old.title, old.body);
+    END;
+    CREATE TRIGGER ideas_au AFTER UPDATE OF title, body ON ideas BEGIN
+        INSERT INTO ideas_fts(ideas_fts, rowid, title, body) VALUES ('delete', old.rowid, old.title, old.body);
+        INSERT INTO ideas_fts(rowid, title, body) VALUES (new.rowid, new.title, new.body);
+    END;
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

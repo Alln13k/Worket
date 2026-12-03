@@ -12,6 +12,9 @@ import { CloseGuard } from "@/features/sessions/CloseGuard";
 import { AssistantPanel } from "@/features/assistant/AssistantPanel";
 import { MyWorkPage } from "@/features/tasks/MyWorkPage";
 import { QuickTaskDialog } from "@/features/tasks/QuickTaskDialog";
+import { TaskDetail } from "@/features/tasks/TaskDetail";
+import { IdeasPage } from "@/features/ideas/IdeasPage";
+import { QuickIdeaDialog } from "@/features/ideas/QuickIdea";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
 import { useAppearance } from "./useAppearance";
@@ -56,6 +59,8 @@ function Shell() {
   const createOpen = useUi((s) => s.createOpen);
   const setCreateOpen = useUi((s) => s.setCreateOpen);
   const assistantOpen = useUi((s) => s.assistantOpen);
+  const openTask = useUi((s) => s.openTask);
+  const setOpenTask = useUi((s) => s.setOpenTask);
   const navigate = useNavigate();
   return (
     <>
@@ -77,6 +82,8 @@ function Shell() {
       />
       <CommandPalette />
       <QuickTaskDialog />
+      <QuickIdeaDialog />
+      <TaskDetail taskId={openTask} onClose={() => setOpenTask(null)} />
       <CloseGuard />
       <ToastHost />
       <ConfirmHost />
@@ -91,6 +98,7 @@ const router = createHashRouter([
       { path: "/", element: <Dashboard /> },
       { path: "/work", element: <MyWorkPage /> },
       { path: "/projects", element: <ProjectsPage /> },
+      { path: "/ideas", element: <IdeasPage /> },
       { path: "/projects/:id", element: <WorkspacePage /> },
       { path: "/settings", element: <SettingsPage /> },
     ],

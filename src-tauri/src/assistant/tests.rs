@@ -369,4 +369,40 @@ mod tools_tests {
         let out = tools::run_read(&db, &scope, "get_project", &json!({})).unwrap();
         assert!(out.contains("Tâches"), "{out}");
     }
+
+    #[test]
+    fn ideas_tools_capture_and_list() {
+        let (db, _dir, scope) = setup();
+        assert!(tools::is_write("create_idea"));
+        assert!(!tools::is_write("list_ideas"));
+        let a = tools::describe(
+            &db,
+            &scope,
+            "create_idea",
+            &json!({"title": "Mode hors ligne", "body": "Synchroniser plus tard", "tags": "sync, v2"}),
+        )
+        .unwrap();
+        assert!(a.title.contains("Mode hors ligne"), "{}", a.title);
+        assert!(db
+            .with(|c| crate::ideas::list(c, &Default::default()))
+            .unwrap()
+            .is_empty());
+        assert!(tools::describe(&db, &scope, "create_idea", &json!({"title": "  "})).is_err());
+        tools::run_write(&db, &scope, &a).unwrap();
+        let i = &db
+            .with(|c| crate::ideas::list(c, &Default::default()))
+            .unwrap()[0];
+        assert_eq!(
+            i.project_id, scope.project_id,
+            "captured in the open project"
+        );
+        assert_eq!(i.tags, vec!["sync", "v2"]);
+        let out = tools::run_read(&db, &scope, "list_ideas", &json!({})).unwrap();
+        assert!(
+            out.contains("Mode hors ligne") && out.contains("sync"),
+            "{out}"
+        );
+        let none = tools::run_read(&db, &scope, "list_ideas", &json!({"query": "zzz"})).unwrap();
+        assert!(none.contains("Aucune idée"), "{none}");
+    }
 }

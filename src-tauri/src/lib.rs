@@ -9,6 +9,7 @@ pub mod assistant;
 pub mod database;
 pub mod error;
 pub mod filesystem;
+pub mod ideas;
 pub mod notes;
 pub mod project_dna;
 pub mod projects;
@@ -142,6 +143,15 @@ pub fn run() {
             tasks::commands::task_timer_start,
             tasks::commands::task_timer_stop,
             tasks::commands::task_counts,
+            ideas::commands::idea_list,
+            ideas::commands::idea_get,
+            ideas::commands::idea_create,
+            ideas::commands::idea_update,
+            ideas::commands::idea_set_status,
+            ideas::commands::idea_set_pinned,
+            ideas::commands::idea_delete,
+            ideas::commands::idea_to_project,
+            ideas::commands::idea_to_task,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,

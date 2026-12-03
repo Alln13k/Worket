@@ -200,7 +200,7 @@ export interface ResumeSummary {
 }
 
 export interface GlobalHit {
-  kind: "project" | "note" | "dna" | "file";
+  kind: "project" | "task" | "idea" | "note" | "dna" | "resource" | "session" | "file";
   refId: string;
   projectId: string | null;
   projectName: string | null;
@@ -361,4 +361,42 @@ export interface TaskCounts {
   today: number;
   doing: number;
   open: number;
+}
+
+export type IdeaStatus = "new" | "exploring" | "promising" | "dropped" | "converted";
+
+export interface Idea {
+  id: string;
+  title: string;
+  body: string;
+  status: IdeaStatus;
+  /** 0 (not rated) to 3. */
+  potential: number;
+  projectId: string | null;
+  projectName: string | null;
+  convertedKind: "project" | "task" | null;
+  convertedId: string | null;
+  /** Name of what the idea became, if it still exists. */
+  convertedName: string | null;
+  pinned: boolean;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IdeaInput {
+  title: string;
+  body: string;
+  status?: Exclude<IdeaStatus, "converted"> | null;
+  potential?: number | null;
+  projectId?: string | null;
+  tags: string[];
+}
+
+export interface IdeaFilter {
+  status?: IdeaStatus;
+  projectId?: string;
+  includeClosed?: boolean;
+  query?: string;
+  limit?: number;
 }

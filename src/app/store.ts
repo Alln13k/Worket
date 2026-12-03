@@ -26,6 +26,10 @@ interface UiState {
   assistantOpen: boolean;
   /** Quick task dialog (Ctrl+Maj+N): null = closed, otherwise the project it defaults to. */
   quickTask: { projectId: string | null } | null;
+  /** Quick idea dialog. */
+  quickIdea: boolean;
+  /** Task shown in the global task editor (from the palette, an idea…). */
+  openTask: string | null;
   /** Prompt to send as soon as the assistant panel is ready (contextual actions). */
   assistantPrompt: string | null;
   /** Active work session per project id. */
@@ -37,6 +41,8 @@ interface UiState {
   setCreateOpen: (open: boolean) => void;
   setAssistantOpen: (open: boolean) => void;
   setQuickTask: (q: { projectId: string | null } | null) => void;
+  setQuickIdea: (open: boolean) => void;
+  setOpenTask: (id: string | null) => void;
   askAssistant: (prompt: string) => void;
   takeAssistantPrompt: () => string | null;
   setSession: (projectId: string, s: Session | null) => void;
@@ -51,6 +57,8 @@ export const useUi = create<UiState>((set, get) => ({
   createOpen: false,
   assistantOpen: false,
   quickTask: null,
+  quickIdea: false,
+  openTask: null,
   assistantPrompt: null,
   sessions: {},
   pushToast: (t) => {
@@ -64,6 +72,8 @@ export const useUi = create<UiState>((set, get) => ({
   setCreateOpen: (createOpen) => set({ createOpen }),
   setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
   setQuickTask: (quickTask) => set({ quickTask }),
+  setQuickIdea: (quickIdea) => set({ quickIdea }),
+  setOpenTask: (openTask) => set({ openTask }),
   askAssistant: (assistantPrompt) => set({ assistantOpen: true, assistantPrompt }),
   takeAssistantPrompt: () => {
     const p = get().assistantPrompt;
