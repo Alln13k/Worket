@@ -212,6 +212,10 @@ export interface Settings {
   /** JSON of a CustomTheme, or null before the user builds one. */
   customTheme: string | null;
   windowControls: "mac" | "windows";
+  aiProvider: string | null;
+  aiModel: string | null;
+  aiBaseUrl: string | null;
+  aiNoticeSeen: boolean;
 }
 
 export interface BackupInfo {
@@ -233,3 +237,57 @@ export interface AppError {
     | "internal";
   message: string;
 }
+
+// ---------- assistant ----------
+
+export type ProviderId = "openai" | "groq" | "anthropic" | "gemini" | "mistral" | "openrouter" | "ollama" | "custom";
+
+export interface ProviderInfo {
+  id: ProviderId;
+  label: string;
+  baseUrl: string;
+  needsKey: boolean;
+  editableUrl: boolean;
+  defaultModel: string | null;
+  keyHint: string;
+  hasKey: boolean;
+}
+
+export interface PendingAction {
+  id: string;
+  toolCallId: string;
+  name: string;
+  args: Record<string, unknown>;
+  projectId: string | null;
+  title: string;
+  details: string[];
+}
+
+export interface Conversation {
+  id: string;
+  projectId: string | null;
+  provider: ProviderId;
+  model: string;
+  title: string;
+  pending: { action: PendingAction } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant" | "tool";
+  text: string;
+  error: boolean;
+}
+
+export interface ConversationView {
+  conversation: Conversation;
+  messages: ChatMessage[];
+}
+
+export type AgentEvent =
+  | { type: "text"; delta: string }
+  | { type: "tool"; name: string; label: string }
+  | { type: "pending"; action: PendingAction }
+  | { type: "done" }
+  | { type: "error"; message: string };

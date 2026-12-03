@@ -9,6 +9,7 @@ import { WorkspacePage } from "@/features/workspace/WorkspacePage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { CommandPalette } from "@/features/search/CommandPalette";
 import { CloseGuard } from "@/features/sessions/CloseGuard";
+import { AssistantPanel } from "@/features/assistant/AssistantPanel";
 import { Sidebar } from "./Sidebar";
 import { useUi } from "./store";
 import { useAppearance } from "./useAppearance";
@@ -30,6 +31,9 @@ function useShortcuts() {
       } else if (e.ctrlKey && e.key.toLowerCase() === "n") {
         e.preventDefault();
         ui.setCreateOpen(true);
+      } else if (e.ctrlKey && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        ui.setAssistantOpen(!ui.assistantOpen);
       } else if (e.ctrlKey && e.key === ",") {
         e.preventDefault();
         navigate("/settings");
@@ -45,11 +49,12 @@ function Shell() {
   useShortcuts();
   const createOpen = useUi((s) => s.createOpen);
   const setCreateOpen = useUi((s) => s.setCreateOpen);
+  const assistantOpen = useUi((s) => s.assistantOpen);
   const navigate = useNavigate();
   return (
     <>
       <div className="horizon" />
-      <div className="shell" data-tauri-drag-region>
+      <div className={`shell ${assistantOpen ? "shell--assistant" : ""}`} data-tauri-drag-region>
         <Sidebar />
         <main className="stage glass glass--thin">
           <div className="stage__drag" data-tauri-drag-region />
@@ -57,6 +62,7 @@ function Shell() {
             <Outlet />
           </div>
         </main>
+        <AssistantPanel />
       </div>
       <ProjectDialog
         open={createOpen}

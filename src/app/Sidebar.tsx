@@ -1,5 +1,5 @@
 import { NavLink, useMatch } from "react-router-dom";
-import { FolderKanban, Home, Plus, Search, Settings as SettingsIcon } from "lucide-react";
+import { Bot, FolderKanban, Home, Plus, Search, Settings as SettingsIcon } from "lucide-react";
 import { useProjects, useSettings } from "@/lib/queries";
 import { ProjectGlyph } from "@/components/ProjectGlyph";
 import { Button } from "@/components/Button";
@@ -14,6 +14,8 @@ export function Sidebar() {
   const sessions = useUi((s) => s.sessions);
   const setPaletteOpen = useUi((s) => s.setPaletteOpen);
   const setCreateOpen = useUi((s) => s.setCreateOpen);
+  const assistantOpen = useUi((s) => s.assistantOpen);
+  const setAssistantOpen = useUi((s) => s.setAssistantOpen);
   const match = useMatch("/projects/:id");
   const live = all.filter((p) => sessions[p.id] && !p.pinned);
   const { data: settings } = useSettings();
@@ -86,6 +88,11 @@ export function Sidebar() {
           Nouveau projet
         </Button>
         <nav className="nav">
+          <button className={`nav-btn ${assistantOpen ? "active" : ""}`} aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}>
+            <Bot /> <span>Assistant</span>
+            <span className="kbd">Ctrl</span>
+            <span className="kbd">J</span>
+          </button>
           <NavLink to="/settings">
             <SettingsIcon /> Réglages
           </NavLink>

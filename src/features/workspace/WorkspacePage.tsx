@@ -39,6 +39,7 @@ import { NotesTab } from "./NotesTab";
 import { ResourcesTab } from "./ResourcesTab";
 import { ActivityTab } from "./ActivityTab";
 import { DnaTab } from "./DnaTab";
+import { AssistantToggle } from "@/features/assistant/AssistantPanel";
 import { SessionsTab } from "./SessionsTab";
 
 type TabKey = "overview" | "files" | "notes" | "resources" | "activity" | "dna" | "sessions";
@@ -193,6 +194,7 @@ export function WorkspacePage() {
             )
           )}
           {project.rootExists && <OpenInButton projectId={project.id} primary />}
+          <AssistantToggle />
           <IconButton label="Actions du projet" onClick={(e) => menu.open(e.currentTarget, actions.items(project))}>
             <MoreHorizontal />
           </IconButton>

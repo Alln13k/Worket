@@ -12,6 +12,7 @@ import type { AppError, Settings } from "@/lib/types";
 import { confirm, toast } from "@/app/store";
 import { useUpdater } from "@/features/updater/useUpdater";
 import { CustomThemeEditor, ThemeGallery, WindowControlsSetting } from "./ThemeSettings";
+import { AssistantSettings } from "./AssistantSettings";
 
 export function SettingsPage() {
   const { hash } = useLocation();
@@ -24,6 +25,9 @@ export function SettingsPage() {
         <h1>Réglages</h1>
       </header>
       <Appearance />
+      <Section id="assistant" title="Assistant IA" lede="Une IA qui lit vos projets et propose des actions, avec le fournisseur de votre choix.">
+        <AssistantSettings />
+      </Section>
       <Apps />
       <Ignore />
       <Backups />

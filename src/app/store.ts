@@ -23,6 +23,9 @@ interface UiState {
   confirm: ConfirmRequest | null;
   paletteOpen: boolean;
   createOpen: boolean;
+  assistantOpen: boolean;
+  /** Prompt to send as soon as the assistant panel is ready (contextual actions). */
+  assistantPrompt: string | null;
   /** Active work session per project id. */
   sessions: Record<string, Session>;
   pushToast: (t: Omit<Toast, "id">) => void;
@@ -30,16 +33,21 @@ interface UiState {
   setConfirm: (c: ConfirmRequest | null) => void;
   setPaletteOpen: (open: boolean) => void;
   setCreateOpen: (open: boolean) => void;
+  setAssistantOpen: (open: boolean) => void;
+  askAssistant: (prompt: string) => void;
+  takeAssistantPrompt: () => string | null;
   setSession: (projectId: string, s: Session | null) => void;
 }
 
 let nextId = 1;
 
-export const useUi = create<UiState>((set) => ({
+export const useUi = create<UiState>((set, get) => ({
   toasts: [],
   confirm: null,
   paletteOpen: false,
   createOpen: false,
+  assistantOpen: false,
+  assistantPrompt: null,
   sessions: {},
   pushToast: (t) => {
     const id = nextId++;
@@ -50,6 +58,13 @@ export const useUi = create<UiState>((set) => ({
   setConfirm: (confirm) => set({ confirm }),
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   setCreateOpen: (createOpen) => set({ createOpen }),
+  setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
+  askAssistant: (assistantPrompt) => set({ assistantOpen: true, assistantPrompt }),
+  takeAssistantPrompt: () => {
+    const p = get().assistantPrompt;
+    if (p) set({ assistantPrompt: null });
+    return p;
+  },
   setSession: (projectId, session) =>
     set((s) => {
       const sessions = { ...s.sessions };

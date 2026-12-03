@@ -97,6 +97,8 @@ export function activityLabel(e: { kind: string; path: string | null; detail: st
       return `${fileName(e.detail ?? "")} ouvert`;
     case "opened_in_app":
       return f ? `${f} ouvert dans ${e.detail}` : `Ouvert dans ${e.detail}`;
+    case "assistant_action":
+      return e.detail ? `Assistant : ${e.detail}` : "Action de l'assistant";
     case "session_started":
       return "Session commencée";
     case "session_ended":

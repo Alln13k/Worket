@@ -1,5 +1,5 @@
 // The only module that talks to the Rust backend. Every command is typed here.
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type * as T from "./types";
 
 async function call<R>(cmd: string, args?: Record<string, unknown>): Promise<R> {
@@ -117,4 +117,26 @@ export const ipc = {
   backupRestore: (fileName: string) => call<void>("backup_restore", { fileName }),
   dataDirPath: () => call<string>("data_dir_path"),
   windowMaterial: () => call<"mica" | "acrylic" | "none">("window_material"),
+
+  // assistant (API keys go in, never come back)
+  aiProviders: () => call<T.ProviderInfo[]>("assistant_providers"),
+  aiKeySet: (provider: T.ProviderId, key: string) => call<void>("assistant_key_set", { provider, key }),
+  aiKeyDelete: (provider: T.ProviderId) => call<void>("assistant_key_delete", { provider }),
+  aiModels: (provider: T.ProviderId) => call<string[]>("assistant_models", { provider }),
+  aiTest: (provider: T.ProviderId, model: string) => call<string>("assistant_test", { provider, model }),
+  aiConversations: (projectId: string | null) => call<T.Conversation[]>("assistant_conversations", { projectId }),
+  aiConversation: (id: string) => call<T.ConversationView>("assistant_conversation", { id }),
+  aiNew: (projectId: string | null) => call<T.Conversation>("assistant_new", { projectId }),
+  aiDelete: (id: string) => call<void>("assistant_delete", { id }),
+  aiSend: (conversationId: string, text: string, onEvent: (e: T.AgentEvent) => void) =>
+    call<void>("assistant_send", { conversationId, text, onEvent: channel(onEvent) }),
+  aiResolve: (conversationId: string, approve: boolean, onEvent: (e: T.AgentEvent) => void) =>
+    call<void>("assistant_resolve", { conversationId, approve, onEvent: channel(onEvent) }),
+  aiCancel: (conversationId: string) => call<void>("assistant_cancel", { conversationId }),
 };
+
+function channel<E>(fn: (e: E) => void): Channel<E> {
+  const ch = new Channel<E>();
+  ch.onmessage = fn;
+  return ch;
+}
