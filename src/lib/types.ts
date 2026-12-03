@@ -590,3 +590,27 @@ export interface ProfileRun {
   }[];
   startedAt: string;
 }
+
+export interface GitChange {
+  path: string;
+  kind: "added" | "modified" | "deleted" | "renamed" | "untracked" | "conflict";
+  staged: boolean;
+}
+export interface GitCommit {
+  hash: string;
+  short: string;
+  author: string;
+  date: string;
+  subject: string;
+}
+export interface GitInfo {
+  isRepo: boolean;
+  gitFound: boolean;
+  branch: string | null;
+  upstream: string | null;
+  ahead: number;
+  behind: number;
+  changes: GitChange[];
+  commits: GitCommit[];
+  remote: string | null;
+}

@@ -259,6 +259,7 @@ export const ipc = {
   profileStart: (id: string) => call<T.ProfileRun>("profile_start", { id }),
   profileStop: (id: string) => call<number>("profile_stop", { id }),
   profileActive: () => call<T.ProfileRun[]>("profile_active"),
+  gitInfo: (projectId: string) => call<T.GitInfo>("git_info", { projectId }),
 
   // assistant (API keys go in, never come back)
   aiProviders: () => call<T.ProviderInfo[]>("assistant_providers"),

@@ -10,6 +10,7 @@ pub mod database;
 pub mod devenv;
 pub mod error;
 pub mod filesystem;
+pub mod git;
 pub mod ideas;
 pub mod notes;
 pub mod project_dna;
@@ -181,6 +182,7 @@ pub fn run() {
             runner::commands::profile_start,
             runner::commands::profile_stop,
             runner::commands::profile_active,
+            git::git_info,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,
