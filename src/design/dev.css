@@ -123,6 +123,13 @@
 }
 .dev-side__nav {
   justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dev-side__nav button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .dev-side__body {
   min-width: 0;

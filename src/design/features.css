@@ -1609,6 +1609,7 @@ svg.filled {
 /* ---- Snippets ---- */
 .snippets-search {
   max-width: 420px;
+  margin-left: 0;
   margin-bottom: var(--s-5);
 }
 .snippet-grid {
