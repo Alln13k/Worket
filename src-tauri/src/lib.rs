@@ -7,12 +7,14 @@ pub mod activity;
 pub mod applications;
 pub mod assistant;
 pub mod database;
+pub mod devenv;
 pub mod error;
 pub mod filesystem;
 pub mod ideas;
 pub mod notes;
 pub mod project_dna;
 pub mod projects;
+pub mod runner;
 pub mod search;
 pub mod sessions;
 pub mod settings;
@@ -44,11 +46,19 @@ fn init_state(app: &tauri::App) -> Result<AppState, Box<dyn std::error::Error>> 
         let found = applications::detect::detect_all();
         db.with(|c| applications::detect::sync(c, &found))?;
     }
+    let stale = db.with(runner::store::close_stale)?;
+    if stale > 0 {
+        log::info!("{stale} run(s) left running by the previous launch marked stopped");
+    }
     let state = AppState {
         db,
         data_dir,
         watchers: WatcherRegistry::default(),
         assistant: assistant::commands::AssistantState::new(),
+        runner: runner::Runner::new(std::sync::Arc::new(runner::commands::AppSink(
+            app.handle().clone(),
+        ))),
+        profiles: runner::profiles::Profiles::default(),
     };
     daily_backup(&state);
     Ok(state)
@@ -154,6 +164,23 @@ pub fn run() {
             ideas::commands::idea_to_project,
             ideas::commands::idea_to_task,
             stats::commands::stats_week,
+            devenv::commands::devenv_detect,
+            devenv::commands::devenv_set_override,
+            devenv::commands::devenv_runtimes,
+            devenv::commands::devenv_latest_versions,
+            runner::commands::runner_start,
+            runner::commands::runner_stop,
+            runner::commands::runner_active,
+            runner::commands::runner_history,
+            runner::commands::runner_output,
+            runner::commands::runner_port,
+            runner::commands::runner_inspect,
+            runner::commands::profile_list,
+            runner::commands::profile_save,
+            runner::commands::profile_delete,
+            runner::commands::profile_start,
+            runner::commands::profile_stop,
+            runner::commands::profile_active,
             projects::commands::objective_list,
             projects::commands::objective_add,
             projects::commands::objective_toggle,
@@ -233,6 +260,11 @@ pub fn run() {
                 // Sessions the UI could not end (forced exit) are closed at
                 // their last recorded activity.
                 if let Some(state) = app.try_state::<AppState>() {
+                    // Never leave a started process behind.
+                    let n = state.runner.stop_all();
+                    if n > 0 {
+                        log::info!("stopped {n} running process(es) on exit");
+                    }
                     let _ = state.db.with(sessions::close_dangling);
                 }
             }

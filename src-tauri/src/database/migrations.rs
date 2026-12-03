@@ -266,6 +266,48 @@ const MIGRATIONS: &[&str] = &[
         INSERT INTO ideas_fts(rowid, title, body) VALUES (new.rowid, new.title, new.body);
     END;
     "#,
+    // v5: developer workspace — detected environment cache, process runs,
+    // launch profiles.
+    r#"
+    CREATE TABLE project_env (
+        project_id  TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+        fingerprint TEXT NOT NULL,
+        data        TEXT NOT NULL,
+        override    TEXT,
+        detected_at TEXT NOT NULL
+    );
+
+    CREATE TABLE process_runs (
+        id          TEXT PRIMARY KEY,
+        project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        profile_id  TEXT,
+        name        TEXT NOT NULL,
+        command     TEXT NOT NULL,
+        cwd         TEXT NOT NULL,
+        kind        TEXT NOT NULL DEFAULT 'other',
+        pid         INTEGER,
+        status      TEXT NOT NULL DEFAULT 'running',
+        exit_code   INTEGER,
+        port        INTEGER,
+        output_dir  TEXT,
+        log_tail    TEXT NOT NULL DEFAULT '',
+        restarts    INTEGER NOT NULL DEFAULT 0,
+        started_at  TEXT NOT NULL,
+        ended_at    TEXT
+    );
+    CREATE INDEX process_runs_project ON process_runs(project_id, started_at);
+
+    CREATE TABLE launch_profiles (
+        id          TEXT PRIMARY KEY,
+        project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        name        TEXT NOT NULL,
+        steps       TEXT NOT NULL DEFAULT '[]',
+        is_default  INTEGER NOT NULL DEFAULT 0,
+        created_at  TEXT NOT NULL,
+        updated_at  TEXT NOT NULL
+    );
+    CREATE INDEX launch_profiles_project ON launch_profiles(project_id);
+    "#,
 ];
 
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;

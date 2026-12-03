@@ -4,6 +4,8 @@ use std::path::PathBuf;
 
 use crate::assistant::commands::AssistantState;
 use crate::database::Db;
+use crate::runner::profiles::Profiles;
+use crate::runner::Runner;
 use crate::workspace::watcher::WatcherRegistry;
 
 pub struct AppState {
@@ -11,6 +13,8 @@ pub struct AppState {
     pub data_dir: PathBuf,
     pub watchers: WatcherRegistry,
     pub assistant: AssistantState,
+    pub runner: Runner,
+    pub profiles: Profiles,
 }
 
 impl AppState {

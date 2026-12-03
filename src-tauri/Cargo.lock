@@ -5549,10 +5549,12 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
+ "toml",
  "trash",
  "uuid",
  "walkdir",
  "window-vibrancy",
+ "windows-sys 0.61.2",
  "winreg",
 ]
 
