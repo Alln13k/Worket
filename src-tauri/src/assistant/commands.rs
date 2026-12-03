@@ -278,12 +278,33 @@ async fn run(
     let emit = move |e: AgentEvent| {
         let _ = channel.send(e);
     };
+    let launch: &crate::assistant::tools::Launcher =
+        &|project_id: &str, command: &str, cwd: &str| {
+            crate::runner::commands::start(
+            state,
+            project_id,
+            "",
+            command,
+            Some(cwd.to_string()),
+            Some("other".into()),
+            None,
+        )
+        .map(|r| {
+            format!(
+                "Commande lancée par l'utilisateur (exécution {}). Elle tourne dans l'onglet Développement ; \
+                 consulte sa sortie avec get_run_output quand elle sera terminée. Ne suppose pas qu'elle a réussi.",
+                r.id
+            )
+        })
+        .map_err(|e| e.to_string())
+        };
     let agent = Agent {
         db: &state.db,
         http: &state.assistant.http,
         provider,
         cancel: &guard.flag,
         emit: &emit,
+        launch: Some(launch),
     };
     match what {
         Run::Send(text) => agent.send(conversation_id, &text).await,

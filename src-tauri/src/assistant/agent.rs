@@ -59,6 +59,8 @@ pub struct Agent<'a, T: Transport> {
     pub provider: Provider,
     pub cancel: &'a AtomicBool,
     pub emit: &'a (dyn Fn(AgentEvent) + Send + Sync),
+    /// Starts commands the user approved; None where commands cannot run.
+    pub launch: Option<&'a tools::Launcher<'a>>,
 }
 
 enum End {
@@ -115,7 +117,23 @@ impl<T: Transport> Agent<'_, T> {
         };
         let action = pending.action;
         let (content, is_error) = if approve {
-            match tools::run_write(self.db, &scope, &action) {
+            let result = if action.name == "run_command" {
+                match (self.launch, action.project_id.as_deref()) {
+                    (Some(launch), Some(pid)) => launch(
+                        pid,
+                        action
+                            .args
+                            .get("command")
+                            .and_then(Value::as_str)
+                            .unwrap_or(""),
+                        action.args.get("cwd").and_then(Value::as_str).unwrap_or(""),
+                    ),
+                    _ => Err("Impossible de lancer une commande ici".into()),
+                }
+            } else {
+                tools::run_write(self.db, &scope, &action)
+            };
+            match result {
                 Ok(s) => (s, false),
                 Err(e) => (e, true),
             }
@@ -496,6 +514,11 @@ pub fn tool_label(name: &str, args: &Value) -> String {
         "find_files" => format!("A cherché les fichiers « {} »", s("query")),
         "search_in_files" => format!("A cherché « {} » dans les fichiers", s("query")),
         "read_file" => format!("A lu {}", s("path")),
+        "get_environment" => "A consulté l'environnement du projet".into(),
+        "list_runs" => "A consulté les dernières commandes".into(),
+        "get_run_output" => "A lu la sortie d'une commande".into(),
+        "git_status" => "A consulté l'état Git".into(),
+        "list_snippets" => "A consulté les snippets".into(),
         other => other.to_string(),
     }
 }

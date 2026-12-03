@@ -110,6 +110,20 @@ pub fn runner_start(
     kind: Option<String>,
     output_dir: Option<String>,
 ) -> AppResult<ProcessRun> {
+    start(&state, &project_id, &name, &command, cwd, kind, output_dir)
+}
+
+/// Starts one command the user approved, in a folder inside the project.
+pub fn start(
+    state: &AppState,
+    project_id: &str,
+    name: &str,
+    command: &str,
+    cwd: Option<String>,
+    kind: Option<String>,
+    output_dir: Option<String>,
+) -> AppResult<ProcessRun> {
+    let project_id = project_id.to_string();
     let command = command.trim().to_string();
     if command.is_empty() || command.len() > 2000 {
         return Err(AppError::invalid("Commande vide ou trop longue"));
@@ -117,7 +131,7 @@ pub fn runner_start(
     if command.contains('\n') || command.contains('\r') {
         return Err(AppError::invalid("Une commande tient sur une seule ligne"));
     }
-    let root = project_root(&state, &project_id)?;
+    let root = project_root(state, &project_id)?;
     let cwd_rel = cwd.unwrap_or_default();
     let abs = resolve_in_root(&root, &cwd_rel)?;
     let run = state.runner.start(RunSpec {

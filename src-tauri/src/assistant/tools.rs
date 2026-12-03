@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use super::dev_tools;
 use crate::database::Db;
 use crate::error::AppError;
 use crate::filesystem::{ops, paths::resolve_in_root, search};
@@ -46,6 +47,9 @@ pub struct PendingAction {
 
 type R<T> = Result<T, String>;
 
+/// Starts an approved command: (project id, command, folder) → message for the model.
+pub type Launcher<'a> = dyn Fn(&str, &str, &str) -> Result<String, String> + Send + Sync + 'a;
+
 fn e(err: AppError) -> String {
     err.to_string()
 }
@@ -83,6 +87,12 @@ const SPECS: &[Spec] = &[
     Spec { name: "update_task", description: "Modifie une tâche du projet : titre, colonne (status parmi todo, doing, done), priorité ou échéance. Seuls les champs donnés changent.", props: &[("task_id", "string", "Identifiant de la tâche (voir list_tasks)"), ("title", "string", "Nouveau titre"), ("status", "string", "todo, doing ou done"), ("priority", "string", "low, normal, high ou critical"), ("due_date", "string", "Échéance AAAA-MM-JJ, ou vide pour la retirer")], required: &["task_id"], scoped: true, write: true },
     Spec { name: "list_ideas", description: "Liste les idées de la boîte à idées (id, statut, potentiel, étiquettes, projet). query filtre par mots.", props: &[("query", "string", "Mots à chercher (facultatif)")], required: &[], scoped: false, write: false },
     Spec { name: "create_idea", description: "Note une idée dans la boîte à idées (rattachée au projet ouvert s'il y en a un).", props: &[("title", "string", "L'idée en une ligne"), ("body", "string", "Développement en markdown"), ("tags", "string", "Étiquettes séparées par des virgules")], required: &["title"], scoped: false, write: true },
+    Spec { name: "get_environment", description: "Ce que Worket a détecté du projet : type, frameworks, gestionnaire de paquets, scripts (dev, build, test…), port, services Docker.", props: &[], required: &[], scoped: true, write: false },
+    Spec { name: "list_runs", description: "Dernières commandes lancées depuis Worket pour ce projet (id, commande, statut, code de sortie). kind parmi dev, build, test, lint, install, other.", props: &[("kind", "string", "Filtre facultatif")], required: &[], scoped: true, write: false },
+    Spec { name: "get_run_output", description: "Fin de la sortie d'une commande lancée depuis Worket (voir list_runs). Les secrets sont masqués.", props: &[("run_id", "string", "Identifiant de l'exécution")], required: &["run_id"], scoped: true, write: false },
+    Spec { name: "git_status", description: "État Git du projet en lecture seule : branche, avance/retard, fichiers modifiés, derniers commits.", props: &[], required: &[], scoped: true, write: false },
+    Spec { name: "list_snippets", description: "Snippets enregistrés par l'utilisateur (globaux et du projet). query filtre par mots.", props: &[("query", "string", "Mots à chercher (facultatif)")], required: &[], scoped: false, write: false },
+    Spec { name: "run_command", description: "Propose de lancer UNE commande dans le projet (une seule ligne, dossier relatif). L'utilisateur voit la commande exacte et décide. N'invente pas de commande : appuie-toi sur get_environment.", props: &[("command", "string", "Commande exacte"), ("cwd", "string", "Dossier relatif ('' = racine)"), ("reason", "string", "Pourquoi la lancer, en une phrase")], required: &["command"], scoped: true, write: true },
     Spec { name: "open_in_editor", description: "Ouvre le projet, ou un fichier du projet, dans l'éditeur par défaut.", props: &[("path", "string", "Chemin relatif (vide = tout le projet)")], required: &[], scoped: true, write: true },
 ];
 
@@ -265,6 +275,24 @@ pub fn run_read(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<String> {
             let (_, root) = project(db, scope, args)?;
             read_file(&root, arg(args, "path")?)
         }
+        "get_environment" => dev_tools::get_environment(db, &project_id(scope, args)?),
+        "list_runs" => dev_tools::list_runs(
+            db,
+            &project_id(scope, args)?,
+            Some(opt_arg(args, "kind")).filter(|k| !k.is_empty()),
+        ),
+        "get_run_output" => {
+            dev_tools::get_run_output(db, &project_id(scope, args)?, arg(args, "run_id")?)
+        }
+        "git_status" => {
+            let (_, root) = project(db, scope, args)?;
+            dev_tools::git_status(&root)
+        }
+        "list_snippets" => dev_tools::list_snippets(
+            db,
+            scope.project_id.as_deref(),
+            Some(opt_arg(args, "query")).filter(|q| !q.is_empty()),
+        ),
         _ => Err(format!("Outil inconnu : {name}")),
     }
 }
@@ -552,6 +580,11 @@ pub fn describe(db: &Db, scope: &Scope, name: &str, args: &Value) -> R<PendingAc
                     ],
                 )
             }
+            "run_command" => {
+                let (title, mut d) = dev_tools::describe_command(&root, args)?;
+                d.insert(0, in_project);
+                (title, d)
+            }
             "open_in_editor" => {
                 let rel = clean_rel(opt_arg(args, "path"));
                 if !rel.is_empty() {
@@ -747,6 +780,9 @@ pub fn run_write(db: &Db, scope: &Scope, action: &PendingAction) -> R<String> {
     let s = spec(name)?;
     if !s.write {
         return Err(format!("{name} n'est pas une action"));
+    }
+    if name == "run_command" {
+        return Err("Le lancement de commandes n'est pas disponible ici".into());
     }
     if name == "create_idea" {
         let input = idea_input(scope, args);

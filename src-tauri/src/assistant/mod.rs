@@ -5,6 +5,7 @@
 
 pub mod agent;
 pub mod commands;
+pub mod dev_tools;
 pub mod http;
 pub mod keys;
 pub mod prompt;

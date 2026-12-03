@@ -120,6 +120,7 @@ impl Env {
             },
             cancel: &self.cancel,
             emit: &emit,
+            launch: None,
         };
         f(&agent)
     }
@@ -365,4 +366,70 @@ fn ui_history_shows_text_tools_and_actions() {
     assert!(summary[2].1.contains("docs"));
     assert_eq!(summary[3], ("assistant".into(), "Voilà.".into()));
     assert_eq!(summary.len(), 4);
+}
+
+#[test]
+fn run_command_runs_only_after_approval_through_the_launcher() {
+    let e = env(vec![
+        calls(&[(
+            "c1",
+            "run_command",
+            r#"{"command":"npm run build","cwd":"","reason":"vérifier le build"}"#,
+        )]),
+        text("Lancé."),
+    ]);
+    e.send("Lance le build").unwrap();
+    let ev = e.take_events();
+    let Some(AgentEvent::Pending { action }) = ev.last() else {
+        panic!("expected a pending action, got {ev:?}");
+    };
+    assert_eq!(action.title, "Lancer `npm run build`");
+    assert!(action
+        .details
+        .iter()
+        .any(|d| d == "Commande exacte : npm run build"));
+
+    let launched: Mutex<Vec<(String, String, String)>> = Mutex::default();
+    let launch = |pid: &str, cmd: &str, cwd: &str| {
+        launched
+            .lock()
+            .unwrap()
+            .push((pid.to_string(), cmd.to_string(), cwd.to_string()));
+        Ok("Commande lancée (exécution r1).".to_string())
+    };
+    let emit = |ev: AgentEvent| e.events.lock().unwrap().push(ev);
+    let agent = Agent {
+        db: &e.db,
+        http: &e.http,
+        provider: Provider {
+            kind: ProviderKind::OpenAi,
+            label: "OpenAI",
+            base: "http://fake".into(),
+            key: Some("k".into()),
+            model: "gpt-x".into(),
+        },
+        cancel: &e.cancel,
+        emit: &emit,
+        launch: Some(&launch),
+    };
+    tauri::async_runtime::block_on(agent.resolve(&e.conv, true)).unwrap();
+    assert_eq!(
+        *launched.lock().unwrap(),
+        vec![(e.pid.clone(), "npm run build".to_string(), String::new())]
+    );
+    assert_eq!(e.raws()[2]["content"], "Commande lancée (exécution r1).");
+}
+
+#[test]
+fn run_command_without_a_launcher_is_reported_not_run() {
+    let e = env(vec![
+        calls(&[("c1", "run_command", r#"{"command":"npm test"}"#)]),
+        text("D'accord."),
+    ]);
+    e.send("Lance les tests").unwrap();
+    e.resolve(true).unwrap();
+    assert_eq!(
+        e.raws()[2]["content"],
+        "Erreur : Impossible de lancer une commande ici"
+    );
 }
