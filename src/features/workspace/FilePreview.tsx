@@ -14,7 +14,7 @@ export function FilePreview({ projectId, relPath }: { projectId: string; relPath
   });
   const { preferred, openIn, openDefault } = useOpenIn(projectId);
 
-  // Viewing a file in WORKET counts as opening it (session memory + recent files).
+  // Viewing a file in Worket counts as opening it (session memory + recent files).
   useEffect(() => {
     const t = setTimeout(() => {
       const s = useUi.getState().sessions[projectId];

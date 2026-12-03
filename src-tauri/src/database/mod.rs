@@ -1,4 +1,4 @@
-//! SQLite access. One connection guarded by a mutex: WORKET is a single-user
+//! SQLite access. One connection guarded by a mutex: Worket is a single-user
 //! desktop app and every query is short, so a pool would add nothing.
 
 pub mod backup;

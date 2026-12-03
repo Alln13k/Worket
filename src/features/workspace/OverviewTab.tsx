@@ -60,7 +60,7 @@ export function OverviewTab({
               </button>
             ))
           ) : (
-            <p className="faint">Les fichiers que vous ouvrez depuis WORKET apparaîtront ici.</p>
+            <p className="faint">Les fichiers que vous ouvrez depuis Worket apparaîtront ici.</p>
           )}
         </section>
         <section className="panel glass">

@@ -144,7 +144,7 @@ pub async fn fs_search(
         .map_err(|e| AppError::Internal(e.to_string()))?
 }
 
-/// Records that a file was opened from WORKET (session memory + recent files).
+/// Records that a file was opened from Worket (session memory + recent files).
 #[tauri::command]
 pub fn fs_mark_opened(
     state: State<'_, AppState>,

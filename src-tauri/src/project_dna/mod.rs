@@ -1,5 +1,5 @@
 //! Project DNA: the project's long-term memory, written by the user.
-//! Sections start empty; WORKET never fills them in on its own.
+//! Sections start empty; Worket never fills them in on its own.
 
 pub mod commands;
 

@@ -1,4 +1,4 @@
-//! WORKET — local-first project workspace.
+//! Worket — local-first project workspace.
 //!
 //! Each domain module owns its data access and exposes `#[tauri::command]`s in
 //! its `commands` submodule. All state lives in SQLite under the app data dir.
@@ -185,7 +185,7 @@ pub fn run() {
             system::window_material,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building WORKET")
+        .expect("error while building Worket")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 // Sessions the UI could not end (forced exit) are closed at

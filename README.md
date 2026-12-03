@@ -1,7 +1,7 @@
-# WORKET
+# Worket
 
 L'espace de travail local pour tous vos projets, sous Windows 10/11.
-Chaque projet est relié à un vrai dossier. WORKET garde ses notes, objectifs,
+Chaque projet est relié à un vrai dossier. Worket garde ses notes, objectifs,
 ressources et son « DNA », enregistre ce qui s'y passe et vous dit honnêtement
 où vous en étiez quand vous revenez.
 
@@ -10,22 +10,22 @@ Tout reste sur votre ordinateur : pas de compte, pas de cloud, pas de télémét
 ## Installer
 
 1. Ouvrez la page [Releases](https://github.com/alln13k/worket/releases/latest).
-2. Téléchargez `WORKET_x.y.z_x64-setup.exe` et lancez-le. L'installation se fait
+2. Téléchargez `Worket_x.y.z_x64-setup.exe` et lancez-le. L'installation se fait
    dans votre profil utilisateur, sans droits administrateur.
 
 ## Mises à jour
 
-WORKET vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version a
-été publiée sur GitHub. Si oui, un bandeau propose de l'installer : WORKET
+Worket vérifie au démarrage, puis toutes les 6 heures, si une nouvelle version a
+été publiée sur GitHub. Si oui, un bandeau propose de l'installer : Worket
 termine proprement votre session, télécharge la mise à jour, l'installe et
 redémarre. Vous pouvez aussi vérifier à la main dans **Réglages → Mises à jour**.
 
 ## Où sont mes données ?
 
-- Base WORKET : `%APPDATA%\com.worket.app\worket.db`
+- Base Worket : `%APPDATA%\com.worket.app\worket.db`
 - Sauvegardes quotidiennes : `%APPDATA%\com.worket.app\backups\`
 
-WORKET n'écrit jamais dans vos dossiers de projet, sauf quand vous créez,
+Worket n'écrit jamais dans vos dossiers de projet, sauf quand vous créez,
 renommez ou déplacez un fichier vous-même. Les suppressions vont dans la
 Corbeille de Windows.
 

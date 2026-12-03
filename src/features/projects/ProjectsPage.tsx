@@ -37,7 +37,7 @@ export function ProjectsPage() {
       <div className="page-head">
         <div>
           <h1>Projets</h1>
-          <p>Tous les dossiers reliés à WORKET.</p>
+          <p>Tous les dossiers reliés à Worket.</p>
         </div>
         <Button variant="primary" icon={<Plus />} onClick={() => setCreateOpen(true)}>
           Nouveau projet

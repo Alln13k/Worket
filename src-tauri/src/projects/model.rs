@@ -18,7 +18,7 @@ pub struct Project {
     pub updated_at: String,
     pub last_opened_at: Option<String>,
     pub tags: Vec<String>,
-    /// False when the linked folder was moved or deleted outside WORKET.
+    /// False when the linked folder was moved or deleted outside Worket.
     pub root_exists: bool,
     pub open_objectives: i64,
 }

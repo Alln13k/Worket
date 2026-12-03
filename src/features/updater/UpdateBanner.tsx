@@ -24,7 +24,7 @@ export function UpdateBanner() {
   return (
     <div className="update-banner" role="status">
       <div>
-        <strong>WORKET {version}</strong> est disponible.
+        <strong>Worket {version}</strong> est disponible.
       </div>
       {phase === "available" ? (
         <Button size="sm" variant="primary" icon={<Download />} onClick={install}>

@@ -1,5 +1,5 @@
 //! Projects: metadata linked to a real folder. Deleting a project removes
-//! WORKET's metadata only — the user's folder is never touched.
+//! Worket's metadata only — the user's folder is never touched.
 
 pub mod commands;
 pub mod model;

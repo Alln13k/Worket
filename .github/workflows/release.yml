@@ -4,7 +4,7 @@ name: Release
 #   1. bump "version" in package.json, src-tauri/Cargo.toml and src-tauri/tauri.conf.json
 #   2. git tag vX.Y.Z && git push origin vX.Y.Z
 # The workflow builds the Windows installers, signs the updater artifacts and
-# publishes a GitHub Release with latest.json, which installed copies of WORKET
+# publishes a GitHub Release with latest.json, which installed copies of Worket
 # check to offer the update.
 
 on:
@@ -52,8 +52,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: "WORKET ${{ github.ref_name }}"
-          releaseBody: "Téléchargez le fichier WORKET_…_x64-setup.exe pour installer WORKET sur Windows 10/11. Les copies déjà installées proposeront la mise à jour automatiquement."
+          releaseName: "Worket ${{ github.ref_name }}"
+          releaseBody: "Téléchargez le fichier Worket_…_x64-setup.exe pour installer Worket sur Windows 10/11. Les copies déjà installées proposeront la mise à jour automatiquement."
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: ${{ steps.signing.outputs.updater == 'true' }}

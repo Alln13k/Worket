@@ -91,7 +91,7 @@ function SessionRow({ s }: { s: Session }) {
               ))}
             </ul>
           ) : (
-            <p className="faint">Aucun fichier ouvert depuis WORKET pendant cette session.</p>
+            <p className="faint">Aucun fichier ouvert depuis Worket pendant cette session.</p>
           )}
         </div>
       )}

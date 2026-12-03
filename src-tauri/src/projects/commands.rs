@@ -64,7 +64,7 @@ pub fn project_restore(state: State<'_, AppState>, id: String) -> AppResult<Proj
     state.db.with(|c| super::restore(c, &id))
 }
 
-/// Removes WORKET's data about the project. The folder on disk is untouched.
+/// Removes Worket's data about the project. The folder on disk is untouched.
 #[tauri::command]
 pub fn project_delete(state: State<'_, AppState>, id: String) -> AppResult<()> {
     state.watchers.unwatch(&id);

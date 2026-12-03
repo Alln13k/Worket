@@ -62,7 +62,7 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
               <p className="resume__hello">Première session.</p>
               <h1>{project.name} vous attend.</h1>
               <p className="muted">
-                WORKET va retenir ce que vous ouvrez, notez et terminez, pour vous le rappeler la prochaine fois.
+                Worket va retenir ce que vous ouvrez, notez et terminez, pour vous le rappeler la prochaine fois.
               </p>
             </>
           )}
@@ -178,7 +178,7 @@ export function ResumeScreen({ project, onResume, onBrowse, onOpenFile }: Props)
           </ResumeCard>
         )}
       </div>
-      {last && <p className="resume__honesty faint">Résumé construit uniquement à partir de ce que WORKET a enregistré.</p>}
+      {last && <p className="resume__honesty faint">Résumé construit uniquement à partir de ce que Worket a enregistré.</p>}
     </div>
   );
 }

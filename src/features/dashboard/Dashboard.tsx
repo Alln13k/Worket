@@ -34,7 +34,7 @@ export function Dashboard() {
             <p className="hero__greeting">{greeting()}.</p>
             <h1 className="hero__title">Tout commence ici.</h1>
             <p className="hero__lede">
-              Reliez le dossier d'un projet. WORKET garde ses notes, ses objectifs et le fil de vos sessions, pour que
+              Reliez le dossier d'un projet. Worket garde ses notes, ses objectifs et le fil de vos sessions, pour que
               vous sachiez toujours où vous en étiez.
             </p>
             <Button variant="primary" size="lg" icon={<FolderPlus />} onClick={() => setCreateOpen(true)}>
@@ -137,7 +137,7 @@ export function Dashboard() {
             <h2>Fichiers récents</h2>
           </div>
           {recentFiles.length === 0 ? (
-            <p className="faint">Les fichiers que vous ouvrez depuis WORKET apparaîtront ici.</p>
+            <p className="faint">Les fichiers que vous ouvrez depuis Worket apparaîtront ici.</p>
           ) : (
             <div className="row-list">
               {recentFiles.map((f) => (
@@ -200,7 +200,7 @@ function Hero({
         <div className="hero__text">
           <p className="hero__greeting">{greetingText}.</p>
           <h1 className="hero__title">Sur quoi travaillez-vous aujourd'hui ?</h1>
-          <p className="hero__lede">Ouvrez un projet pour commencer une session. WORKET s'en souviendra la prochaine fois.</p>
+          <p className="hero__lede">Ouvrez un projet pour commencer une session. Worket s'en souviendra la prochaine fois.</p>
         </div>
       </section>
     );

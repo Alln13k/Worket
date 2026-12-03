@@ -1,7 +1,7 @@
 //! Work sessions and the resume summary.
 //!
 //! A session starts when a project workspace is opened and ends when the user
-//! leaves it or closes WORKET. If WORKET was killed, the session is closed at
+//! leaves it or closes Worket. If Worket was killed, the session is closed at
 //! its last recorded activity on next launch. The resume summary is built only
 //! from what was recorded — nothing is inferred or invented.
 

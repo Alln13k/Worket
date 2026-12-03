@@ -108,7 +108,7 @@ export function NoteEditor({ note, onChanged, onDeleted }: { note: Note; onChang
   const remove = async () => {
     const ok = await confirm({
       title: "Supprimer cette note ?",
-      message: "La note sera supprimée de WORKET.",
+      message: "La note sera supprimée de Worket.",
       confirmLabel: "Supprimer",
       danger: true,
     });

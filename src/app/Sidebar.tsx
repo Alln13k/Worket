@@ -28,7 +28,7 @@ export function Sidebar() {
       )}
       <div className="brand" data-tauri-drag-region>
         <img src={icon} alt="" />
-        WORKET
+        Worket
       </div>
       <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
         <Search />

@@ -75,14 +75,14 @@ export function useProjectMenu() {
             }),
         },
     {
-      label: "Retirer de WORKET…",
+      label: "Retirer de Worket…",
       icon: <Trash2 />,
       danger: true,
       onSelect: async () => {
         const ok = await confirm({
           title: `Retirer « ${p.name} » ?`,
           message:
-            "Les notes, objectifs, sessions et le DNA de ce projet seront supprimés de WORKET. Le dossier et ses fichiers ne sont pas touchés. Une sauvegarde quotidienne permet de revenir en arrière depuis les réglages.",
+            "Les notes, objectifs, sessions et le DNA de ce projet seront supprimés de Worket. Le dossier et ses fichiers ne sont pas touchés. Une sauvegarde quotidienne permet de revenir en arrière depuis les réglages.",
           confirmLabel: "Retirer le projet",
           danger: true,
         });
@@ -92,7 +92,7 @@ export function useProjectMenu() {
           await ipc.projectDelete(p.id);
           invalidate();
           navigate("/projects");
-        }, "Projet retiré de WORKET");
+        }, "Projet retiré de Worket");
       },
     },
   ];

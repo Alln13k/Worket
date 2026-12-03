@@ -235,7 +235,7 @@ function Backups() {
     const ok = await confirm({
       title: "Restaurer cette sauvegarde ?",
       message:
-        "Les données de WORKET (projets, notes, sessions…) reviennent à l'état de cette sauvegarde. L'état actuel est d'abord sauvegardé, vous pourrez y revenir. Vos fichiers de projet ne sont pas concernés.",
+        "Les données de Worket (projets, notes, sessions…) reviennent à l'état de cette sauvegarde. L'état actuel est d'abord sauvegardé, vous pourrez y revenir. Vos fichiers de projet ne sont pas concernés.",
       confirmLabel: "Restaurer",
       danger: true,
     });
@@ -250,7 +250,7 @@ function Backups() {
   };
 
   return (
-    <Section title="Sauvegardes" lede="Une sauvegarde automatique par jour de la base WORKET. Vos fichiers de projet ne sont jamais copiés.">
+    <Section title="Sauvegardes" lede="Une sauvegarde automatique par jour de la base Worket. Vos fichiers de projet ne sont jamais copiés.">
       {s && (
         <label className="setting-row">
           <span>Nombre de sauvegardes conservées</span>
@@ -305,7 +305,7 @@ function Updates() {
   const u = useUpdater();
   const { data: version } = useQuery({ queryKey: ["version"], queryFn: getVersion, staleTime: Infinity });
   return (
-    <Section title="Mises à jour" lede="WORKET vérifie les nouvelles versions publiées sur GitHub, les installe et redémarre.">
+    <Section title="Mises à jour" lede="Worket vérifie les nouvelles versions publiées sur GitHub, les installe et redémarre.">
       <div className="setting-row">
         <span>
           Version installée <strong>{version ?? "…"}</strong>

@@ -25,7 +25,7 @@ pub fn build_args(template: &[String], target: &Path) -> Vec<String> {
     out
 }
 
-/// Starts the application detached from WORKET, without a shell.
+/// Starts the application detached from Worket, without a shell.
 pub fn launch(app: &AppEntry, target: &Path) -> AppResult<()> {
     let exe = Path::new(&app.exe_path);
     if !exe.is_file() {
